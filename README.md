@@ -35,6 +35,9 @@ pip install -r requirements.txt
 python labs/lab_1_1_environment_setup/check_env.py
 ```
 
+For a command-by-command walkthrough of all 42 labs, open
+[`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
+
 > **PyTorch install.** Get the exact command for your operating system and GPU at
 > <https://pytorch.org/get-started/locally/>. CPU, CUDA 12.x and Apple silicon
 > use different commands. Do not guess.

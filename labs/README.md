@@ -42,4 +42,5 @@ python -m pip install -e shared/   # from labs/
 ```
 
 Then open the module folder that matches your handbook lesson. The full mapping
-is in [docs/handbook-map.md](../docs/handbook-map.md).
+is in [docs/handbook-map.md](../docs/handbook-map.md), and the command-by-command
+walkthrough is in [docs/WALKTHROUGH.md](../docs/WALKTHROUGH.md).
