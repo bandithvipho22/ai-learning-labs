@@ -110,7 +110,7 @@ python labs\lab_1_3_coding_techniques\run_notebooks.py
 ```
 
 Or open them in Jupyter / VS Code and run all cells:
-`basics.ipynb`, `oop_dataset.ipynb`, `numpy_pandas.ipynb`.
+`notebooks\basics.ipynb`, `notebooks\oop_dataset.ipynb`, `notebooks\numpy_pandas.ipynb`.
 
 Debugging exercise: each broken script fails on purpose; read the last line of
 the traceback, then compare with the solution.
@@ -126,14 +126,17 @@ Substitute `type_error`, `index_error`, `shape_error` or `file_not_found` for
 
 ### Module 1 project — image-folder-inspector
 
+Generate a realistic sample folder, then scan it. This is the actual project
+code, not a smoke test:
+
 ```powershell
-python -m image_folder_inspector.cli smoke
-python -m image_folder_inspector.cli scan --path data\sample --out outputs\summary.csv
+python -m image_folder_inspector.cli sample --root data\sample --classes cat dog bird --per-class 8
+python -m image_folder_inspector.cli scan --path data\sample --out outputs\summary.csv --json-out outputs\summary.json
 python -m pytest tests -q
 ```
 
-Expected: `outputs\smoke\summary.csv`, `outputs\smoke\summary.json`, and a
-printed class/format/size summary. **Stop here until all module 1 tests pass.**
+Expected: `outputs\summary.csv`, `outputs\summary.json`, and a printed
+class/format/size summary. **Stop here until all module 1 tests pass.**
 
 ---
 

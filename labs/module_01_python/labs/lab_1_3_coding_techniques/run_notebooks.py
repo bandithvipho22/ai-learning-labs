@@ -15,12 +15,13 @@ import sys
 from pathlib import Path
 
 LAB_DIR = Path(__file__).resolve().parent
+NOTEBOOK_DIR = LAB_DIR / "notebooks"
 MODULE_ROOT = LAB_DIR.parents[1]
 OUT_DIR = MODULE_ROOT / "outputs" / "lab_1_3" / "notebooks"
 
 
 def main() -> int:
-    """Execute every notebook in this lab folder.
+    """Execute every notebook in this lab's notebooks folder.
 
     Returns:
         ``0`` when all notebooks ran (or nbclient is absent), ``1`` on an
@@ -36,9 +37,9 @@ def main() -> int:
         return 0
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    notebooks = sorted(LAB_DIR.glob("*.ipynb"))
+    notebooks = sorted(NOTEBOOK_DIR.glob("*.ipynb"))
     if not notebooks:
-        print(f"No notebooks found in {LAB_DIR}")
+        print(f"No notebooks found in {NOTEBOOK_DIR}")
         return 0
 
     failures = 0

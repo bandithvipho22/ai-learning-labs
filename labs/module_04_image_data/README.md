@@ -108,7 +108,7 @@ module_04_image_data/
 │   ├── report.py                 # markdown data quality report + figures
 │   └── cli.py                    # prepare-data | build | clean | split | quality | report | smoke
 ├── labs/
-│   ├── lab_4_1_image_representation/   # script + notebook + shape quiz
+│   ├── lab_4_1_image_representation/   # script + notebooks/ + shape quiz
 │   ├── lab_4_2_collection_labeling/    # pets builder, three label types
 │   ├── lab_4_3_cleaning_splitting/     # cleaning, splits, leakage, deliberate leak
 │   ├── lab_4_4_transforms_augmentation/# galleries, mean/std, DataLoader report
@@ -146,7 +146,7 @@ The script prints an 8x8 red-channel patch with real numbers, then draws
 `outputs/lab_4_1/pixel_grid.png`, `rgb_channels.png`, `grayscale.png` and
 `bgr_pitfall.png`. It ends with a six-question shape quiz (6/6 expected).
 
-The notebook `image_representation.ipynb` repeats the lesson interactively. Its
+The notebook `notebooks/image_representation.ipynb` repeats the lesson interactively. Its
 outputs are cleared in git; run it yourself. It does not require OpenCV: the BGR
 trap is shown by reversing an RGB array.
 

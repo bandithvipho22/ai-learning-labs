@@ -13,7 +13,7 @@ again in every deep learning project.
 | `basics.py` | lists, dictionaries, loops, functions, a small class |
 | `oop_dataset.py` | `ImagePathDataset` with `__len__` and `__getitem__` |
 | `numpy_pandas.py` | loop vs NumPy benchmark, pandas groupby on image metadata |
-| `*.ipynb` | the same ideas as notebooks with cleared outputs |
+| `notebooks/*.ipynb` | the same ideas as notebooks with cleared outputs |
 | `debugging/broken/` | five scripts, each with one real error |
 | `debugging/solutions/` | fixed versions with clear errors and checks |
 | `run_notebooks.py` | executes the notebooks with nbclient when installed |

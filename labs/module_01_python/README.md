@@ -105,9 +105,10 @@ module_01_python/
 │       ├── basics.py
 │       ├── oop_dataset.py
 │       ├── numpy_pandas.py
-│       ├── basics.ipynb
-│       ├── oop_dataset.ipynb
-│       ├── numpy_pandas.ipynb
+│       ├── notebooks/
+│       │   ├── basics.ipynb
+│       │   ├── oop_dataset.ipynb
+│       │   └── numpy_pandas.ipynb
 │       ├── run_notebooks.py
 │       └── debugging/
 │           ├── README.md
