@@ -23,4 +23,4 @@ testpaths = ["shared/tests"]
 filterwarnings = ["ignore::DeprecationWarning"]
 
 [tool.coverage.run]
-source = ["shared/src", "labs"]
+source = ["shared/src"]

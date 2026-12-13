@@ -1,4 +1,4 @@
--e ../../shared
+-e ../shared
 numpy>=1.26
 pandas>=2.1
 matplotlib>=3.8

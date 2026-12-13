@@ -28,14 +28,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
-          pip install -e "shared/[test]"
+          pip install -e "labs/shared/[test]"
           pip install ruff
       - name: Lint
         run: |
-          ruff check shared
-          ruff format --check shared
+          ruff check --config labs/pyproject.toml labs/shared
+          ruff format --config labs/pyproject.toml --check labs/shared
       - name: Test
-        run: pytest shared/tests -q
+        run: pytest labs/shared/tests -q
 
   labs:
     name: ${{ matrix.module }} (py${{ matrix.python }})
@@ -65,13 +65,13 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: |
-            shared/pyproject.toml
+            labs/shared/pyproject.toml
             labs/**/requirements.txt
       - name: Install
         run: |
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
-          pip install -e ../../shared
+          pip install -e ../shared
           pip install -r requirements.txt
           pip install ruff pytest
       - name: Environment report

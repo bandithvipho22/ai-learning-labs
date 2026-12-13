@@ -33,7 +33,7 @@ def _class_list(y_true: Sequence[Any], classes: Sequence[str] | None) -> list[st
         names = sorted({str(value) for value in y_true})
     if len(names) < 2:
         raise ValueError("at least two classes are required")
-    if not set(str(value) for value in y_true) <= set(names):
+    if not {str(value) for value in y_true} <= set(names):
         raise ValueError("y_true contains labels that are not in classes")
     return names
 

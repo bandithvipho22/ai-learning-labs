@@ -207,7 +207,7 @@ def prepare_cifar10(
     dataset = datasets.CIFAR10(root=str(root), train=train, download=download, transform=transform)
     targets = list(dataset.targets)
     if classes is not None:
-        keep = set(int(c) for c in classes)
+        keep = {int(c) for c in classes}
         indices = [i for i, target in enumerate(targets) if target in keep]
         if per_class is not None:
             rng = random.Random(seed)

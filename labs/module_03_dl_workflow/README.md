@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-1f4e79)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-CPU-c55a11)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../docs/LICENSE)
 
 Turn a business question into a validated problem canvas, a measured labelling
 process, a leakage-free split plan, and a seven-stage pipeline whose every
@@ -33,7 +33,7 @@ constraint, annotation, agreement, leakage, artefact, lifecycle, loop back.
 ## 3. Prerequisites and hardware
 
 - Python 3.10 or newer (tested on 3.13).
-- The shared `labkit` package installed from `shared/`.
+- The shared `labkit` package installed from `labs/shared/`.
 - **Runs on an 8 GB GPU or CPU.** This module is CPU-only by design: the tiny
   model is 5,000 parameters and finishes in seconds. No GPU memory is used.
 - No network connection is needed for any command in this README.
@@ -46,7 +46,7 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
 
 # 2. install shared helpers once
-python -m pip install -e shared/
+python -m pip install -e labs/shared/
 
 # 3. enter the module and install it
 cd labs/module_03_dl_workflow
@@ -232,7 +232,7 @@ the split fractions must sum to 1.
 | Symptom | Fix |
 |---|---|
 | `ModuleNotFoundError: No module named 'blueprint'` | Run `python -m pip install -e .` from this folder. |
-| `ModuleNotFoundError: labkit` | Run `python -m pip install -e ../../shared` from this folder. |
+| `ModuleNotFoundError: labkit` | Run `python -m pip install -e ../shared` from this folder. |
 | Canvas fails with "metric needs a target" | Use a number such as `0.92`, not a percent string. |
 | Kappa is `nan` | Both annotators used one label everywhere; the implementation returns 1.0 for that case. Check for empty labels. |
 | Split has an empty test set | The dataset is smaller than the split count. Use at least 3 images per class or a smaller number of splits. |
@@ -281,7 +281,7 @@ plans into an actual clean, split, transformed image dataset.
 
 ## 12. License and credits
 
-Code is released under the MIT License (see [`../../LICENSE`](../../LICENSE)).
+Code is released under the MIT License (see [`../../docs/LICENSE`](../../docs/LICENSE)).
 The course structure follows the *AI Models with Python Lessons Handbook*
 (trainer and learner edition, 2026), Module 3. Synthetic images come from
 `labkit` and carry the repository licence. Dataset notes are in

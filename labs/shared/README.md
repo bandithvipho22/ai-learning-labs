@@ -4,7 +4,7 @@ Shared, tested helpers used by every module in the **AI Models with Python** lab
 repository. Modules import this package instead of copy-pasting utility code.
 
 ```bash
-pip install -e shared/
+pip install -e labs/shared/
 ```
 
 ## What is inside

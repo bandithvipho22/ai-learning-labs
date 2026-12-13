@@ -5,7 +5,7 @@ Build, train, inspect, transfer and tune image classifiers with PyTorch, on one
 
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-1f4e79)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.3%2B-c55a11)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../docs/LICENSE)
 
 ---
 
@@ -67,7 +67,7 @@ python -m pip install -r requirements.txt
 python -m cnnlab.cli smoke
 ```
 
-`requirements.txt` installs `shared/labkit` and this package (`-e .`), so
+`requirements.txt` installs `../shared/labkit` and this package (`-e .`), so
 `python -m cnnlab.cli` works from the module folder. If you prefer not to install
 the package, run `$env:PYTHONPATH="src"` (PowerShell) or
 `set PYTHONPATH=src` (cmd) first.
@@ -303,5 +303,5 @@ Next: [Module 7 — Deep Learning Model Evaluation](../module_07_evaluation/).
 
 Code is MIT licensed. CIFAR-10, Oxford-IIIT Pet, ImageNet weights and httpbin keep
 their own terms; see [`docs/DATA.md`](docs/DATA.md) and
-[`../../LICENSE`](../../LICENSE). The course structure follows the *AI Models with
+[`../../docs/LICENSE`](../../docs/LICENSE). The course structure follows the *AI Models with
 Python Lessons Handbook*, Module 6.

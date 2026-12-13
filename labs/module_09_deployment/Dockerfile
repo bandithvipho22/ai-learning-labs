@@ -14,9 +14,9 @@ ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
 
 WORKDIR /app
 
-# The module requirements contain "-e ../../shared"; from /app this resolves to
+# The module requirements contain "-e ../shared"; from /app this resolves to
 # /shared, so the shared labkit package lives there.
-COPY shared /shared
+COPY labs/shared /shared
 COPY labs/module_09_deployment/requirements.txt labs/module_09_deployment/pyproject.toml ./
 COPY labs/module_09_deployment/src ./src
 

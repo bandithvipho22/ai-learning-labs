@@ -30,10 +30,10 @@ No test downloads data or touches the network.
 1. **Set the repository URL.** Replace `your-org` in these files with your
    GitHub organization or user name:
    - `README.md`
-   - `CITATION.cff`
+   - `docs/CITATION.cff`
    - `docs/setup-windows.md`
    - `docs/setup-linux-macos.md`
-   - every `labs/*/README.md` that contains a clone command
+   - every `labs/module_*/README.md` that contains a clone command
 2. **Create the GitHub repository** and add the remote:
 
    ```bash

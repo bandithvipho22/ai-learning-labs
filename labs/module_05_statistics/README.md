@@ -6,7 +6,7 @@ figures, confidence intervals and plain-English findings.
 
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-1f4e79)](https://www.python.org/)
 [![NumPy](https://img.shields.io/badge/NumPy-1.26%2B-2e75b6)](https://numpy.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../docs/LICENSE)
 
 ---
 
@@ -42,7 +42,7 @@ real.
 - NumPy, pandas, matplotlib, SciPy, Pillow and PyYAML.
 - No GPU is needed. The module is **CPU-only by design** and peaks well below
   1 GB of RAM on the smoke data.
-- The shared `labkit` package must be installed: `pip install -e ../../shared`.
+- The shared `labkit` package must be installed: `pip install -e ../shared`.
 - For the full dataset, about 1 GB of disk and an internet connection once.
 
 ---
@@ -274,7 +274,7 @@ where these features and intervals become model dashboards and experiment logs.
 
 ## 12. License and credits
 
-Code is released under the [MIT License](../../LICENSE). The Oxford-IIIT Pet
+Code is released under the [MIT License](../../docs/LICENSE). The Oxford-IIIT Pet
 dataset keeps its own CC BY-SA 4.0 licence; see [docs/DATA.md](docs/DATA.md) for
 the source and citation. The module follows the *AI Models with Python Lessons
 Handbook* (Module 5, 6 hours), and the synthetic generators come from the shared

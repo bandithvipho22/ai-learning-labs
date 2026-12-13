@@ -40,6 +40,7 @@ jupyter_execute/
 
 # Generated outputs
 /outputs/
+/labs/outputs.html
 /labs/**/outputs/*
 !/labs/**/outputs/.gitkeep
 labs/**/reports/*.html

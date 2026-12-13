@@ -1,4 +1,4 @@
--e ../../shared
+-e ../shared
 torch>=2.3
 torchvision>=0.18
 numpy>=1.26

@@ -1,4 +1,4 @@
--e ../../shared
+-e ../shared
 -e .
 numpy>=1.26
 pandas>=2.1

@@ -161,14 +161,13 @@ def stage_clean(config: dict[str, Any], root: Path = MODULE_ROOT) -> CleanReport
     """
     dest = resolve_path(config.get("dest", "data/image_dataset"), root)
     labels = _read_labels(dest / "labels.csv")
-    report = clean_dataset(
+    return clean_dataset(
         dest / "raw",
         dest,
         labels=labels,
         min_side=_thresholds(config).min_side,
         near_threshold=int(config.get("near_duplicate_threshold", 6)),
     )
-    return report
 
 
 def stage_split(config: dict[str, Any], root: Path = MODULE_ROOT) -> dict[str, Any]:

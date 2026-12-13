@@ -18,8 +18,6 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from labkit.plotting import PALETTE, save_figure, set_style
-
 from evaltk.metrics import (
     binary_counts,
     confusion_counts,
@@ -30,6 +28,7 @@ from evaltk.metrics import (
 )
 from evaltk.plots import plot_confusion, save_table_csv
 from evaltk.predictions import make_synthetic_predictions
+from labkit.plotting import PALETTE, save_figure, set_style
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger("lab_7_2")

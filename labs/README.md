@@ -23,7 +23,7 @@ The course overview and the lesson-by-lesson roadmap are in the
 ## The same five commands everywhere
 
 ```bash
-pip install -r requirements.txt   # includes -e ../../shared
+pip install -r requirements.txt   # includes -e ../shared
 make check-env
 make smoke
 make test
@@ -38,7 +38,7 @@ README. Nothing in the labs requires a POSIX shell.
 Install the shared helper once from the repository root:
 
 ```bash
-python -m pip install -e shared/
+python -m pip install -e shared/   # from labs/
 ```
 
 Then open the module folder that matches your handbook lesson. The full mapping

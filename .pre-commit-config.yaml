@@ -16,8 +16,9 @@ repos:
     rev: v0.17.7
     hooks:
       - id: ruff
-        args: ["--fix"]
+        args: ["--config=labs/pyproject.toml", "--fix"]
       - id: ruff-format
+        args: ["--config=labs/pyproject.toml"]
 
   - repo: https://github.com/kynan/nbstripout
     rev: 0.7.1

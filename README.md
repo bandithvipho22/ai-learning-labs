@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-1f4e79)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.3%2B-c55a11)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](docs/LICENSE)
 
 Hands-on labs for the **AI Models with Python Lessons Handbook** (10 modules,
 60 hours). Read a handbook lesson, open the matching lab folder under `labs/`,
@@ -24,7 +24,7 @@ git clone https://github.com/your-org/ai-models-with-python-labs.git
 cd ai-models-with-python-labs
 python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-python -m pip install --upgrade pip && pip install -e shared/
+python -m pip install --upgrade pip && pip install -e labs/shared/
 ```
 
 Then open the first lab:
@@ -49,28 +49,33 @@ python labs/lab_1_1_environment_setup/check_env.py
 ```text
 .
 ├── README.md                  # this file: course overview and roadmap
-├── labs/                      # all ten modules live here
+├── docs/                      # setup, 8 GB guide, troubleshooting, handbook map
+├── course-materials/          # your local copy of the handbook (not committed)
+├── labs/                      # every executable project lives here
 │   ├── README.md              # short index of the ten module folders
+│   ├── Makefile               # aggregate install, test, lint, audit targets
+│   ├── pyproject.toml         # ruff and pytest configuration
+│   ├── shared/                # installable labkit helpers used by every module
+│   ├── scripts/               # repository audit and run-all helper
 │   ├── module_01_python/
 │   ├── module_02_dl_fundamentals/
 │   ├── ...
 │   └── module_10_capstone/
-├── shared/                    # installable labkit helpers used by every module
-├── docs/                      # setup, 8 GB guide, troubleshooting, handbook map
-├── scripts/                   # repository audit and run-all helper
-├── course-materials/          # your local copy of the handbook (not committed)
-├── .github/                   # CI, issue templates, pull request template
-├── pyproject.toml             # ruff and pytest configuration
-└── Makefile                   # aggregate install, test, lint, audit targets
+└── .github/                   # hidden repo metadata: CI and issue templates
 ```
+
+The root stays deliberately small: **README, docs, course-materials and labs
+only**. Hidden Git files (`.git`, `.gitignore`, `.gitattributes`,
+`.pre-commit-config.yaml`, `.github`) stay at the root because Git and GitHub
+require them there.
 
 | Folder | What it is for |
 |---|---|
-| [`labs/`](labs) | One self-contained folder per handbook module. Start here. |
-| [`shared/`](shared) | `labkit`: device choice, seeds, GPU memory, batch back-off, synthetic data, run summaries, plots. Install once with `pip install -e shared/`. |
-| [`docs/`](docs) | Installation, the 8 GB hardware contract, troubleshooting and the full lesson-to-folder map. |
-| [`scripts/`](scripts) | `audit_repo.py` checks hygiene; `run_all.py` runs a target across all labs. |
-| `course-materials/` | Local handbook PDF and extracted text for authors. Excluded from git. |
+| [`labs/`](labs) | All ten module workspaces, plus shared code and tooling. Start here. |
+| [`labs/shared/`](labs/shared) | `labkit`: device choice, seeds, GPU memory, batch back-off, synthetic data, run summaries, plots. Install once with `pip install -e labs/shared/`. |
+| [`labs/scripts/`](labs/scripts) | `audit_repo.py` checks hygiene; `run_all.py` runs a target across all labs. |
+| [`docs/`](docs) | Installation, the 8 GB hardware contract, troubleshooting, contributing, licence and the full lesson-to-folder map. |
+| `course-materials/` | Local handbook PDF for authors. Excluded from git. |
 
 **Each module is self-contained.** It has its own README, `requirements.txt`,
 `Makefile`, `configs/`, `src/` package, `labs/` lessons, `tests/`, `docs/DATA.md`,
@@ -249,7 +254,7 @@ lesson-by-lesson map is in [`docs/handbook-map.md`](docs/handbook-map.md).
 Every module follows the same commands:
 
 ```bash
-make setup       # install requirements and shared/labkit
+make setup       # install requirements and labs/shared labkit
 make check-env   # Python, PyTorch, device and GPU memory
 make smoke       # tiny CPU run, under 3 minutes
 make test        # fast pytest suite, no network
@@ -259,6 +264,20 @@ make run-all     # the full lab sequence for that module
 
 On Windows without `make`, use the plain `python ...` command from the module
 README, for example `python -m pytest tests -q` instead of `make test`.
+
+### See your results
+
+Every lab writes figures and tables into its own `outputs/` folder. Build one
+browsable page for all modules:
+
+```bash
+python labs/scripts/preview_outputs.py --open
+```
+
+The page is written to `labs/outputs.html` and is ignored by git. To reset the
+generated outputs between experiments, run
+`python labs/scripts/clean_outputs.py`. The full convention is documented in
+[`docs/OUTPUTS.md`](docs/OUTPUTS.md).
 
 ---
 
@@ -311,8 +330,8 @@ Tests and smoke runs never download data.
 | Repository audit and pre-commit | PASS |
 | 8 GB GPU peak measurement | To be repeated on a real 8 GB card |
 
-`make audit` checks large files, notebook outputs, leftover TODOs, module
-structure and relative links. `docs/RELEASE_CHECKLIST.md` lists the remaining
+`python labs/scripts/audit_repo.py` (or `make audit` from `labs/`) checks large
+files, notebook outputs, leftover TODOs, module structure and relative links. `docs/RELEASE_CHECKLIST.md` lists the remaining
 release steps and known limitations.
 
 ---
@@ -344,12 +363,12 @@ Tests never need the network.
 ## Contributing
 
 Bug reports, clearer explanations and new exercises are welcome. Read
-[`CONTRIBUTING.md`](CONTRIBUTING.md), run `make lint` and `make test` in the
+[`CONTRIBUTING.md`](docs/CONTRIBUTING.md), run `make lint` and `make test` in the
 module you touched, and say which handbook lesson the change supports.
 
 ## License and credits
 
-Code is released under the [MIT License](LICENSE). Datasets keep their own
+Code is released under the [MIT License](docs/LICENSE). Datasets keep their own
 licences. The course structure follows the *AI Models with Python Lessons
 Handbook* (trainer and learner edition, 2026). If you use these labs in teaching,
-please cite the repository using [`CITATION.cff`](CITATION.cff).
+please cite the repository using [`CITATION.cff`](docs/CITATION.cff).

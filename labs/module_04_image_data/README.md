@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-1f4e79)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.3%2B-c55a11)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../docs/LICENSE)
 
 Build a clean, correctly labelled and correctly split image dataset: read the
 pixels, find the broken copies, split without leakage, transform for training
@@ -38,7 +38,7 @@ brightness, sharpness.
 
 ## 3. Prerequisites and hardware
 
-- Python 3.10 or newer (tested on 3.13), `shared/labkit` installed.
+- Python 3.10 or newer (tested on 3.13), `../shared/labkit` installed.
 - **Runs on an 8 GB GPU or CPU.** This module is CPU-only: no training, no GPU
   memory. Peak RAM stays below 1 GB for the smoke path.
 - Full Oxford-IIIT Pet: about 800 MB of disk and one network connection.
@@ -50,7 +50,7 @@ brightness, sharpness.
 # from the repository root, once
 python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-python -m pip install -e shared/
+python -m pip install -e labs/shared/
 
 cd labs/module_04_image_data
 python -m pip install -r requirements.txt
@@ -286,7 +286,7 @@ contact sheet in the output folder.
 | Symptom | Fix |
 |---|---|
 | `No module named 'imgprep'` | Run `python -m pip install -e .` in this folder. |
-| `No module named 'labkit'` | Run `python -m pip install -e ../../shared`. |
+| `No module named 'labkit'` | Run `python -m pip install -e ../shared`. |
 | Download fails or is slow | Keep the network once, or use `--smoke` / `configs/smoke.yaml`. Everything except the real dataset works offline. |
 | `RuntimeError: Found 0 files` | A split folder is empty. Use at least 3 images per class or check the group plan. |
 | `Refusing to overwrite` | Choose another `dest`, or set `overwrite: true` in the config. |
@@ -335,7 +335,7 @@ the clean dataset with distributions and confidence intervals.
 
 ## 12. License and credits
 
-Code is released under the MIT License (see [`../../LICENSE`](../../LICENSE)).
+Code is released under the MIT License (see [`../../docs/LICENSE`](../../docs/LICENSE)).
 Oxford-IIIT Pet is **CC BY-SA 4.0**; see [`docs/DATA.md`](docs/DATA.md) for the
 source URL, licence text and the Parkhi et al. (2012) citation. The course
 structure follows the *AI Models with Python Lessons Handbook*, Module 4.

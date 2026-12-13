@@ -313,7 +313,7 @@ def batch_report(loader: Any) -> dict[str, Any]:
     """
     images, labels = next(iter(loader))
     values = images.detach().float()
-    report = {
+    return {
         "shape": list(images.shape),
         "dtype": str(images.dtype),
         "min": round(float(values.min()), 4),
@@ -323,7 +323,6 @@ def batch_report(loader: Any) -> dict[str, Any]:
         "labels": [int(item) for item in labels[:8]],
         "batch_size": int(images.shape[0]),
     }
-    return report
 
 
 __all__ = [

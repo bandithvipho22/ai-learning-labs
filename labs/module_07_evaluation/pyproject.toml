@@ -15,4 +15,4 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.ruff]
-extend = "../../pyproject.toml"
+extend = "../pyproject.toml"

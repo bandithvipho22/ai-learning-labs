@@ -6,7 +6,7 @@ Markdown and HTML evaluation report from a `predictions.npz` file.
 
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-1f4e79)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.3%2B-c55a11)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../docs/LICENSE)
 
 ---
 
@@ -42,7 +42,7 @@ and a report a reviewer can read.
 - Python 3.10 or newer; tested on 3.13.
 - NumPy, pandas, matplotlib, scikit-learn, SciPy, Pillow, PyTorch, torchvision
   and PyYAML.
-- Install the shared helpers first: `pip install -e ../../shared`.
+- Install the shared helpers first: `pip install -e ../shared`.
 - Evaluation runs on a CPU in seconds. The optional baseline trainer runs on an
   8 GB GPU or on CPU; the 8 GB contract uses mixed precision, image size 160,
   batch 32 and automatic batch back-off. On a larger card, add
@@ -279,7 +279,7 @@ where the same evidence is used to check leakage, imbalance and model limits.
 
 ## 12. License and credits
 
-Code is released under the [MIT License](../../LICENSE). Oxford-IIIT Pet keeps
+Code is released under the [MIT License](../../docs/LICENSE). Oxford-IIIT Pet keeps
 its CC BY-SA 4.0 licence; see [docs/DATA.md](docs/DATA.md). The report structure
 follows the *AI Models with Python Lessons Handbook* Module 7 (5 hours). The
 baseline trainer uses torchvision's ResNet-18 and the shared `labkit` helpers.

@@ -55,7 +55,7 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
 ## 4. Install the shared package
 
 ```bash
-pip install -e shared/
+pip install -e labs/shared/
 python -c "import labkit; print(labkit.describe_hardware()['device'])"
 ```
 

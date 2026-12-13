@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-1f4e79)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.3%2B-c55a11)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-70ad47)](../../docs/LICENSE)
 
 Build a mental picture you can defend: a neuron is a weighted sum plus a bias and
 an activation, a network is layers of them, and the shape of the network should
@@ -251,7 +251,7 @@ against the module folder. Smoke always disables downloads.
 | Problem | What to do |
 |---|---|
 | `ModuleNotFoundError: dlfund` | Install from the module folder: `python -m pip install -e .` (included in `requirements.txt`). |
-| `ModuleNotFoundError: labkit` | `python -m pip install -e ../../shared`. |
+| `ModuleNotFoundError: labkit` | `python -m pip install -e ../shared`. |
 | CUDA out of memory | Use `--smoke`, `--batch-size 16`, or `--simulate-8gb`. The probe halves the batch on OOM; tiny models normally fit easily. |
 | DataLoader freezes on Windows | Keep `num_workers=0` (the default) and every entry point behind `if __name__ == "__main__":`. |
 | CIFAR-10 download is slow or blocked | Use `--smoke`; it needs no network. For full mode, retry on a stable connection, or place the extracted CIFAR-10 folder under `data/cifar-10-batches-py/`. `--no-download` fails clearly instead of hanging silently. |
@@ -304,7 +304,7 @@ turns these pieces into a repeatable project lifecycle.
 
 ## License and credits
 
-Code is released under the [MIT License](../../LICENSE). The course structure
+Code is released under the [MIT License](../../docs/LICENSE). The course structure
 follows the *AI Models with Python Lessons Handbook* (Module 2, Lessons 2.1–2.3).
 CIFAR-10 is by Alex Krizhevsky (2009); see [`docs/DATA.md`](docs/DATA.md) for the
 source, licence and citation. PyTorch, torchvision, NumPy, pandas, matplotlib and

@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from scipy import stats
-
 from evaltk.compare import (
     accuracy_ci,
     bootstrap_ci,
@@ -15,6 +13,7 @@ from evaltk.compare import (
     paired_bootstrap,
 )
 from evaltk.predictions import PredictionSet
+from scipy import stats
 
 
 def _from_flags(flags: np.ndarray, model_name: str = "model") -> PredictionSet:

@@ -5,7 +5,7 @@ clarity is a feature and cleverness is a bug.
 
 ## Before you start
 
-1. Install the shared package: `python -m pip install -e shared/`
+1. Install the shared package: `python -m pip install -e labs/shared/`
 2. Install the module you will change: `cd labs/module_XX_name && pip install -r requirements.txt`
 3. Run the fast checks: `make test` and `make lint`
 
@@ -40,7 +40,7 @@ Explain calibration error in Module 7 README
 ## Code style
 
 - Python 3.10+, type hints on public functions, Google-style docstrings.
-- `ruff` for lint and formatting; configuration is in the root `pyproject.toml`.
+- `ruff` for lint and formatting; configuration is in the root `labs/pyproject.toml`.
 - `logging` in library code, `print` only in learner-facing lab scripts.
 - Small functions with clear names.
 

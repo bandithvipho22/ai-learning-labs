@@ -17,7 +17,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
 from evaltk.calibration import calibration_summary
 from evaltk.metrics import (
     majority_baseline,

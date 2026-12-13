@@ -41,7 +41,7 @@ your own script without the guard, add it.
 ## `ModuleNotFoundError: No module named 'labkit'`
 
 ```bash
-pip install -e shared/
+pip install -e labs/shared/
 ```
 
 Run it from the repository root. In a fresh virtual environment you must install

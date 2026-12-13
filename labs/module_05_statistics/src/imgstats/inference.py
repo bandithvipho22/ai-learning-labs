@@ -380,8 +380,7 @@ def prediction_correct(predictions: Any) -> np.ndarray:
     """
     if isinstance(predictions, pd.DataFrame):
         if {"y_true", "y_pred"} <= set(predictions.columns):
-            values = (predictions["y_true"] == predictions["y_pred"]).to_numpy(dtype=int)
-            return values
+            return (predictions["y_true"] == predictions["y_pred"]).to_numpy(dtype=int)
         if "correct" in predictions.columns:
             values = predictions["correct"].to_numpy(dtype=float)
         else:

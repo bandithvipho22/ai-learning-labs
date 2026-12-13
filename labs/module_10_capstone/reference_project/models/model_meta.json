@@ -20,7 +20,7 @@
   "dataset": "synthetic",
   "dataset_root": "data/synthetic",
   "run_name": "smoke",
-  "created_utc": "2026-12-13T08:17:00Z",
+  "created_utc": "2026-12-13T08:59:21Z",
   "checkpoint": "models/best.pt",
   "checkpoint_sha256": "c75b1e80279dbd1577f6d95c89a1b5987d475984b83cf542afc513f7c85389a4",
   "seed": 42,

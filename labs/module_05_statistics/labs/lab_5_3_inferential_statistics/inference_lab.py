@@ -19,9 +19,6 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from labkit import make_synthetic_imagefolder
-from labkit.plotting import save_figure, set_style
-
 from imgstats.features import extract_features
 from imgstats.inference import (
     bootstrap_accuracy_ci,
@@ -33,6 +30,8 @@ from imgstats.inference import (
     multiple_testing_demo,
     welch_ttest,
 )
+from labkit import make_synthetic_imagefolder
+from labkit.plotting import save_figure, set_style
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger("lab_5_3")

@@ -15,10 +15,9 @@ import logging
 import sys
 from pathlib import Path
 
-from labkit import make_synthetic_imagefolder
-
 from imgstats.describe import prioritised_findings
 from imgstats.report import build_report
+from labkit import make_synthetic_imagefolder
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger("lab_5_1")

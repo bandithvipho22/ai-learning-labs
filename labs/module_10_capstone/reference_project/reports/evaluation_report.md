@@ -1,6 +1,6 @@
 # Evaluation report — Pet Species Classifier
 
-Generated: 2026-12-13T08:17:25Z by `python -m src.evaluate --report-only`.
+Generated: 2026-12-13T08:59:46Z by `python -m src.evaluate --report-only`.
 
 ## Summary
 

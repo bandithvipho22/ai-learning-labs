@@ -6,8 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from PIL import Image
-
 from imgstats.features import (
     FEATURE_COLUMNS,
     extract_features,
@@ -17,6 +15,7 @@ from imgstats.features import (
     mean_image_per_class,
     save_features,
 )
+from PIL import Image
 
 
 def test_extract_features_schema_and_counts(synthetic_dataset: Path) -> None:

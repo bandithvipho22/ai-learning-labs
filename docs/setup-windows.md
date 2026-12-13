@@ -66,7 +66,7 @@ also needs an up-to-date driver from <https://www.nvidia.com/drivers>.
 ## 4. Install the shared package
 
 ```powershell
-pip install -e shared/
+pip install -e labs/shared/
 python -c "import labkit; print(labkit.describe_hardware()['device'])"
 ```
 

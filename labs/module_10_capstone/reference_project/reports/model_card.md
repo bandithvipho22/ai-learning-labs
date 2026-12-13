@@ -1,6 +1,6 @@
 # Model card — Pet Species Classifier
 
-Version: 2026-12-13T08:17:00Z
+Version: 2026-12-13T08:59:21Z
 Checkpoint SHA-256: `c75b1e80279dbd1577f6d95c89a1b5987d475984b83cf542afc513f7c85389a4`
 Licence: MIT (code); dataset keeps its own licence.
 

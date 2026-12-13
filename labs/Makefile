@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: install test lint format audit smoke-all test-all lint-all
+.PHONY: install test lint format audit preview clean-outputs smoke-all test-all lint-all
 
 install:
 	$(PY) -m pip install -e shared/
@@ -18,6 +18,12 @@ format:
 
 audit:
 	$(PY) scripts/audit_repo.py
+
+preview:
+	$(PY) scripts/preview_outputs.py
+
+clean-outputs:
+	$(PY) scripts/clean_outputs.py
 
 test-all:
 	$(PY) scripts/run_all.py --target test

@@ -4,11 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from sklearn.metrics import (
-    accuracy_score,
-    precision_recall_fscore_support,
-)
-
 from evaltk.metrics import (
     binary_counts,
     confidence_sweep,
@@ -20,6 +15,10 @@ from evaltk.metrics import (
     per_class_metrics,
     ranking_metrics,
     threshold_sweep,
+)
+from sklearn.metrics import (
+    accuracy_score,
+    precision_recall_fscore_support,
 )
 
 

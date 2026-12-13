@@ -5,8 +5,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-from scipy import stats
-
 from imgstats.inference import (
     bonferroni,
     bootstrap_accuracy_ci,
@@ -20,6 +18,7 @@ from imgstats.inference import (
     multiple_testing_demo,
     welch_ttest,
 )
+from scipy import stats
 
 
 def test_welch_matches_scipy() -> None:
