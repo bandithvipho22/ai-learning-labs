@@ -48,36 +48,34 @@ brightness, sharpness.
 
 ```bash
 # from the repository root, once
-python -m venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-python -m pip install -e labs/shared/
+uv sync --all-packages
 
 cd labs/module_04_image_data
-python -m pip install -r requirements.txt
-python -m pip install -e .
+uv sync --all-packages
+uv sync --all-packages
 
 # synthetic end-to-end run: no download, under 3 minutes
-python -m imgprep.cli smoke
+uv run python -m imgprep.cli smoke
 
 # first lab: see the numbers behind a pixel
-python labs/lab_4_1_image_representation/pixel_lab.py
+uv run python labs/lab_4_1_image_representation/pixel_lab.py
 ```
 
 Windows PowerShell, without `make`:
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m pip install -e .
-python -m pytest tests -q
-python -m ruff check .
-python -m ruff format --check .
-python -m imgprep.cli smoke
+uv sync --all-packages
+uv sync --all-packages
+uv run python -m pytest tests -q
+uv run python -m ruff check .
+uv run python -m ruff format --check .
+uv run python -m imgprep.cli smoke
 ```
 
 The real dataset (downloads once; not run in CI):
 
 ```bash
-python -m imgprep.cli prepare-data --config configs/pets_binary.yaml
+uv run python -m imgprep.cli prepare-data --config configs/pets_binary.yaml
 ```
 
 `make` targets: `setup`, `setup-ci`, `check-env`, `smoke`, `test`, `lint`,
@@ -88,9 +86,8 @@ python -m imgprep.cli prepare-data --config configs/pets_binary.yaml
 ```text
 module_04_image_data/
 ├── README.md                     # this file
-├── requirements.txt              # tested lower bounds + editable labkit
 ├── Makefile                      # setup, test, lint, smoke, run-all
-├── pyproject.toml                # makes `python -m imgprep.cli` work
+├── pyproject.toml                # makes `uv run python -m imgprep.cli` work
 ├── configs/
 │   ├── pets_binary.yaml          # 200/class cat vs dog, downloads once
 │   ├── pets_breeds.yaml          # five breeds, downloads once
@@ -120,16 +117,16 @@ module_04_image_data/
 
 | Lab | Handbook lesson | Command | Time CPU | Time GPU | Peak memory |
 |---|---|---|---|---|---|
-| 4.1 Pixels and shapes | 4.1 | `python labs/lab_4_1_image_representation/pixel_lab.py` | < 10 s | same (CPU) | < 300 MB RAM |
-| 4.2 Build the dataset | 4.2 | `python labs/lab_4_2_collection_labeling/build_dataset.py --smoke` | < 15 s | same | < 300 MB |
-| 4.2 Three label types | 4.2 | `python labs/lab_4_2_collection_labeling/label_types.py --smoke` | < 10 s | same | < 300 MB |
-| 4.3 Clean | 4.3 | `python labs/lab_4_3_cleaning_splitting/clean_demo.py` | < 15 s | same | < 300 MB |
-| 4.3 Split | 4.3 | `python labs/lab_4_3_cleaning_splitting/split_demo.py` | < 20 s | same | < 300 MB |
-| 4.3 Leakage proof | 4.3 | `python labs/lab_4_3_cleaning_splitting/check_leakage.py` | < 15 s | same | < 300 MB |
-| 4.3 Deliberate leak | 4.3 | `python labs/lab_4_3_cleaning_splitting/deliberate_leak.py` | < 20 s | same | < 500 MB |
-| 4.4 Transforms | 4.4 | `python labs/lab_4_4_transforms_augmentation/transforms_lab.py` | < 20 s | same | < 500 MB |
-| 4.5 Quality | 4.5 | `python labs/lab_4_5_quality_checks/quality_demo.py` | < 20 s | same | < 300 MB |
-| Full pipeline | 4.3-4.5 | `python -m imgprep.cli prepare-data --config configs/pets_binary.yaml` | minutes | same | < 1 GB |
+| 4.1 Pixels and shapes | 4.1 | `uv run python labs/lab_4_1_image_representation/pixel_lab.py` | < 10 s | same (CPU) | < 300 MB RAM |
+| 4.2 Build the dataset | 4.2 | `uv run python labs/lab_4_2_collection_labeling/build_dataset.py --smoke` | < 15 s | same | < 300 MB |
+| 4.2 Three label types | 4.2 | `uv run python labs/lab_4_2_collection_labeling/label_types.py --smoke` | < 10 s | same | < 300 MB |
+| 4.3 Clean | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/clean_demo.py` | < 15 s | same | < 300 MB |
+| 4.3 Split | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/split_demo.py` | < 20 s | same | < 300 MB |
+| 4.3 Leakage proof | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/check_leakage.py` | < 15 s | same | < 300 MB |
+| 4.3 Deliberate leak | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/deliberate_leak.py` | < 20 s | same | < 500 MB |
+| 4.4 Transforms | 4.4 | `uv run python labs/lab_4_4_transforms_augmentation/transforms_lab.py` | < 20 s | same | < 500 MB |
+| 4.5 Quality | 4.5 | `uv run python labs/lab_4_5_quality_checks/quality_demo.py` | < 20 s | same | < 300 MB |
+| Full pipeline | 4.3-4.5 | `uv run python -m imgprep.cli prepare-data --config configs/pets_binary.yaml` | minutes | same | < 1 GB |
 
 The pipeline never asks for CUDA, so peak GPU memory is 0 GB. The 8 GB contract
 is met by not using the GPU at all.
@@ -139,7 +136,7 @@ is met by not using the GPU at all.
 ### Lab 4.1 — See the numbers
 
 ```bash
-python labs/lab_4_1_image_representation/pixel_lab.py
+uv run python labs/lab_4_1_image_representation/pixel_lab.py
 ```
 
 The script prints an 8x8 red-channel patch with real numbers, then draws
@@ -159,8 +156,8 @@ batch `(N, 3, H, W)`. `permute(2, 0, 1)` converts HWC to CHW;
 Offline first:
 
 ```bash
-python labs/lab_4_2_collection_labeling/build_dataset.py --smoke
-python labs/lab_4_2_collection_labeling/label_types.py --smoke
+uv run python labs/lab_4_2_collection_labeling/build_dataset.py --smoke
+uv run python labs/lab_4_2_collection_labeling/label_types.py --smoke
 ```
 
 The smoke build writes 24 images per class to
@@ -168,8 +165,8 @@ The smoke build writes 24 images per class to
 mapping (`{'cat': 0, 'dog': 1}`). The real build downloads Oxford-IIIT Pet:
 
 ```bash
-python labs/lab_4_2_collection_labeling/build_dataset.py --per-class 200
-python labs/lab_4_2_collection_labeling/build_dataset.py --breeds 5 --per-class 60
+uv run python labs/lab_4_2_collection_labeling/build_dataset.py --per-class 200
+uv run python labs/lab_4_2_collection_labeling/build_dataset.py --breeds 5 --per-class 60
 ```
 
 `labels.csv` has six columns: `file,label,source,date,camera,annotator`. The
@@ -180,10 +177,10 @@ trimap, a box from the pet pixels, and draws a coloured mask overlay.
 ### Lab 4.3 — Clean, split, check leakage
 
 ```bash
-python labs/lab_4_3_cleaning_splitting/clean_demo.py
-python labs/lab_4_3_cleaning_splitting/split_demo.py
-python labs/lab_4_3_cleaning_splitting/check_leakage.py
-python labs/lab_4_3_cleaning_splitting/deliberate_leak.py
+uv run python labs/lab_4_3_cleaning_splitting/clean_demo.py
+uv run python labs/lab_4_3_cleaning_splitting/split_demo.py
+uv run python labs/lab_4_3_cleaning_splitting/check_leakage.py
+uv run python labs/lab_4_3_cleaning_splitting/deliberate_leak.py
 ```
 
 `clean_demo.py` injects one fault of each kind and removes exactly four: corrupt,
@@ -205,7 +202,7 @@ unseen scenes collapses to near chance. The chart is
 ### Lab 4.4 — Transform for training
 
 ```bash
-python labs/lab_4_4_transforms_augmentation/transforms_lab.py
+uv run python labs/lab_4_4_transforms_augmentation/transforms_lab.py
 ```
 
 The script computes mean/std from the **training rows only** (about
@@ -221,7 +218,7 @@ training only; evaluation uses the deterministic pipeline.
 ### Lab 4.5 — Quality flags
 
 ```bash
-python labs/lab_4_5_quality_checks/quality_demo.py
+uv run python labs/lab_4_5_quality_checks/quality_demo.py
 ```
 
 Brightness is the mean grayscale value; sharpness is the variance of the
@@ -236,9 +233,9 @@ be exactly what the deployed camera produces.
 ### The full pipeline
 
 ```bash
-python -m imgprep.cli prepare-data --config configs/pets_binary.yaml
+uv run python -m imgprep.cli prepare-data --config configs/pets_binary.yaml
 # or, locally:
-python -m imgprep.cli prepare-data --config configs/smoke.yaml --inject-problems
+uv run python -m imgprep.cli prepare-data --config configs/smoke.yaml --inject-problems
 ```
 
 The five stages print their counts:
@@ -285,8 +282,8 @@ contact sheet in the output folder.
 
 | Symptom | Fix |
 |---|---|
-| `No module named 'imgprep'` | Run `python -m pip install -e .` in this folder. |
-| `No module named 'labkit'` | Run `python -m pip install -e ../shared`. |
+| `No module named 'imgprep'` | Run `uv sync --all-packages` in this folder. |
+| `No module named 'labkit'` | Run `uv sync --all-packages./shared`. |
 | Download fails or is slow | Keep the network once, or use `--smoke` / `configs/smoke.yaml`. Everything except the real dataset works offline. |
 | `RuntimeError: Found 0 files` | A split folder is empty. Use at least 3 images per class or check the group plan. |
 | `Refusing to overwrite` | Choose another `dest`, or set `overwrite: true` in the config. |

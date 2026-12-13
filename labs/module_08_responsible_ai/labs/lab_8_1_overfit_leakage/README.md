@@ -13,10 +13,10 @@ they reach a report.
 From the module root:
 
 ```bash
-python labs/lab_8_1_overfit_leakage/overfit_demo.py
-python labs/lab_8_1_overfit_leakage/regularisation_ablation.py --smoke
-python labs/lab_8_1_overfit_leakage/leakage_experiment.py
-python labs/lab_8_1_overfit_leakage/leak_checks.py
+uv run python labs/lab_8_1_overfit_leakage/overfit_demo.py
+uv run python labs/lab_8_1_overfit_leakage/regularisation_ablation.py --smoke
+uv run python labs/lab_8_1_overfit_leakage/leakage_experiment.py
+uv run python labs/lab_8_1_overfit_leakage/leak_checks.py
 ```
 
 Remove `--smoke` from the ablation for the full run (40 images per class, four

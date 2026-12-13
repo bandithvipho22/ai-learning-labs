@@ -101,7 +101,7 @@ right-hand column says where the worked example does the same thing.
 
 ## Final reproducibility check
 
-- [ ] Fresh virtual environment, `pip install -r requirements.txt`.
+- [ ] Fresh uv environment, `uv sync --all-packages`.
 - [ ] `make all-smoke` works from the README commands alone.
 - [ ] Re-running training with the same seed gives the same split counts.
 - [ ] No absolute paths in committed files.

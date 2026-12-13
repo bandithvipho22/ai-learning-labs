@@ -16,7 +16,7 @@ produce a false positive.
 From the module folder:
 
 ```bash
-python labs/lab_5_3_inferential_statistics/inference_lab.py
+uv run python labs/lab_5_3_inferential_statistics/inference_lab.py
 ```
 
 The lab uses `data/pets_mini` when it exists and otherwise creates a synthetic

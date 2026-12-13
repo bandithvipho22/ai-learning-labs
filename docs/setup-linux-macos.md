@@ -1,106 +1,98 @@
 # Setup on Linux and macOS
 
-Commands use `bash` or `zsh`. On Linux, install Python 3.10+ and `python3-venv`
-from your distribution first.
+The repository uses **uv** for package management. Commands use `bash` or `zsh`.
 
-## 1. Check Python
+## 1. Install Python and uv
 
-```bash
-python3 --version
-```
-
-If it is older than 3.10, install a newer version:
+Python 3.10 or newer is required.
 
 ```bash
-# Ubuntu / Debian
-sudo apt update && sudo apt install python3.11 python3.11-venv git
-
 # macOS with Homebrew
-brew install python@3.11 git
+brew install python@3.13
+
+# Ubuntu / Debian
+sudo apt update && sudo apt install python3.11 python3-venv git
 ```
 
-> Prefer a faster installer? [`uv`](UV.md) can create the same `.venv`
-> and install the same requirements. The commands below remain the
-> compatibility baseline.
+Install uv:
 
-## 2. Create a virtual environment
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv --version
+```
+
+Open a new terminal if `uv` is not found.
+
+## 2. Clone and install the workspace
 
 ```bash
 git clone https://github.com/your-org/ai-models-with-python-labs.git
-cd ai-models-with-python-labs
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
+cd ai-models-with-python-labs/labs
+uv sync --all-packages
 ```
 
-Your prompt starts with `(.venv)`.
+This creates `labs/.venv` and installs every module from its `pyproject.toml`.
+There are no requirements files.
 
-## 3. Install PyTorch
+## 3. PyTorch for your hardware (optional override)
 
-Use the official selector at <https://pytorch.org/get-started/locally/>. Examples:
+`uv sync` installs the default PyTorch wheel for your platform. For a specific
+CUDA build on Linux, use the official selector and install into the workspace
+environment:
 
 ```bash
-# CPU only (Linux and macOS)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-
-# NVIDIA GPU on Linux (CUDA 12.1 example)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-
-# Apple silicon: ordinary wheels include Metal (MPS)
-pip install torch torchvision
+uv pip install --python .venv/bin/python torch torchvision --index-url https://download.pytorch.org/whl/cu121
 ```
+
+Apple silicon wheels already include Metal (MPS), so no override is needed.
 
 Check:
 
 ```bash
-python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.backends.mps.is_available())"
+.venv/bin/python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.backends.mps.is_available())"
 ```
 
-## 4. Install the shared package
+## 4. Run the first lab
 
 ```bash
-pip install -e labs/shared/
-python -c "import labkit; print(labkit.describe_hardware()['device'])"
+cd module_01_python
+uv run python labs/lab_1_1_environment_setup/check_env.py
 ```
 
-## 5. Run the first lab
+`uv run` uses `labs/.venv`. Activation is optional:
 
 ```bash
-cd labs/module_01_python
-pip install -r requirements.txt
-python labs/lab_1_1_environment_setup/check_env.py
+cd ..
+source .venv/bin/activate
 ```
 
-## Notes for macOS
-
-- **Apple silicon (M1–M4).** PyTorch uses the `mps` device. The shared helper
-  selects it automatically after CUDA. Mixed precision with `torch.autocast`
-  uses float16 on MPS; some operators fall back to CPU. The labs stay within the
-  same memory budget.
-- **Intel Macs.** CPU only. Use `--smoke` and expect the slower timings.
-- Install Xcode command line tools if `pip` needs to build a package:
-  `xcode-select --install`.
-
-## Notes for Linux
-
-- **NVIDIA driver.** `nvidia-smi` must show your GPU before PyTorch can use it.
-  Install the driver from your distribution or NVIDIA, then reboot.
-- **Headless servers.** Matplotlib is configured with the `Agg` backend, so
-  figures save to files without a display.
-- **Many workers.** Set `--workers 4` (or let the helper choose
-  `min(4, cpu_count)`) on Linux. On Windows keep the default 0.
-- **Docker.** Module 9 includes a CPU Dockerfile. GPU containers need the NVIDIA
-  Container Toolkit; that is outside the core course.
-
-## Optional `make`
+## `make`
 
 ```bash
-# Ubuntu / Debian
-sudo apt install make
-
-# macOS
-xcode-select --install   # provides make
+sudo apt install make      # Ubuntu / Debian
+xcode-select --install     # macOS
 ```
 
-Every `make` target is a thin wrapper around a plain Python command listed in the
-module README, so `make` is convenient but not required.
+Every target calls `uv run python`, so activation is not required.
+
+## Notes
+
+- **Apple silicon.** PyTorch uses the `mps` device after CUDA. Some operators
+  fall back to CPU; the memory budget still applies.
+- **Headless servers.** Matplotlib uses the `Agg` backend and saves figures.
+- **Many workers.** Use `--workers 4` or let the helper choose
+  `min(4, cpu_count)` on Linux. Windows keeps 0.
+- **Docker.** Module 9 includes a CPU Dockerfile.
+
+## Using plain pip instead
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e labs/shared
+pip install -e labs/module_01_python
+```
+
+This bypasses `labs/uv.lock`; versions may differ.
+
+Full uv reference: [`UV.md`](UV.md).

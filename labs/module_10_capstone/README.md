@@ -39,7 +39,7 @@ model card.
 ## 3. Prerequisites and hardware
 
 - Python 3.10–3.13, PyTorch 2.3+, torchvision, FastAPI, pytest, ruff.
-- The shared `labkit` package from `../shared` (installed by requirements).
+- The shared `labkit` package from `../shared` (provided by the uv workspace).
 - **Runs on one 8 GB GPU or a plain CPU.** The smoke path peaks under 1 GB and
   finishes in a couple of minutes. The full path is designed for ≤ 6.5 GB of GPU
   memory: image size 224, batch 32, AMP with a gradient scaler, and automatic
@@ -54,33 +54,30 @@ From the repository root:
 
 ```bash
 cd labs/module_10_capstone
-python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# macOS/Linux:       source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pytest reference_project/tests -q
-python scripts/verify_submission.py reference_project
+uv sync --all-packages
+uv run python -m pytest reference_project/tests -q
+uv run python scripts/verify_submission.py reference_project
 cd reference_project
-python -m src.train --smoke
+uv run python -m src.train --smoke
 ```
 
 The last command trains on 80 synthetic images, writes a checkpoint and prints
 the validation accuracy. Then open the report and the API:
 
 ```bash
-python -m src.evaluate --smoke
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run python -m src.evaluate --smoke
+uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Windows PowerShell without `make` (same five steps):
 
 ```powershell
 cd labs\module_10_capstone
-python -m pip install -r requirements.txt
-python -m pytest reference_project\tests -q
+uv sync --all-packages
+uv run python -m pytest reference_project\tests -q
 python scripts\verify_submission.py reference_project
 cd reference_project
-python -m src.train --smoke
+uv run python -m src.train --smoke
 ```
 
 The whole smoke chain is also one command from the module folder:
@@ -99,7 +96,6 @@ On Windows without `make`, run the five commands in
 module_10_capstone/
 ├── README.md                    # this guide (12 sections)
 ├── Makefile                     # setup, smoke, test, lint, verify, run-all
-├── requirements.txt             # shared labkit + project dependencies
 ├── reference_project/           # complete worked example (cat vs dog)
 │   ├── README.md                # project-specific guide
 │   ├── configs/                 # smoke, SmallCNN, ResNet-18
@@ -126,7 +122,7 @@ module_10_capstone/
 |---|---|---|---|---|
 | Reference smoke | 10.1 | `make all-smoke` | n/a / ~2 min | < 1 GB |
 | Reference full SmallCNN | 10.1 | `make all` or `run-all` | 15–30 min / 1–2 h | ≤ 6.5 GB |
-| ResNet-18 transfer | 10.1 | `python -m src.train --config configs/resnet18.yaml` | 10–25 min / longer | ≤ 6.5 GB |
+| ResNet-18 transfer | 10.1 | `uv run python -m src.train --config configs/resnet18.yaml` | 10–25 min / longer | ≤ 6.5 GB |
 | Tuning | 10.1 | `make tune` | 20–40 min / longer | ≤ 6.5 GB |
 | Evaluation + report | 10.2 | `make report` | seconds | n/a |
 | API + tests | 10.2 | `make serve`, `make test` | seconds | n/a |
@@ -144,16 +140,16 @@ Times are budgets, not promises. The full path downloads Oxford-IIIT Pet
    copy `student_template/` to a new folder and keep the layout.
 2. **Write the problem canvas:** decision, users, metric, constraint, non-goal.
    The ten-step checklist is `student_template/PROJECT_CHECKLIST.md`.
-3. **Build the data path:** synthetic first (`python -m src.data --smoke`), then
+3. **Build the data path:** synthetic first (`uv run python -m src.data --smoke`), then
    the real dataset. Record source, licence and split counts.
 4. **Run the EDA notebook:** `notebooks/01_eda.ipynb`. Save one class-balance
    figure and write three findings before training.
-5. **Train the baseline:** `python -m src.train --smoke`, then the full config.
+5. **Train the baseline:** `uv run python -m src.train --smoke`, then the full config.
    Look at `outputs/<run>/run_summary.json` and
    `reports/figures/training_curves.png`.
-6. **Train the transfer model:** `python -m src.train --config
+6. **Train the transfer model:** `uv run python -m src.train --config
    configs/resnet18.yaml`. Compare it with the baseline on the same split.
-7. **Tune:** `python -m src.tune --trials 4`. At least four rows must appear in
+7. **Tune:** `uv run python -m src.tune --trials 4`. At least four rows must appear in
    `reports/experiment_log.csv`; the test split stays closed.
 
 Expected after this lesson: a checkpoint, metadata, training curves, an
@@ -161,19 +157,19 @@ experiment table and a chosen final model.
 
 ### Lesson 10.2 — Test and document (2 h)
 
-1. **Evaluate once:** `python -m src.evaluate`. It writes
+1. **Evaluate once:** `uv run python -m src.evaluate`. It writes
    `reports/predictions.csv`, `reports/metrics.json`,
    `reports/figures/*.png`, `reports/evaluation_report.md` and
    `reports/model_card.md`.
 2. **Read the report:** check the 95% interval, per-class precision/recall/F1,
    the confusion matrix and the error table. At least 10 errors should be
    reviewed on a real dataset (or all, if fewer).
-3. **Regenerate from predictions:** `python -m src.evaluate --report-only`. The
+3. **Regenerate from predictions:** `uv run python -m src.evaluate --report-only`. The
    numbers must not change; this proves the report was not typed by hand.
-4. **Test the API:** `python -m pytest tests -q` and
-   `python -m uvicorn app.main:app --port 8000`. Open `/docs`, upload one good
+4. **Test the API:** `uv run python -m pytest tests -q` and
+   `uv run python -m uvicorn app.main:app --port 8000`. Open `/docs`, upload one good
    and one bad file.
-5. **Score the project:** `python scripts/verify_submission.py <project>`. Aim
+5. **Score the project:** `uv run python scripts/verify_submission.py <project>`. Aim
    for 90+. Add `--run-tests` to execute the suite.
 
 Expected figures: `reference_project/reports/figures/confusion_matrix.png`,

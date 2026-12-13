@@ -71,21 +71,19 @@ flowchart LR
 ```bash
 git clone https://github.com/your-org/ai-models-with-python-labs.git
 cd ai-models-with-python-labs/labs/module_09_deployment
-python -m venv .venv
-# Windows: .venv\Scripts\activate        macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-python labs/lab_9_1_save_load/train_for_api.py --smoke
-python -m serving.smoke --model-dir outputs/smoke_model
+uv sync --all-packages
+uv run python labs/lab_9_1_save_load/train_for_api.py --smoke
+uv run python -m serving.smoke --model-dir outputs/smoke_model
 ```
 
 PowerShell equivalents:
 
 ```powershell
-python -m pip install -r requirements.txt
-python labs/lab_9_1_save_load/train_for_api.py --smoke
-python -m serving.smoke --model-dir outputs/smoke_model
+uv sync --all-packages
+uv run python labs/lab_9_1_save_load/train_for_api.py --smoke
+uv run python -m serving.smoke --model-dir outputs/smoke_model
 $env:MODEL_DIR = "outputs/smoke_model"
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Then open <http://127.0.0.1:8000/docs> or the upload page at
@@ -96,7 +94,6 @@ Then open <http://127.0.0.1:8000/docs> or the upload page at
 ```text
 module_09_deployment/
 ├── README.md                     # this file
-├── requirements.txt              # runtime lower bounds and ../shared/labkit
 ├── pyproject.toml                # installs the `serving` package
 ├── Makefile                      # setup, smoke, test, lint, serve, run-all
 ├── Dockerfile                    # CPU image, non-root, healthcheck
@@ -130,14 +127,14 @@ module_09_deployment/
 
 | Lab | Handbook lesson | Command | Time (CPU) | Peak memory |
 |---|---|---|---|---|
-| 9.1a | 9.1 export | `python labs/lab_9_1_save_load/train_for_api.py --smoke` | ~ 8 s | < 600 MB |
-| 9.1b | 9.1 reload | `python labs/lab_9_1_save_load/inspect_checkpoint.py --model-dir outputs/smoke_model` | < 5 s | < 400 MB |
-| 9.1c | 9.1 ONNX (optional) | `python labs/lab_9_1_save_load/onnx_export.py --model-dir outputs/smoke_model` | < 5 s | < 400 MB |
-| 9.2 | 9.2 FastAPI basics | `python labs/lab_9_2_fastapi_basics/client_examples.py --base-url http://127.0.0.1:8011` | < 3 s offline | < 200 MB |
-| 9.3 | 9.3 full service | `MODEL_DIR=outputs/smoke_model python -m uvicorn app.main:app --port 8000` then client | ~ 3 s per request | < 600 MB |
-| 9.4a | 9.4 pytest | `python -m pytest tests -q` | ~ 15 s | < 700 MB |
-| 9.4b | 9.4 load test | `python labs/lab_9_4_testing_validation/load_test.py --requests 40 --concurrency 5` | server required | n/a |
-| smoke | all | `python -m serving.smoke --model-dir outputs/smoke_model` | ~ 3 s | < 500 MB |
+| 9.1a | 9.1 export | `uv run python labs/lab_9_1_save_load/train_for_api.py --smoke` | ~ 8 s | < 600 MB |
+| 9.1b | 9.1 reload | `uv run python labs/lab_9_1_save_load/inspect_checkpoint.py --model-dir outputs/smoke_model` | < 5 s | < 400 MB |
+| 9.1c | 9.1 ONNX (optional) | `uv run python labs/lab_9_1_save_load/onnx_export.py --model-dir outputs/smoke_model` | < 5 s | < 400 MB |
+| 9.2 | 9.2 FastAPI basics | `uv run python labs/lab_9_2_fastapi_basics/client_examples.py --base-url http://127.0.0.1:8011` | < 3 s offline | < 200 MB |
+| 9.3 | 9.3 full service | `MODEL_DIR=outputs/smoke_model uv run python -m uvicorn app.main:app --port 8000` then client | ~ 3 s per request | < 600 MB |
+| 9.4a | 9.4 pytest | `uv run python -m pytest tests -q` | ~ 15 s | < 700 MB |
+| 9.4b | 9.4 load test | `uv run python labs/lab_9_4_testing_validation/load_test.py --requests 40 --concurrency 5` | server required | n/a |
+| smoke | all | `uv run python -m serving.smoke --model-dir outputs/smoke_model` | ~ 3 s | < 500 MB |
 
 Full training (`--download`, 160 px, 3 epochs) is the only longer run. It is
 budgeted for one 8 GB GPU and falls back to CPU. It was not run in this
@@ -148,8 +145,8 @@ environment (no GPU and no dataset download in verification).
 ### Lab 9.1 - save, reload, verify
 
 ```bash
-python labs/lab_9_1_save_load/train_for_api.py --smoke
-python labs/lab_9_1_save_load/inspect_checkpoint.py --model-dir outputs/smoke_model
+uv run python labs/lab_9_1_save_load/train_for_api.py --smoke
+uv run python labs/lab_9_1_save_load/inspect_checkpoint.py --model-dir outputs/smoke_model
 ```
 
 The training script writes:
@@ -167,7 +164,7 @@ prints the JSON. This is the evidence for the "reloaded equals in-memory" test.
 Optional ONNX:
 
 ```bash
-python labs/lab_9_1_save_load/onnx_export.py --model-dir outputs/smoke_model
+uv run python labs/lab_9_1_save_load/onnx_export.py --model-dir outputs/smoke_model
 ```
 
 If `onnx`/`onnxruntime` are not installed, the script prints the install command
@@ -178,13 +175,13 @@ and exits successfully. ONNX is not required for the API.
 Terminal 1:
 
 ```bash
-python -m uvicorn minimal_app:app --app-dir labs/lab_9_2_fastapi_basics --port 8011 --reload
+uv run python -m uvicorn minimal_app:app --app-dir labs/lab_9_2_fastapi_basics --port 8011 --reload
 ```
 
 Terminal 2:
 
 ```bash
-python labs/lab_9_2_fastapi_basics/client_examples.py --base-url http://127.0.0.1:8011
+uv run python labs/lab_9_2_fastapi_basics/client_examples.py --base-url http://127.0.0.1:8011
 ```
 
 Endpoints: `GET /health` (includes a service signature), `GET /hello/{name}`,
@@ -198,19 +195,19 @@ Terminal 1 (PowerShell shows the environment variable):
 
 ```powershell
 $env:MODEL_DIR = "outputs/smoke_model"
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Bash/macOS:
 
 ```bash
-MODEL_DIR=outputs/smoke_model python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+MODEL_DIR=outputs/smoke_model uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Terminal 2:
 
 ```bash
-python labs/lab_9_3_image_prediction_api/client_predict.py --image path/to/photo.jpg
+uv run python labs/lab_9_3_image_prediction_api/client_predict.py --image path/to/photo.jpg
 curl -X POST "http://127.0.0.1:8000/predict" -F "file=@photo.jpg;type=image/jpeg"
 ```
 
@@ -235,7 +232,7 @@ PNG is accepted: grayscale becomes RGB, transparency is composited on white.
 ### Lab 9.4 - tests, load, pilot
 
 ```bash
-python -m pytest tests -q
+uv run python -m pytest tests -q
 ```
 
 The suite uses a tiny synthetic checkpoint in `tmp_path`, never downloads and
@@ -246,7 +243,7 @@ latency budget.
 Load test (needs the server from lab 9.3):
 
 ```bash
-python labs/lab_9_4_testing_validation/load_test.py --requests 40 --concurrency 5 --out outputs/load_test.json
+uv run python labs/lab_9_4_testing_validation/load_test.py --requests 40 --concurrency 5 --out outputs/load_test.json
 ```
 
 It prints requests, concurrency, errors, throughput, mean, p50, p95 and max
@@ -259,7 +256,7 @@ latency. Use realistic images and note the CPU model in the report. Then fill
 Train a model into the expected folder, then build from the repository root:
 
 ```bash
-python labs/lab_9_1_save_load/train_for_api.py --smoke --out outputs/model
+uv run python labs/lab_9_1_save_load/train_for_api.py --smoke --out outputs/model
 docker build -f labs/module_09_deployment/Dockerfile -t image-classifier-api .
 docker run --rm -p 8000:8000 image-classifier-api
 docker compose -f labs/module_09_deployment/docker-compose.yml up --build

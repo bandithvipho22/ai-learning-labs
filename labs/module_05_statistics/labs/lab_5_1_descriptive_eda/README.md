@@ -15,15 +15,15 @@ observation.
 From the module folder:
 
 ```bash
-python labs/lab_5_1_descriptive_eda/eda.py --smoke
+uv run python labs/lab_5_1_descriptive_eda/eda.py --smoke
 ```
 
 `--smoke` builds 24 synthetic images, so no download is needed. With the mini
 pets dataset prepared:
 
 ```bash
-python -m imgstats.cli data --per-class 60
-python labs/lab_5_1_descriptive_eda/eda.py --data data/pets_mini --out outputs/lab_5_1
+uv run python -m imgstats.cli data --per-class 60
+uv run python labs/lab_5_1_descriptive_eda/eda.py --data data/pets_mini --out outputs/lab_5_1
 ```
 
 ## What you should see

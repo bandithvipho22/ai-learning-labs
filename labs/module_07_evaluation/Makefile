@@ -1,11 +1,11 @@
-PY ?= python
+PY ?= uv run python
 .PHONY: setup setup-ci check-env smoke test lint run-all clean
 
 setup:
-	$(PY) -m pip install -r requirements.txt
+	uv sync --all-packages
 
 setup-ci:
-	$(PY) -m pip install -r requirements.txt
+	uv sync --all-packages
 
 check-env:
 	$(PY) -c "import torch, sklearn; from labkit import describe_hardware; print(describe_hardware())"

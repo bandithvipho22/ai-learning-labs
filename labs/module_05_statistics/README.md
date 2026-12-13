@@ -42,7 +42,7 @@ real.
 - NumPy, pandas, matplotlib, SciPy, Pillow and PyYAML.
 - No GPU is needed. The module is **CPU-only by design** and peaks well below
   1 GB of RAM on the smoke data.
-- The shared `labkit` package must be installed: `pip install -e ../shared`.
+- The shared `labkit` package must be installed: `uv sync --all-packages./shared`.
 - For the full dataset, about 1 GB of disk and an internet connection once.
 
 ---
@@ -54,10 +54,8 @@ From the repository root:
 ```bash
 git clone https://github.com/your-org/ai-models-with-python-labs.git
 cd ai-models-with-python-labs/labs/module_05_statistics
-python -m venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m imgstats.cli smoke
+uv sync --all-packages
+uv run python -m imgstats.cli smoke
 ```
 
 The smoke command writes a complete report from 27 synthetic images in a few
@@ -66,18 +64,18 @@ seconds. Open `outputs/smoke/eda_report.md`.
 **Windows PowerShell without `make`**
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m imgstats.cli smoke
-python -m pytest tests -q
-python -m ruff check .
-python -m ruff format --check .
+uv sync --all-packages
+uv run python -m imgstats.cli smoke
+uv run python -m pytest tests -q
+uv run python -m ruff check .
+uv run python -m ruff format --check .
 ```
 
 **Full dataset**
 
 ```bash
-python -m imgstats.cli data --per-class 60
-python -m imgstats.cli report --data data/pets_mini --out reports
+uv run python -m imgstats.cli data --per-class 60
+uv run python -m imgstats.cli report --data data/pets_mini --out reports
 ```
 
 The download is roughly 800 MB and happens once. If you are offline, stay with
@@ -91,7 +89,6 @@ still visible.
 ```text
 module_05_statistics/
 ├── README.md                  # this file
-├── requirements.txt           # tested lower bounds and the editable labkit
 ├── pyproject.toml             # installs the src package in editable mode
 ├── Makefile                   # setup, test, lint, smoke, run-all, clean
 ├── configs/
@@ -124,10 +121,10 @@ module_05_statistics/
 
 | Lab | Handbook lesson | Command | Time (GPU / CPU) | Peak memory |
 |---|---|---|---|---|
-| 5.1 Descriptive EDA | 5.1 | `python labs/lab_5_1_descriptive_eda/eda.py --smoke` | n/a / 20 s | under 0.5 GB RAM |
-| 5.2 Probability and distributions | 5.2 | `python labs/lab_5_2_probability_distributions/distributions_lab.py` | n/a / 5 s | under 0.3 GB RAM |
-| 5.3 Inference and comparison | 5.3 | `python labs/lab_5_3_inferential_statistics/inference_lab.py` | n/a / 10 s | under 0.5 GB RAM |
-| Full EDA report | 5.1–5.3 | `python -m imgstats.cli report --data data/pets_mini --out reports` | n/a / 20 s for 120 images | under 1 GB RAM |
+| 5.1 Descriptive EDA | 5.1 | `uv run python labs/lab_5_1_descriptive_eda/eda.py --smoke` | n/a / 20 s | under 0.5 GB RAM |
+| 5.2 Probability and distributions | 5.2 | `uv run python labs/lab_5_2_probability_distributions/distributions_lab.py` | n/a / 5 s | under 0.3 GB RAM |
+| 5.3 Inference and comparison | 5.3 | `uv run python labs/lab_5_3_inferential_statistics/inference_lab.py` | n/a / 10 s | under 0.5 GB RAM |
+| Full EDA report | 5.1–5.3 | `uv run python -m imgstats.cli report --data data/pets_mini --out reports` | n/a / 20 s for 120 images | under 1 GB RAM |
 
 There is no GPU path in this module. The "GPU" column is marked n/a on purpose.
 
@@ -138,7 +135,7 @@ There is no GPU path in this module. The "GPU" column is marked n/a on purpose.
 ### Step 1 — Smoke report
 
 ```bash
-python -m imgstats.cli smoke
+uv run python -m imgstats.cli smoke
 ```
 
 Look at `outputs/smoke/eda_report.md` and the five PNG files in
@@ -149,7 +146,7 @@ prints every path.
 ### Step 2 — Lab 5.1: describe your dataset
 
 ```bash
-python labs/lab_5_1_descriptive_eda/eda.py --data data/pets_mini
+uv run python labs/lab_5_1_descriptive_eda/eda.py --data data/pets_mini
 ```
 
 Expect `outputs/lab_5_1/features.csv` with one row per image and
@@ -161,7 +158,7 @@ solve the task.
 ### Step 3 — Lab 5.2: probability shapes
 
 ```bash
-python labs/lab_5_2_probability_distributions/distributions_lab.py
+uv run python labs/lab_5_2_probability_distributions/distributions_lab.py
 ```
 
 The console prints measured percentages within one, two and three standard
@@ -172,7 +169,7 @@ get narrower as `n` grows.
 ### Step 4 — Lab 5.3: is the difference real?
 
 ```bash
-python labs/lab_5_3_inferential_statistics/inference_lab.py
+uv run python labs/lab_5_3_inferential_statistics/inference_lab.py
 ```
 
 Read the test table and the bootstrap line. Open
@@ -186,7 +183,7 @@ false positive in twenty null tests, which is the expected rate at
 Edit `configs/eda.yaml`, then:
 
 ```bash
-python -m imgstats.cli report --config configs/eda.yaml
+uv run python -m imgstats.cli report --config configs/eda.yaml
 ```
 
 The default output is `reports/eda_report.md`. Every number in the report is
@@ -220,12 +217,12 @@ standard-error settings for Lesson 5.2. Every simulation is seeded.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `dataset folder not found` | Mini pets was never prepared | Run `python -m imgstats.cli data --per-class 60`, or use `--smoke` |
+| `dataset folder not found` | Mini pets was never prepared | Run `uv run python -m imgstats.cli data --per-class 60`, or use `--smoke` |
 | Download fails | No network or blocked proxy | Use synthetic data; the labs are complete without the real photos |
 | Report has zero rows | The folder is not in `split/class/image` or `class/image` layout | Check the tree with `Get-ChildItem -Recurse data` |
 | Figures do not open | The report moved without its `figures/` folder | Keep `eda_report.md` and `figures/` together |
 | Slow extraction | Very large images | Pass `--limit 100` or resize a copy of the dataset |
-| `ModuleNotFoundError: imgstats` | `src` is not on the path | Use `pip install -r requirements.txt` or run from the module with `PYTHONPATH=src` |
+| `ModuleNotFoundError: imgstats` | `src` is not on the path | Use `uv sync --all-packages` or run from the module with `PYTHONPATH=src` |
 | Windows path errors | Mixed separators in a config file | Use forward slashes in YAML |
 
 More environment help is in

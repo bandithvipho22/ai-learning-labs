@@ -14,15 +14,16 @@ ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
 
 WORKDIR /app
 
-# The module requirements contain "-e ../shared"; from /app this resolves to
-# /shared, so the shared labkit package lives there.
+# Dependencies live in pyproject.toml. Install the local labkit package first,
+# then the service package; pip sees labkit already satisfied.
 COPY labs/shared /shared
-COPY labs/module_09_deployment/requirements.txt labs/module_09_deployment/pyproject.toml ./
+COPY labs/module_09_deployment/pyproject.toml ./
 COPY labs/module_09_deployment/src ./src
 
 RUN python -m pip install --upgrade pip \
     && python -m pip install --index-url "${TORCH_INDEX}" torch torchvision \
-    && python -m pip install -r requirements.txt
+    && python -m pip install /shared \
+    && python -m pip install .
 
 COPY labs/module_09_deployment/app ./app
 COPY labs/module_09_deployment/configs ./configs

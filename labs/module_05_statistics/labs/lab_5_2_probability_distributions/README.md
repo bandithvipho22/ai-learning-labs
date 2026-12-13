@@ -15,7 +15,7 @@ deviation from standard error.
 From the module folder:
 
 ```bash
-python labs/lab_5_2_probability_distributions/distributions_lab.py
+uv run python labs/lab_5_2_probability_distributions/distributions_lab.py
 ```
 
 No dataset or network connection is needed. Settings live in

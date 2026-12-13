@@ -9,7 +9,7 @@ eight augmentations, and print one real DataLoader batch.
 ## Run
 
 ```bash
-python labs/lab_4_4_transforms_augmentation/transforms_lab.py
+uv run python labs/lab_4_4_transforms_augmentation/transforms_lab.py
 ```
 
 ## What you should see

@@ -11,8 +11,8 @@ draws the network.
 ## Run
 
 ```bash
-python labs/lab_2_2_neural_network_components/neuron.py
-python labs/lab_2_2_neural_network_components/network.py
+uv run python labs/lab_2_2_neural_network_components/neuron.py
+uv run python labs/lab_2_2_neural_network_components/network.py
 ```
 
 From `labs/module_02_dl_fundamentals`. Both are CPU-only and finish in

@@ -13,8 +13,8 @@ errors by camera and lighting.
 From the module root:
 
 ```bash
-python labs/lab_8_2_imbalance_bias/imbalance_experiment.py --smoke
-python labs/lab_8_2_imbalance_bias/slice_analysis.py --meta data/smoke/meta.csv
+uv run python labs/lab_8_2_imbalance_bias/imbalance_experiment.py --smoke
+uv run python labs/lab_8_2_imbalance_bias/slice_analysis.py --meta data/smoke/meta.csv
 ```
 
 For the full experiment, remove `--smoke` and use `--meta data/meta.csv`.

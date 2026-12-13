@@ -45,30 +45,26 @@ Build, train, inspect, transfer and tune image classifiers with PyTorch, on one
 
 ```bash
 cd labs/module_06_cnn_transfer_learning
-python -m venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m cnnlab.cli smoke
+uv sync --all-packages
+uv run python -m cnnlab.cli smoke
 ```
 
 Then run the first hands-on lab:
 
 ```bash
-python labs/lab_6_1_environment_api/environment_api.py
+uv run python labs/lab_6_1_environment_api/environment_api.py
 ```
 
 Windows PowerShell without `make`:
 
 ```powershell
 cd labs\module_06_cnn_transfer_learning
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m cnnlab.cli smoke
+uv sync --all-packages
+uv run python -m cnnlab.cli smoke
 ```
 
-`requirements.txt` installs `../shared/labkit` and this package (`-e .`), so
-`python -m cnnlab.cli` works from the module folder. If you prefer not to install
+`pyproject.toml` declares the dependencies and the local `labkit` workspace package, so
+`uv run python -m cnnlab.cli` works from the module folder. If you prefer not to install
 the package, run `$env:PYTHONPATH="src"` (PowerShell) or
 `set PYTHONPATH=src` (cmd) first.
 
@@ -77,7 +73,6 @@ the package, run `$env:PYTHONPATH="src"` (PowerShell) or
 ```text
 module_06_cnn_transfer_learning/
 ├── README.md                  # this file
-├── requirements.txt           # shared labkit + cnnlab + libraries
 ├── Makefile                   # setup, smoke, test, lint, run-all, clean
 ├── pyproject.toml             # installable src-layout package
 ├── configs/                   # five experiment YAMLs + offline API sample
@@ -115,13 +110,13 @@ module_06_cnn_transfer_learning/
 
 | Lab | Handbook lesson | Command | Time GPU / CPU | Peak GPU memory |
 |---|---|---|---|---|
-| 6.1 | Environment and API | `python labs/lab_6_1_environment_api/environment_api.py` | <1 min / <1 min | none |
-| 6.2 | Architecture and loop | `python labs/lab_6_2_architecture_learning_process/architecture.py --smoke` | <1 min / <1 min | <0.5 GB |
-| 6.3 | Forward and backward | `python labs/lab_6_3_forward_backprop/forward_backprop.py` | seconds / seconds | none |
-| 6.4 | Losses and optimisers | `python labs/lab_6_4_losses_activations_optimizers/experiments.py --smoke` | 2 min / 5 min | <1 GB |
-| 6.5 | Build and train CNN | `python labs/lab_6_5_build_train_cnn/train_smallcnn.py --smoke` | 2 min / 5 min | <1.5 GB |
-| 6.6 | Transfer learning | `python labs/lab_6_6_transfer_learning/compare_models.py --smoke` | 3 min / 8 min | <2.5 GB at 224 px, batch 32 |
-| 6.7 | Tuning | `python labs/lab_6_7_training_tuning/tune_experiment.py --smoke` | 5 min / 15 min | <1.5 GB |
+| 6.1 | Environment and API | `uv run python labs/lab_6_1_environment_api/environment_api.py` | <1 min / <1 min | none |
+| 6.2 | Architecture and loop | `uv run python labs/lab_6_2_architecture_learning_process/architecture.py --smoke` | <1 min / <1 min | <0.5 GB |
+| 6.3 | Forward and backward | `uv run python labs/lab_6_3_forward_backprop/forward_backprop.py` | seconds / seconds | none |
+| 6.4 | Losses and optimisers | `uv run python labs/lab_6_4_losses_activations_optimizers/experiments.py --smoke` | 2 min / 5 min | <1 GB |
+| 6.5 | Build and train CNN | `uv run python labs/lab_6_5_build_train_cnn/train_smallcnn.py --smoke` | 2 min / 5 min | <1.5 GB |
+| 6.6 | Transfer learning | `uv run python labs/lab_6_6_transfer_learning/compare_models.py --smoke` | 3 min / 8 min | <2.5 GB at 224 px, batch 32 |
+| 6.7 | Tuning | `uv run python labs/lab_6_7_training_tuning/tune_experiment.py --smoke` | 5 min / 15 min | <1.5 GB |
 
 Times are for the synthetic or tiny-subset commands shown. Full CIFAR-10 runs are
 much longer on CPU. The 8 GB budget applies to the default 224-pixel transfer
@@ -221,11 +216,11 @@ for temporary overrides without editing YAML.
 ### Commands and outputs
 
 ```bash
-python -m cnnlab.cli smoke
-python -m cnnlab.cli train --config configs/resnet18_finetune.yaml --smoke
-python -m cnnlab.cli train --config configs/resnet18_finetune.yaml --simulate-8gb
-python -m cnnlab.cli tune --config configs/small_cnn.yaml --trials 8 --smoke
-python -m cnnlab.cli diagnose --run outputs/smoke
+uv run python -m cnnlab.cli smoke
+uv run python -m cnnlab.cli train --config configs/resnet18_finetune.yaml --smoke
+uv run python -m cnnlab.cli train --config configs/resnet18_finetune.yaml --simulate-8gb
+uv run python -m cnnlab.cli tune --config configs/small_cnn.yaml --trials 8 --smoke
+uv run python -m cnnlab.cli diagnose --run outputs/smoke
 ```
 
 Every training run writes `outputs/<run_name>/`:
@@ -243,11 +238,11 @@ Make targets and Windows equivalents:
 
 | Make | Windows PowerShell |
 |---|---|
-| `make setup` | `python -m pip install -r requirements.txt` |
+| `make setup` | `uv sync --all-packages` |
 | `make check-env` | `python -c "import torch; from labkit import describe_hardware; print(describe_hardware())"` |
-| `make smoke` | `python -m cnnlab.cli smoke` |
-| `make test` | `python -m pytest tests -q` |
-| `make lint` | `python -m ruff check .` then `python -m ruff format --check .` |
+| `make smoke` | `uv run python -m cnnlab.cli smoke` |
+| `make test` | `uv run python -m pytest tests -q` |
+| `make lint` | `uv run python -m ruff check .` then `uv run python -m ruff format --check .` |
 | `make clean` | remove `outputs`, `.pytest_cache`, `.ruff_cache` by hand |
 
 ## 9. Troubleshooting

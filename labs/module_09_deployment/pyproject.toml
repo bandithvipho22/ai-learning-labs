@@ -8,6 +8,7 @@ version = "1.0.0"
 description = "Model loading, preprocessing and prediction for the AI Models with Python deployment labs"
 requires-python = ">=3.10"
 dependencies = [
+    "labkit",
   "numpy>=1.26",
   "pillow>=10.0",
   "torch>=2.3",
@@ -19,6 +20,9 @@ dependencies = [
   "requests>=2.31",
   "PyYAML>=6.0",
 ]
+
+[tool.uv.sources]
+labkit = { workspace = true }
 
 [tool.setuptools.packages.find]
 where = ["src"]

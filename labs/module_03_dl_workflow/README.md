@@ -42,33 +42,31 @@ constraint, annotation, agreement, leakage, artefact, lifecycle, loop back.
 
 ```bash
 # 1. from the repository root
-python -m venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
 
 # 2. install shared helpers once
-python -m pip install -e labs/shared/
+uv sync --all-packages
 
 # 3. enter the module and install it
 cd labs/module_03_dl_workflow
-python -m pip install -r requirements.txt
-python -m pip install -e .
+uv sync --all-packages
+uv sync --all-packages
 
 # 4. smoke: seven stages on synthetic images, under 3 minutes
-python -m blueprint.cli smoke
+uv run python -m blueprint.cli smoke
 
 # 5. first lab: validate and draw the canvases
-python labs/lab_3_1_problem_definition/render_canvas.py
+uv run python labs/lab_3_1_problem_definition/render_canvas.py
 ```
 
 Windows PowerShell, without `make`:
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m pip install -e .
-python -m pytest tests -q
-python -m ruff check .
-python -m ruff format --check .
-python -m blueprint.cli smoke
+uv sync --all-packages
+uv sync --all-packages
+uv run python -m pytest tests -q
+uv run python -m ruff check .
+uv run python -m ruff format --check .
+uv run python -m blueprint.cli smoke
 ```
 
 `make` equivalents:
@@ -77,8 +75,8 @@ python -m blueprint.cli smoke
 |---|---|
 | `make setup` | install requirements and the module in editable mode |
 | `make check-env` | print Python, torch and device information |
-| `make smoke` | `python -m blueprint.cli smoke` |
-| `make test` | `python -m pytest tests -q` |
+| `make smoke` | `uv run python -m blueprint.cli smoke` |
+| `make test` | `uv run python -m pytest tests -q` |
 | `make lint` | ruff check plus format check |
 | `make run-all` | all four lab scripts in order |
 | `make clean` | remove `outputs/` and caches |
@@ -88,9 +86,8 @@ python -m blueprint.cli smoke
 ```text
 module_03_dl_workflow/
 ├── README.md                    # this file
-├── requirements.txt             # tested lower bounds + editable labkit
 ├── Makefile                     # setup, test, lint, smoke, run-all
-├── pyproject.toml               # makes `python -m blueprint.cli` work
+├── pyproject.toml               # makes `uv run python -m blueprint.cli` work
 ├── configs/
 │   ├── canvas_invoice.yaml      # filled classification example
 │   ├── canvas_container.yaml    # filled detection example
@@ -122,11 +119,11 @@ module_03_dl_workflow/
 
 | Lab | Handbook lesson | Command | Time CPU | Time GPU | Peak memory |
 |---|---|---|---|---|---|
-| 3.1 Problem definition | 3.1 | `python labs/lab_3_1_problem_definition/render_canvas.py` | < 10 s | same (CPU) | < 200 MB RAM |
-| 3.2 Data strategy | 3.2 | `python labs/lab_3_2_data_strategy/agreement_report.py` | < 10 s | same | < 200 MB |
-| 3.2 Split planner | 3.2 | `python labs/lab_3_2_data_strategy/split_plan.py` | < 10 s | same | < 200 MB |
-| 3.3 Lifecycle | 3.3 | `python labs/lab_3_3_lifecycle/run_pipeline.py` | < 90 s | same | < 500 MB |
-| CLI smoke | all | `python -m blueprint.cli smoke` | < 3 min | same | < 500 MB |
+| 3.1 Problem definition | 3.1 | `uv run python labs/lab_3_1_problem_definition/render_canvas.py` | < 10 s | same (CPU) | < 200 MB RAM |
+| 3.2 Data strategy | 3.2 | `uv run python labs/lab_3_2_data_strategy/agreement_report.py` | < 10 s | same | < 200 MB |
+| 3.2 Split planner | 3.2 | `uv run python labs/lab_3_2_data_strategy/split_plan.py` | < 10 s | same | < 200 MB |
+| 3.3 Lifecycle | 3.3 | `uv run python labs/lab_3_3_lifecycle/run_pipeline.py` | < 90 s | same | < 500 MB |
+| CLI smoke | all | `uv run python -m blueprint.cli smoke` | < 3 min | same | < 500 MB |
 
 Timings are measured on a laptop CPU with Python 3.13. The pipeline never asks
 for a GPU, so the 8 GB contract is trivially met: peak CUDA memory is 0 GB.
@@ -136,7 +133,7 @@ for a GPU, so the 8 GB contract is trivially met: peak CUDA memory is 0 GB.
 ### Lab 3.1 — Fill the problem canvas
 
 ```bash
-python labs/lab_3_1_problem_definition/render_canvas.py
+uv run python labs/lab_3_1_problem_definition/render_canvas.py
 ```
 
 Look at `outputs/lab_3_1/canvas_invoice.png`: five boxes on one page. Read the
@@ -152,8 +149,8 @@ owner, timeline, stakeholder list or data estimate.
 ### Lab 3.2 — Measure agreement, then plan the split
 
 ```bash
-python labs/lab_3_2_data_strategy/agreement_report.py
-python labs/lab_3_2_data_strategy/split_plan.py
+uv run python labs/lab_3_2_data_strategy/agreement_report.py
+uv run python labs/lab_3_2_data_strategy/split_plan.py
 ```
 
 `outputs/lab_3_2/agreement_confusion.png` shows where two annotators disagree.
@@ -169,7 +166,7 @@ camera together.
 ### Lab 3.3 — Run the lifecycle and loop back
 
 ```bash
-python labs/lab_3_3_lifecycle/run_pipeline.py
+uv run python labs/lab_3_3_lifecycle/run_pipeline.py
 ```
 
 Two run folders appear under `outputs/lab_3_3/`. In each, read
@@ -180,13 +177,13 @@ stages are `skipped`, and a dashed arrow points back to collect.
 To run the CLI on the invoice config:
 
 ```bash
-python -m blueprint.cli pipeline --config configs/pipeline_invoice.yaml
+uv run python -m blueprint.cli pipeline --config configs/pipeline_invoice.yaml
 ```
 
 To see the loop-back with the CLI:
 
 ```bash
-python -m blueprint.cli pipeline --config configs/pipeline_stop_demo.yaml
+uv run python -m blueprint.cli pipeline --config configs/pipeline_stop_demo.yaml
 ```
 
 ### The seven stages and their artefacts
@@ -231,8 +228,8 @@ the split fractions must sum to 1.
 
 | Symptom | Fix |
 |---|---|
-| `ModuleNotFoundError: No module named 'blueprint'` | Run `python -m pip install -e .` from this folder. |
-| `ModuleNotFoundError: labkit` | Run `python -m pip install -e ../shared` from this folder. |
+| `ModuleNotFoundError: No module named 'blueprint'` | Run `uv sync --all-packages` from this folder. |
+| `ModuleNotFoundError: labkit` | Run `uv sync --all-packages./shared` from this folder. |
 | Canvas fails with "metric needs a target" | Use a number such as `0.92`, not a percent string. |
 | Kappa is `nan` | Both annotators used one label everywhere; the implementation returns 1.0 for that case. Check for empty labels. |
 | Split has an empty test set | The dataset is smaller than the split count. Use at least 3 images per class or a smaller number of splits. |

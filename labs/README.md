@@ -1,7 +1,7 @@
 # Labs — ten module workspaces
 
 Ten self-contained folders, one per handbook module. Each one has its own README,
-requirements, Makefile, source package, lesson labs, tests and ignored `data/` and
+pyproject.toml, Makefile, source package, lesson labs, tests and ignored `data/` and
 `outputs/` folders. Start anywhere; start at Module 1 if you are new.
 
 The course overview and the lesson-by-lesson roadmap are in the
@@ -23,22 +23,23 @@ The course overview and the lesson-by-lesson roadmap are in the
 ## The same five commands everywhere
 
 ```bash
-uv pip install -r requirements.txt   # or: pip install -r requirements.txt
-uv run python -m pytest tests -q    # or: python -m pytest tests -q
+uv sync --all-packages
+uv run python -m pytest tests -q
 ```
 
 `uv` is a faster drop-in replacement for pip; see
-[`docs/UV.md`](../docs/UV.md). Everything also works with plain pip.
+[`docs/UV.md`](../docs/UV.md). Plain pip can also install each pyproject, but uv is the supported workflow.
 
 On Windows without `make`, use the plain Python command listed in the module
 README. Nothing in the labs requires a POSIX shell.
 
 ## Before you begin
 
-Install the shared helper once from the repository root:
+Install the whole workspace once from `labs/`:
 
 ```bash
-python -m pip install -e shared/   # from labs/
+cd labs
+uv sync --all-packages
 ```
 
 Then open the module folder that matches your handbook lesson. The full mapping

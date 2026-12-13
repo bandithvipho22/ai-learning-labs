@@ -1,13 +1,13 @@
-PY ?= python
+PY ?= uv run python
 SMOKE_CONFIG ?= configs/smoke.yaml
 FULL_CONFIG ?= configs/smallcnn.yaml
 .PHONY: setup setup-ci check-env smoke all-smoke test lint verify verify-tests run-all all clean
 
 setup:
-	$(PY) -m pip install -r requirements.txt
+	uv sync --all-packages
 
 setup-ci:
-	$(PY) -m pip install -r requirements.txt
+	uv sync --all-packages
 
 check-env:
 	$(PY) -c "import torch; from labkit import describe_hardware; print(describe_hardware())"

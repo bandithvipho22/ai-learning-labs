@@ -33,7 +33,7 @@ MINIMUM_VERSIONS: dict[str, str] = {
 FIX_HINTS: dict[str, str] = {
     "python": "Install Python 3.10 or newer from https://www.python.org/downloads/.",
     "venv": "Create and activate one: python -m venv .venv; .venv\\Scripts\\activate",
-    "package": "Activate the environment, then pip install -r requirements.txt.",
+    "package": "Run uv sync --all-packages from the labs/ folder.",
     "upgrade": "Upgrade with: python -m pip install --upgrade <package>",
     "cuda": "Expected on a CPU laptop. Use --smoke; see docs/troubleshooting.md.",
     "mps": "Expected on non-Apple hardware. The labs fall back to CPU.",

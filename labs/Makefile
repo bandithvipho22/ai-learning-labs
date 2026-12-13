@@ -1,9 +1,9 @@
-PY ?= python
+PY ?= uv run python
 
 .PHONY: install test lint format audit preview clean-outputs smoke-all test-all lint-all
 
 install:
-	$(PY) -m pip install -e shared/
+	uv sync --all-packages
 
 test:
 	$(PY) -m pytest shared/tests -q

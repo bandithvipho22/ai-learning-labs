@@ -14,15 +14,15 @@ optional.
 From the module root:
 
 ```bash
-python labs/lab_9_1_save_load/train_for_api.py --smoke
-python labs/lab_9_1_save_load/inspect_checkpoint.py --model-dir outputs/smoke_model
-python labs/lab_9_1_save_load/onnx_export.py --model-dir outputs/smoke_model
+uv run python labs/lab_9_1_save_load/train_for_api.py --smoke
+uv run python labs/lab_9_1_save_load/inspect_checkpoint.py --model-dir outputs/smoke_model
+uv run python labs/lab_9_1_save_load/onnx_export.py --model-dir outputs/smoke_model
 ```
 
 Full training (downloads Oxford-IIIT Pet, needs internet):
 
 ```bash
-python labs/lab_9_1_save_load/train_for_api.py --download
+uv run python labs/lab_9_1_save_load/train_for_api.py --download
 ```
 
 ## What you should see

@@ -16,9 +16,8 @@ Start here depending on what you are doing.
 
 ## The one-paragraph version
 
-Create a virtual environment, install PyTorch from the
-[official selector](https://pytorch.org/get-started/locally/), install
-`labs/shared/`, then open the module folder for your handbook lesson. Every module
+From `labs/`, run `uv sync --all-packages` once, then open the module folder for
+your handbook lesson and run commands with `uv run python ...`. Every module
 runs `make check-env`, `make smoke`, `make test` and `make lint`. Training labs
 work on CPU and are budgeted for one 8 GB GPU: peak memory at or below 6.5 GB,
 mixed precision on CUDA, and automatic batch-size back-off.

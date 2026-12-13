@@ -9,7 +9,7 @@ target is missed.
 ## Run
 
 ```bash
-python labs/lab_3_3_lifecycle/run_pipeline.py
+uv run python labs/lab_3_3_lifecycle/run_pipeline.py
 ```
 
 The script writes two timestamped runs below `outputs/lab_3_3/`. Each run

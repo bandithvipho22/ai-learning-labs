@@ -42,11 +42,11 @@ and a report a reviewer can read.
 - Python 3.10 or newer; tested on 3.13.
 - NumPy, pandas, matplotlib, scikit-learn, SciPy, Pillow, PyTorch, torchvision
   and PyYAML.
-- Install the shared helpers first: `pip install -e ../shared`.
+- Install the shared helpers first: `uv sync --all-packages./shared`.
 - Evaluation runs on a CPU in seconds. The optional baseline trainer runs on an
   8 GB GPU or on CPU; the 8 GB contract uses mixed precision, image size 160,
   batch 32 and automatic batch back-off. On a larger card, add
-  `--simulate-8gb` to `python -m evaltk.train_baseline`.
+  `--simulate-8gb` to `uv run python -m evaltk.train_baseline`.
 - Full training needs the mini pets dataset and an internet connection once.
 
 ---
@@ -58,10 +58,8 @@ From the repository root:
 ```bash
 git clone https://github.com/your-org/ai-models-with-python-labs.git
 cd ai-models-with-python-labs/labs/module_07_evaluation
-python -m venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m evaltk.cli smoke
+uv sync --all-packages
+uv run python -m evaltk.cli smoke
 ```
 
 Open `outputs/smoke/reports/evaluation_report.html`. The smoke run uses
@@ -70,18 +68,18 @@ synthetic predictions, needs no dataset and finishes in seconds.
 **Windows PowerShell without `make`**
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m evaltk.cli smoke
-python -m pytest tests -q
-python -m ruff check .
-python -m ruff format --check .
+uv sync --all-packages
+uv run python -m evaltk.cli smoke
+uv run python -m pytest tests -q
+uv run python -m ruff check .
+uv run python -m ruff format --check .
 ```
 
 **With a model from Module 6 or the included baseline**
 
 ```bash
-python -m evaltk.train_baseline --prepare --out outputs/resnet18
-python -m evaltk.cli report --pred outputs/resnet18/predictions.npz --classes cat dog --out reports
+uv run python -m evaltk.train_baseline --prepare --out outputs/resnet18
+uv run python -m evaltk.cli report --pred outputs/resnet18/predictions.npz --classes cat dog --out reports
 ```
 
 `--prepare` downloads Oxford-IIIT Pet once. Skip it if `data/pets_mini` already
@@ -95,7 +93,6 @@ exists. The report refuses a second run on the same test set unless you pass
 ```text
 module_07_evaluation/
 ├── README.md                       # this file
-├── requirements.txt                # lower bounds plus editable labkit
 ├── pyproject.toml                  # installs the src package in editable mode
 ├── Makefile                        # setup, check-env, smoke, test, lint, run-all
 ├── configs/
@@ -129,11 +126,11 @@ module_07_evaluation/
 
 | Lab | Handbook lesson | Command | Time (GPU / CPU) | Peak memory |
 |---|---|---|---|---|
-| 7.1 Metrics | 7.1 | `python labs/lab_7_1_metrics/metrics_lab.py` | n/a / 5 s | under 0.5 GB RAM |
-| 7.2 Confusion matrix | 7.2 | `python labs/lab_7_2_confusion_matrix/confusion_lab.py` | n/a / 4 s | under 0.5 GB RAM |
-| 7.3 Error analysis and comparison | 7.3 | `python labs/lab_7_3_error_analysis_comparison/error_analysis.py --boot 1000` | n/a / 15 s | under 1 GB RAM |
-| Full report from a model | 7.1–7.3 | `python -m evaltk.cli report --pred outputs/resnet18/predictions.npz --classes cat dog` | n/a / 10 s | under 1 GB RAM |
-| Baseline training (optional) | 6.6, 7.3 | `python -m evaltk.train_baseline --prepare --out outputs/resnet18` | about 2 min / 8 min for 60 images per class | 6.5 GB GPU or CPU RAM |
+| 7.1 Metrics | 7.1 | `uv run python labs/lab_7_1_metrics/metrics_lab.py` | n/a / 5 s | under 0.5 GB RAM |
+| 7.2 Confusion matrix | 7.2 | `uv run python labs/lab_7_2_confusion_matrix/confusion_lab.py` | n/a / 4 s | under 0.5 GB RAM |
+| 7.3 Error analysis and comparison | 7.3 | `uv run python labs/lab_7_3_error_analysis_comparison/error_analysis.py --boot 1000` | n/a / 15 s | under 1 GB RAM |
+| Full report from a model | 7.1–7.3 | `uv run python -m evaltk.cli report --pred outputs/resnet18/predictions.npz --classes cat dog` | n/a / 10 s | under 1 GB RAM |
+| Baseline training (optional) | 6.6, 7.3 | `uv run python -m evaltk.train_baseline --prepare --out outputs/resnet18` | about 2 min / 8 min for 60 images per class | 6.5 GB GPU or CPU RAM |
 
 Evaluation is CPU-only. The GPU column matters only for the optional baseline
 training path.
@@ -145,7 +142,7 @@ training path.
 ### Step 1 — Smoke report
 
 ```bash
-python -m evaltk.cli smoke
+uv run python -m evaltk.cli smoke
 ```
 
 Expect a synthetic three-class model and a weaker baseline, a full report, ten
@@ -155,7 +152,7 @@ and read the six numbered sections in order.
 ### Step 2 — Lab 7.1: metrics and thresholds
 
 ```bash
-python labs/lab_7_1_metrics/metrics_lab.py
+uv run python labs/lab_7_1_metrics/metrics_lab.py
 ```
 
 Look at `outputs/lab_7_1/threshold_sweep.csv` and
@@ -165,7 +162,7 @@ recall 0.00: that is the lesson in one row.
 ### Step 3 — Lab 7.2: confusion matrix
 
 ```bash
-python labs/lab_7_2_confusion_matrix/confusion_lab.py
+uv run python labs/lab_7_2_confusion_matrix/confusion_lab.py
 ```
 
 The script checks the hand-worked example in code, then draws
@@ -175,7 +172,7 @@ most confused pairs without you naming them.
 ### Step 4 — Lab 7.3: mistakes and comparison
 
 ```bash
-python labs/lab_7_3_error_analysis_comparison/error_analysis.py --boot 1000
+uv run python labs/lab_7_3_error_analysis_comparison/error_analysis.py --boot 1000
 ```
 
 Read the gallery, the tag chart and the cost table. Open
@@ -186,8 +183,8 @@ validates the vocabulary and redraws the chart.
 ### Step 5 — Evaluate a real model
 
 ```bash
-python -m evaltk.train_baseline --prepare --out outputs/resnet18
-python -m evaltk.cli report --pred outputs/resnet18/predictions.npz --classes cat dog --out reports
+uv run python -m evaltk.train_baseline --prepare --out outputs/resnet18
+uv run python -m evaltk.cli report --pred outputs/resnet18/predictions.npz --classes cat dog --out reports
 ```
 
 Look for the accuracy interval, the weakest class, the top confused pair and the
@@ -226,7 +223,7 @@ checked before a second report is allowed.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `This test set was already evaluated` | The guard refuses a second use | Read the first report; use `--force` only to repeat the final evaluation intentionally |
-| `prediction file not found` | The baseline was not trained or the path is wrong | Run `python -m evaltk.train_baseline --prepare --out outputs/resnet18`, or use `python -m evaltk.cli smoke` |
+| `prediction file not found` | The baseline was not trained or the path is wrong | Run `uv run python -m evaltk.train_baseline --prepare --out outputs/resnet18`, or use `uv run python -m evaltk.cli smoke` |
 | `classes do not match` | `--classes` order or names differ from the archive | Check `predictions.npz` classes; use `--classes` in the file order |
 | Download fails | No network or blocked proxy | Stay with synthetic predictions; complete the analysis labs offline |
 | Training runs out of memory | Image size or batch too large | Lower `--image-size` to 128, `--batch-size` to 16; the script also backs off automatically |

@@ -14,7 +14,7 @@ problems.
 ## What you will learn
 
 - **Lesson 1.1 — Environment setup.** Create an isolated virtual environment,
-  install packages, freeze them into `requirements.txt`, and verify the machine
+  install packages, record them in `pyproject.toml`, and verify the machine
   with a PASS/WARN/FAIL table that includes GPU name and memory.
 - **Lesson 1.2 — Project management.** Lay out `data/`, `notebooks/`, `src/`,
   `models/` and `tests/`; use the five Git commands, branches and good commit
@@ -43,27 +43,23 @@ problems.
 ```bash
 git clone https://github.com/your-org/ai-models-with-python-labs.git
 cd ai-models-with-python-labs
-python -m venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-cd labs/module_01_python && python -m pip install -r requirements.txt
+cd labs/module_01_python && uv sync --all-packages
 ```
 
-Then run the smoke check and the first lab:
+Then run the first lab:
 
 ```bash
-python -m image_folder_inspector.cli smoke
-python labs/lab_1_1_environment_setup/check_env.py
+uv run python labs/lab_1_1_environment_setup/check_env.py
 ```
 
 Windows PowerShell without `make`, same commands:
 
 ```powershell
 cd labs\module_01_python
-python -m pip install -r requirements.txt
-python -m pytest tests -q
-python -m ruff check .
-python -m ruff format --check .
-python -m image_folder_inspector.cli smoke
+uv sync --all-packages
+uv run python -m pytest tests -q
+uv run python -m ruff check .
+uv run python -m ruff format --check .
 ```
 
 If PowerShell blocks activation, run
@@ -77,8 +73,8 @@ If PowerShell blocks activation, run
 ```text
 module_01_python/
 ├── README.md                  # this file
-├── requirements.txt           # tested lower bounds + editable shared labkit + this package
-├── pyproject.toml             # makes `python -m image_folder_inspector.cli` work after install
+├── pyproject.toml           # tested lower bounds + editable shared labkit + this package
+├── pyproject.toml             # makes `uv run python -m image_folder_inspector.cli` work after install
 ├── Makefile                   # setup, check-env, smoke, test, lint, run-all, notebooks, clean
 ├── configs/
 │   └── inspector.yaml         # default path, extensions and min image side
@@ -127,11 +123,11 @@ module_01_python/
 
 | Lab | Handbook lesson | Command | Time (GPU / CPU) | Peak memory |
 |---|---|---|---|---|
-| 1.1 Environment setup | 1.1 | `python labs/lab_1_1_environment_setup/check_env.py` | same / < 10 s | < 200 MB |
-| 1.2 Project management | 1.2 | `python labs/lab_1_2_project_management/new_project.py --dest image-classifier` | same / < 5 s | < 100 MB |
-| 1.3 Coding techniques | 1.3 | `python labs/lab_1_3_coding_techniques/run_notebooks.py` | same / 10-30 s | < 300 MB |
-| 1.3 Debugging | 1.3 | `python labs/lab_1_3_coding_techniques/debugging/broken/shape_error.py` | same / < 1 s | < 100 MB |
-| Inspector demo | project | `python -m image_folder_inspector.cli smoke` | same / 5–15 s | < 300 MB |
+| 1.1 Environment setup | 1.1 | `uv run python labs/lab_1_1_environment_setup/check_env.py` | same / < 10 s | < 200 MB |
+| 1.2 Project management | 1.2 | `uv run python labs/lab_1_2_project_management/new_project.py --dest image-classifier` | same / < 5 s | < 100 MB |
+| 1.3 Coding techniques | 1.3 | `uv run python labs/lab_1_3_coding_techniques/run_notebooks.py` | same / 10-30 s | < 300 MB |
+| 1.3 Debugging | 1.3 | `uv run python labs/lab_1_3_coding_techniques/debugging/broken/shape_error.py` | same / < 1 s | < 100 MB |
+| Inspector demo | project | `uv run python -m image_folder_inspector.cli smoke` | same / 5–15 s | < 300 MB |
 
 GPU times are the same: this module is CPU-only by design.
 
@@ -156,14 +152,13 @@ data/sample/
 Generate sample images and scan them in one command:
 
 ```bash
-python -m image_folder_inspector.cli smoke
 ```
 
 Or run the two steps separately:
 
 ```bash
-python -m image_folder_inspector.cli sample --root data/sample --per-class 8 --size 96
-python -m image_folder_inspector.cli scan --path data/sample --out outputs/summary.csv
+uv run python -m image_folder_inspector.cli sample --root data/sample --per-class 8 --size 96
+uv run python -m image_folder_inspector.cli scan --path data/sample --out outputs/summary.csv
 ```
 
 The scan writes:
@@ -195,7 +190,7 @@ real to show.
 ### Lab 1.1 — Environment setup
 
 ```bash
-python labs/lab_1_1_environment_setup/check_env.py
+uv run python labs/lab_1_1_environment_setup/check_env.py
 ```
 
 Look at the `Result` and `Fix hint` columns. `PASS` needs nothing. `WARN` is
@@ -206,13 +201,13 @@ with a failure; `--strict` turns warnings into exit code `1`.
 ### Lab 1.2 — Project management
 
 ```bash
-python labs/lab_1_2_project_management/new_project.py --dest demo --dry-run
-python labs/lab_1_2_project_management/new_project.py --dest demo
+uv run python labs/lab_1_2_project_management/new_project.py --dest demo --dry-run
+uv run python labs/lab_1_2_project_management/new_project.py --dest demo
 ```
 
 `--dry-run` prints the plan and writes nothing. The real run creates `demo/`
 with `data/raw`, `data/processed`, `notebooks`, `src`, `models`, `tests`,
-`README.md`, `.gitignore` and `requirements.txt`. Read the lab README for the
+`README.md`, `.gitignore` and `pyproject.toml`. Read the lab README for the
 five Git commands, branching, good commit messages, the README checklist and a
 sample walk-through. The scaffolder does **not** run `git init` unless you pass
 `--git-init`.
@@ -232,7 +227,7 @@ Or execute all three from the terminal:
 
 ```bash
 pip install nbclient ipykernel
-python labs/lab_1_3_coding_techniques/run_notebooks.py
+uv run python labs/lab_1_3_coding_techniques/run_notebooks.py
 ```
 
 Expected outputs:
@@ -249,8 +244,8 @@ script prints the optional install command and exits `0`.
 Debugging:
 
 ```bash
-python labs/lab_1_3_coding_techniques/debugging/broken/name_error.py
-python labs/lab_1_3_coding_techniques/debugging/solutions/name_error.py
+uv run python labs/lab_1_3_coding_techniques/debugging/broken/name_error.py
+uv run python labs/lab_1_3_coding_techniques/debugging/solutions/name_error.py
 ```
 
 Start with `labs/lab_1_3_coding_techniques/debugging/README.md`. It maps each
@@ -267,10 +262,9 @@ error to a symptom, a likely cause, a first move and the fixed file.
 > | Change folder | `cd labs\module_01_python` | `cd labs/module_01_python` |
 > | Go up one level | `cd ..` | `cd ..` |
 > | Go home | `cd $HOME` | `cd ~` |
-> | Activate the venv | `.\.venv\Scripts\Activate.ps1` | `source .venv/bin/activate` |
 > | Leave the venv | `deactivate` | `deactivate` |
 > | Python version | `python --version` | `python --version` |
-> | Run a module | `python -m image_folder_inspector.cli smoke` | same |
+> | Run a module | `uv run python -m image_folder_inspector.cli smoke` | same |
 > | Stop a running command | `Ctrl+C` | `Ctrl+C` |
 > | Clear the screen | `clear` or `cls` | `clear` |
 >
@@ -302,7 +296,7 @@ are practice for steps 1–3.
 ### Make targets
 
 ```bash
-make setup       # pip install -r requirements.txt
+make setup       # uv sync --all-packages
 make check-env   # run the environment table
 make smoke       # synthetic sample + scan, under a minute
 make test        # pytest, no network
@@ -335,9 +329,9 @@ are resolved against the folder you run from.
 
 | Problem | What to do |
 |---|---|
-| `ModuleNotFoundError: image_folder_inspector` | Install the module from its folder: `python -m pip install -e .` (already included in `requirements.txt`). |
-| `ModuleNotFoundError: labkit` | Install the shared package: `python -m pip install -e ../shared`. |
-| Wrong Python or missing packages | Activate `.venv`; the prompt must start with `(.venv)`. Run `python labs/lab_1_1_environment_setup/check_env.py`. |
+| `ModuleNotFoundError: image_folder_inspector` | Install the module from its folder: `uv sync --all-packages` (declared in `pyproject.toml`). |
+| `ModuleNotFoundError: labkit` | Install the shared package: `uv sync --all-packages./shared`. |
+| Wrong Python or missing packages | Activate `.venv`; the prompt must start with `(.venv)`. Run `uv run python labs/lab_1_1_environment_setup/check_env.py`. |
 | CUDA is missing | Expected on CPU laptops. This module needs no GPU; use the smoke commands. See [`docs/troubleshooting.md`](../../docs/troubleshooting.md). |
 | Wrong PyTorch build | Reinstall from the selector at <https://pytorch.org/get-started/locally/>. A `+cpu` suffix is correct for a CPU-only machine. |
 | Slow first plot | Matplotlib builds its font cache once. Later plots are faster. |
@@ -373,7 +367,7 @@ under a few hundred MB.
 
 ## Key ideas recap
 
-- One virtual environment per project, rebuilt from `requirements.txt`, keeps
+- One uv environment per project, rebuilt from `pyproject.toml` and `uv.lock`, keeps
   packages from fighting.
 - Separate raw data, notebooks, reusable code, models and tests; use Git
   snapshots and branches instead of `final_v2_REAL_final`.

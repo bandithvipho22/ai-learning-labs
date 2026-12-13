@@ -11,19 +11,19 @@ that a stranger can follow.
 From `labs/module_01_python`:
 
 ```bash
-python labs/lab_1_2_project_management/new_project.py --dest image-classifier
+uv run python labs/lab_1_2_project_management/new_project.py --dest image-classifier
 ```
 
 Preview without writing anything:
 
 ```bash
-python labs/lab_1_2_project_management/new_project.py --dest image-classifier --dry-run
+uv run python labs/lab_1_2_project_management/new_project.py --dest image-classifier --dry-run
 ```
 
 Overwrite starter files in an existing project (your other files are kept):
 
 ```bash
-python labs/lab_1_2_project_management/new_project.py --dest image-classifier --force
+uv run python labs/lab_1_2_project_management/new_project.py --dest image-classifier --force
 ```
 
 Add `--git-init` only when you really want a repository. The default is off, so
@@ -41,7 +41,7 @@ created 11 items in image-classifier
   folder tests
   file   README.md
   file   .gitignore
-  file   requirements.txt
+  file   pyproject.toml
   ...
 ```
 
@@ -56,7 +56,7 @@ image-classifier/
 ├── tests/            # fast checks
 ├── .gitignore
 ├── README.md
-└── requirements.txt
+└── pyproject.toml
 ```
 
 ## Git in five commands
@@ -115,7 +115,7 @@ A stranger should be able to run your project without asking you a question.
 Your README needs:
 
 - [ ] What the project does, in two sentences.
-- [ ] How to install: the venv commands and `pip install -r requirements.txt`.
+- [ ] How to install: the venv commands and `uv sync --all-packages`.
 - [ ] How to run: one command for training, one for the app or report.
 - [ ] Where the data comes from, its licence, and any privacy limits.
 - [ ] A results table with date, model name and the number that matters.
@@ -130,7 +130,7 @@ you invite someone to try the project.
 1. Create and enter the project:
 
    ```bash
-   python labs/lab_1_2_project_management/new_project.py --dest image-classifier
+   uv run python labs/lab_1_2_project_management/new_project.py --dest image-classifier
    cd image-classifier
    ```
 

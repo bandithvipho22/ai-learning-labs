@@ -14,23 +14,23 @@ handbook sections in Markdown and HTML.
 From the module folder:
 
 ```bash
-python labs/lab_7_3_error_analysis_comparison/error_analysis.py --boot 1000
+uv run python labs/lab_7_3_error_analysis_comparison/error_analysis.py --boot 1000
 ```
 
 This creates a five-class synthetic prediction file and a weaker comparison
 model, then writes the report. With a real model:
 
 ```bash
-python labs/lab_7_3_error_analysis_comparison/error_analysis.py \
+uv run python labs/lab_7_3_error_analysis_comparison/error_analysis.py \
     --pred outputs/resnet18/predictions.npz
 ```
 
 Tag mistakes after a human review:
 
 ```bash
-python labs/lab_7_3_error_analysis_comparison/error_tagger.py \
+uv run python labs/lab_7_3_error_analysis_comparison/error_tagger.py \
     --pred outputs/lab_7_3/predictions.npz
-python labs/lab_7_3_error_analysis_comparison/error_tagger.py \
+uv run python labs/lab_7_3_error_analysis_comparison/error_tagger.py \
     --pred outputs/lab_7_3/predictions.npz --rank 1 --tag "label error" \
     --notes "actually a dog"
 ```

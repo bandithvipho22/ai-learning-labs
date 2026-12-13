@@ -10,14 +10,14 @@ libraries + Call API*.
 ## Run
 
 ```bash
-python labs/lab_6_1_environment_api/environment_api.py
-python labs/lab_6_1_environment_api/api_client.py --offline
+uv run python labs/lab_6_1_environment_api/environment_api.py
+uv run python labs/lab_6_1_environment_api/api_client.py --offline
 ```
 
 Optional live call (needs internet):
 
 ```bash
-python labs/lab_6_1_environment_api/api_client.py --url https://httpbin.org/get
+uv run python labs/lab_6_1_environment_api/api_client.py --url https://httpbin.org/get
 ```
 
 On CPU the GPU timing line is skipped; everything else runs everywhere.

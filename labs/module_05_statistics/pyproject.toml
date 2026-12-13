@@ -7,6 +7,18 @@ name = "imgstats"
 version = "1.0.0"
 description = "Descriptive, probability and inference tools for image datasets (Module 5)"
 requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "matplotlib>=3.8",
+    "scipy>=1.11",
+    "pillow>=10.0",
+    "PyYAML>=6.0",
+    "labkit",
+]
+
+[tool.uv.sources]
+labkit = { workspace = true }
 
 [tool.setuptools]
 package-dir = {"" = "src"}

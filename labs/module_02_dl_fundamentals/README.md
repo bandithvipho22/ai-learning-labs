@@ -36,7 +36,7 @@ one five-class image task.
   and `GradScaler` on CUDA, a batch-size probe with out-of-memory back-off, and
   `num_workers=0` on Windows. Peak memory for these tiny models is well under
   the 6.5 GB contract.
-- No GPU is required. `python -m dlfund.cli smoke` uses synthetic images and
+- No GPU is required. `uv run python -m dlfund.cli smoke` uses synthetic images and
   finishes in about ten seconds on CPU. Tests never download data.
 
 ---
@@ -46,27 +46,25 @@ one five-class image task.
 ```bash
 git clone https://github.com/your-org/ai-models-with-python-labs.git
 cd ai-models-with-python-labs
-python -m venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-cd labs/module_02_dl_fundamentals && python -m pip install -r requirements.txt
+cd labs/module_02_dl_fundamentals && uv sync --all-packages
 ```
 
 Then run the smoke comparison and the first lab:
 
 ```bash
-python -m dlfund.cli smoke
-python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke
+uv run python -m dlfund.cli smoke
+uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke
 ```
 
 Windows PowerShell without `make`:
 
 ```powershell
 cd labs\module_02_dl_fundamentals
-python -m pip install -r requirements.txt
-python -m pytest tests -q
-python -m ruff check .
-python -m ruff format --check .
-python -m dlfund.cli smoke
+uv sync --all-packages
+uv run python -m pytest tests -q
+uv run python -m ruff check .
+uv run python -m ruff format --check .
+uv run python -m dlfund.cli smoke
 ```
 
 PowerShell activation policy, PyTorch build selection and proxy notes are in
@@ -79,8 +77,7 @@ PowerShell activation policy, PyTorch build selection and proxy notes are in
 ```text
 module_02_dl_fundamentals/
 ├── README.md                  # this file
-├── requirements.txt           # lower bounds + editable shared labkit + this package
-├── pyproject.toml             # makes `python -m dlfund.cli` work after install
+├── pyproject.toml             # makes `uv run python -m dlfund.cli` work after install
 ├── Makefile                   # setup, check-env, smoke, test, lint, run-all, clean
 ├── configs/
 │   ├── compare.yaml           # full three-epoch comparison
@@ -129,12 +126,12 @@ module_02_dl_fundamentals/
 
 | Lab | Handbook lesson | Command | Time GPU / CPU | Peak memory |
 |---|---|---|---|---|
-| 2.1 Three ways | 2.1 | `python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke` | < 1 min / < 1 min | < 1 GB / < 1 GB |
-| 2.1 full | 2.1 | `python labs/lab_2_1_ai_ml_dl/three_ways.py --epochs 5` | 2–5 min / 10–20 min | < 1 GB / < 2 GB |
-| 2.2 Components | 2.2 | `python labs/lab_2_2_neural_network_components/neuron.py` | < 30 s / < 30 s | < 500 MB |
-| 2.2 Network | 2.2 | `python labs/lab_2_2_neural_network_components/network.py` | < 30 s / < 30 s | < 1 GB |
-| 2.3 Architectures | 2.3 | `python -m dlfund.cli compare --smoke` | < 30 s / < 30 s | < 1.5 GB |
-| 2.3 full | 2.3 | `python -m dlfund.cli compare --epochs 3` | 1–3 min / 5–15 min | < 1.5 GB |
+| 2.1 Three ways | 2.1 | `uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke` | < 1 min / < 1 min | < 1 GB / < 1 GB |
+| 2.1 full | 2.1 | `uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --epochs 5` | 2–5 min / 10–20 min | < 1 GB / < 2 GB |
+| 2.2 Components | 2.2 | `uv run python labs/lab_2_2_neural_network_components/neuron.py` | < 30 s / < 30 s | < 500 MB |
+| 2.2 Network | 2.2 | `uv run python labs/lab_2_2_neural_network_components/network.py` | < 30 s / < 30 s | < 1 GB |
+| 2.3 Architectures | 2.3 | `uv run python -m dlfund.cli compare --smoke` | < 30 s / < 30 s | < 1.5 GB |
+| 2.3 full | 2.3 | `uv run python -m dlfund.cli compare --epochs 3` | 1–3 min / 5–15 min | < 1.5 GB |
 
 The full times are estimates for 5 classes × 1,000 images per class on an 8 GB
 GPU. CPU is slower but every command completes; use `--smoke` while learning.
@@ -146,7 +143,7 @@ GPU. CPU is slower but every command completes; use `--smoke` while learning.
 ### Lab 2.1 — One task, three ways
 
 ```bash
-python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke
+uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke
 ```
 
 You get a terminal table (hand colour rule, logistic regression, linear SVM,
@@ -164,8 +161,8 @@ matter. Read the generated `findings.md` for the run you actually did.
 ### Lab 2.2 — Neural network components
 
 ```bash
-python labs/lab_2_2_neural_network_components/neuron.py
-python labs/lab_2_2_neural_network_components/network.py
+uv run python labs/lab_2_2_neural_network_components/neuron.py
+uv run python labs/lab_2_2_neural_network_components/network.py
 ```
 
 `neuron.py` prints the handbook arithmetic:
@@ -184,9 +181,9 @@ layer by layer, trains for two epochs on synthetic data, writes
 ### Lab 2.3 — Architectures tour
 
 ```bash
-python -m dlfund.cli compare --smoke
-python -m dlfund.cli compare --epochs 3
-python -m dlfund.cli compare --epochs 3 --simulate-8gb
+uv run python -m dlfund.cli compare --smoke
+uv run python -m dlfund.cli compare --epochs 3
+uv run python -m dlfund.cli compare --epochs 3 --simulate-8gb
 ```
 
 The CLI trains MLP, CNN, GRU and tiny ViT on the same split and writes:
@@ -203,19 +200,19 @@ larger card behaves like the target 8 GB card. `--models mlp cnn` runs a subset.
 ### Extra CLI verb
 
 ```bash
-python -m dlfund.cli params --model cnn
+uv run python -m dlfund.cli params --model cnn
 ```
 
 Prints the per-layer parameter table and uses `torchinfo` when it happens to be
-installed. `torchinfo` is optional and is not in `requirements.txt`; without it
+installed. `torchinfo` is optional and is not a project dependency; without it
 the built-in table is used.
 
 ### Make targets
 
 ```bash
-make setup       # pip install -r requirements.txt
+make setup       # uv sync --all-packages
 make check-env   # print hardware and device
-make smoke       # python -m dlfund.cli smoke
+make smoke       # uv run python -m dlfund.cli smoke
 make test        # pytest, no network
 make lint        # ruff check and format check
 make run-all     # all three labs, full paths
@@ -250,14 +247,14 @@ against the module folder. Smoke always disables downloads.
 
 | Problem | What to do |
 |---|---|
-| `ModuleNotFoundError: dlfund` | Install from the module folder: `python -m pip install -e .` (included in `requirements.txt`). |
-| `ModuleNotFoundError: labkit` | `python -m pip install -e ../shared`. |
+| `ModuleNotFoundError: dlfund` | Install from the module folder: `uv sync --all-packages` (declared in `pyproject.toml`). |
+| `ModuleNotFoundError: labkit` | `uv sync --all-packages./shared`. |
 | CUDA out of memory | Use `--smoke`, `--batch-size 16`, or `--simulate-8gb`. The probe halves the batch on OOM; tiny models normally fit easily. |
 | DataLoader freezes on Windows | Keep `num_workers=0` (the default) and every entry point behind `if __name__ == "__main__":`. |
 | CIFAR-10 download is slow or blocked | Use `--smoke`; it needs no network. For full mode, retry on a stable connection, or place the extracted CIFAR-10 folder under `data/cifar-10-batches-py/`. `--no-download` fails clearly instead of hanging silently. |
 | CUDA not available | Expected on a CPU laptop. The same commands run on CPU; expect longer full runs. See [`docs/troubleshooting.md`](../../docs/troubleshooting.md). |
 | Wrong PyTorch build | Reinstall from <https://pytorch.org/get-started/locally/>. `+cpu` in `torch.__version__` means CPU-only. |
-| `torchinfo` missing | Optional by design. `python -m dlfund.cli params` falls back to the built-in table. |
+| `torchinfo` missing | Optional by design. `uv run python -m dlfund.cli params` falls back to the built-in table. |
 | Accuracy looks like chance in smoke | Smoke is one epoch on 60 synthetic images. Run `--epochs 3` in full mode for a meaningful number. |
 
 ---
@@ -265,7 +262,7 @@ against the module folder. Smoke always disables downloads.
 ## Exercises
 
 1. **Easy — count by hand.** For an MLP with layers `32×32×3 → 64 → 5`, compute
-   weights plus biases. Check with `python -m dlfund.cli params --model mlp`
+   weights plus biases. Check with `uv run python -m dlfund.cli params --model mlp`
    after changing the hidden width.
 2. **Medium — break the bend.** Replace every ReLU in `NumpyMLP` with identity
    and show the two-layer network collapses to one linear map. What happens to

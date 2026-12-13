@@ -10,17 +10,17 @@ class, box and mask.
 
 ```bash
 # no network: 24 synthetic images per class
-python labs/lab_4_2_collection_labeling/build_dataset.py --smoke
+uv run python labs/lab_4_2_collection_labeling/build_dataset.py --smoke
 
 # real Oxford-IIIT Pet (about 800 MB once)
-python labs/lab_4_2_collection_labeling/build_dataset.py --per-class 200
+uv run python labs/lab_4_2_collection_labeling/build_dataset.py --per-class 200
 
 # five breeds instead of cat/dog
-python labs/lab_4_2_collection_labeling/build_dataset.py --breeds 5 --per-class 60
+uv run python labs/lab_4_2_collection_labeling/build_dataset.py --breeds 5 --per-class 60
 
 # label types from a trimap, offline or with the real data
-python labs/lab_4_2_collection_labeling/label_types.py --smoke
-python labs/lab_4_2_collection_labeling/label_types.py
+uv run python labs/lab_4_2_collection_labeling/label_types.py --smoke
+uv run python labs/lab_4_2_collection_labeling/label_types.py
 ```
 
 ## What you should see

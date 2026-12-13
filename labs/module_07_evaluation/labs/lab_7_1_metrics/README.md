@@ -16,14 +16,14 @@ majority-class baseline.
 From the module folder:
 
 ```bash
-python labs/lab_7_1_metrics/metrics_lab.py
+uv run python labs/lab_7_1_metrics/metrics_lab.py
 ```
 
 The lab writes a synthetic two-class prediction archive in
 `outputs/lab_7_1/predictions.npz`, so it needs no download. Use a real model:
 
 ```bash
-python labs/lab_7_1_metrics/metrics_lab.py --pred outputs/resnet18/predictions.npz
+uv run python labs/lab_7_1_metrics/metrics_lab.py --pred outputs/resnet18/predictions.npz
 ```
 
 ## What you should see

@@ -9,13 +9,13 @@ visualise filters and feature maps, and keep the best checkpoint and summary.
 ## Run
 
 ```bash
-python labs/lab_6_5_build_train_cnn/train_smallcnn.py --smoke
+uv run python labs/lab_6_5_build_train_cnn/train_smallcnn.py --smoke
 ```
 
 Full CIFAR-10 run (downloads once, slower on CPU):
 
 ```bash
-python labs/lab_6_5_build_train_cnn/train_smallcnn.py --epochs 15
+uv run python labs/lab_6_5_build_train_cnn/train_smallcnn.py --epochs 15
 ```
 
 ## What you should see

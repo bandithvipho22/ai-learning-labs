@@ -1,8 +1,0 @@
--e .
--e ../shared
-numpy>=1.26
-pandas>=2.1
-matplotlib>=3.8
-scipy>=1.11
-pillow>=10.0
-PyYAML>=6.0

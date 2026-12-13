@@ -1,12 +1,12 @@
-PY ?= python
+PY ?= uv run python
 .PHONY: setup setup-ci check-env smoke test lint run-all clean
 
 setup:
-	$(PY) -m pip install -r requirements.txt
+	uv sync --all-packages
 	$(PY) -m pip install -e .
 
 setup-ci:
-	$(PY) -m pip install -r requirements.txt
+	uv sync --all-packages
 	$(PY) -m pip install -e .
 
 check-env:

@@ -13,13 +13,13 @@ test pyramid: many fast tests at the bottom, a few expensive checks at the top.
 Fast automated suite (no server, no network):
 
 ```bash
-python -m pytest tests -q
+uv run python -m pytest tests -q
 ```
 
 Load test (start the service from lab 9.3 first):
 
 ```bash
-python labs/lab_9_4_testing_validation/load_test.py --requests 40 --concurrency 5 --out outputs/load_test.json
+uv run python labs/lab_9_4_testing_validation/load_test.py --requests 40 --concurrency 5 --out outputs/load_test.json
 ```
 
 Pilot: copy `pilot_validation_template.csv`, fill one row per image with the

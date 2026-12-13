@@ -46,7 +46,7 @@ MODULE_NAMES = [
 ]
 REQUIRED_MODULE_ENTRIES = [
     "README.md",
-    "requirements.txt",
+    "pyproject.toml",
     "Makefile",
     "configs",
     "src",
@@ -139,14 +139,21 @@ def check_modules() -> list[str]:
             # labs, so its required shape is different.
             for entry in (
                 "README.md",
-                "requirements.txt",
                 "Makefile",
                 "reference_project",
                 "student_template",
             ):
                 if not (folder / entry).exists():
                     problems.append(f"labs/{name}: missing {entry}")
-            for entry in ("README.md", "src", "tests", "app", "configs", "reports"):
+            for entry in (
+                "README.md",
+                "pyproject.toml",
+                "src",
+                "tests",
+                "app",
+                "configs",
+                "reports",
+            ):
                 if not (folder / "reference_project" / entry).exists():
                     problems.append(f"labs/{name}/reference_project: missing {entry}")
             continue

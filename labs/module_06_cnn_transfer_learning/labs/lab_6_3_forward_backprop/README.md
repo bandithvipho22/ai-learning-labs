@@ -10,7 +10,7 @@ bug.
 ## Run
 
 ```bash
-python labs/lab_6_3_forward_backprop/forward_backprop.py
+uv run python labs/lab_6_3_forward_backprop/forward_backprop.py
 ```
 
 No download and no GPU. The whole script takes a few seconds.

@@ -36,16 +36,14 @@ One or two sentences: what this project does and for whom.
 ## Install
 
 ```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
+uv sync
+uv run python src/train.py
 ```
 
 ## Run
 
 ```bash
-python src/train.py
+uv run python src/train.py
 ```
 
 ## Data
@@ -82,13 +80,19 @@ outputs/
 .env
 """
 
-REQUIREMENTS_TEMPLATE = """numpy>=1.26
-pandas>=2.1
-matplotlib>=3.8
-scikit-learn>=1.3
-pillow>=10.0
-torch>=2.3
-torchvision>=0.18
+PYPROJECT_TEMPLATE = """[project]
+name = "{name}"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "matplotlib>=3.8",
+    "scikit-learn>=1.3",
+    "pillow>=10.0",
+    "torch>=2.3",
+    "torchvision>=0.18",
+]
 """
 
 
@@ -109,7 +113,7 @@ def _targets(dest: Path) -> list[tuple[Path, str, str | None]]:
         [
             (dest / "README.md", "file", README_TEMPLATE.format(name=dest.name)),
             (dest / ".gitignore", "file", GITIGNORE_TEMPLATE),
-            (dest / "requirements.txt", "file", REQUIREMENTS_TEMPLATE),
+            (dest / "pyproject.toml", "file", PYPROJECT_TEMPLATE.format(name=dest.name)),
             (dest / "src" / "__init__.py", "file", '"""Project source package."""\n'),
             (
                 dest / "tests" / "test_smoke.py",

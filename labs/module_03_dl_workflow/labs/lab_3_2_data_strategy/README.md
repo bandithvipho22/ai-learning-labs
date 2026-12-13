@@ -8,8 +8,8 @@ guideline, an agreement score, a written split plan, and a data checklist.
 ## Run
 
 ```bash
-python labs/lab_3_2_data_strategy/agreement_report.py
-python labs/lab_3_2_data_strategy/split_plan.py
+uv run python labs/lab_3_2_data_strategy/agreement_report.py
+uv run python labs/lab_3_2_data_strategy/split_plan.py
 ```
 
 ## What you should see

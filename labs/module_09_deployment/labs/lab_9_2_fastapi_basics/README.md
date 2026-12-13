@@ -13,13 +13,13 @@ bash curl and PowerShell.
 Terminal 1:
 
 ```bash
-python -m uvicorn minimal_app:app --app-dir labs/lab_9_2_fastapi_basics --port 8011 --reload
+uv run python -m uvicorn minimal_app:app --app-dir labs/lab_9_2_fastapi_basics --port 8011 --reload
 ```
 
 Terminal 2:
 
 ```bash
-python labs/lab_9_2_fastapi_basics/client_examples.py --base-url http://127.0.0.1:8011
+uv run python labs/lab_9_2_fastapi_basics/client_examples.py --base-url http://127.0.0.1:8011
 ```
 
 Offline alternative: just run the client. It detects that no server is running,

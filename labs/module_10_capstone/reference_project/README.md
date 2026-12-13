@@ -94,13 +94,10 @@ data → transforms → SmallCNN or ResNet-18 → validation → best checkpoint
 From this folder (`labs/module_10_capstone/reference_project`):
 
 ```bash
-python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# macOS/Linux:       source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m src.train --smoke
-python -m src.evaluate --smoke
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv sync --all-packages
+uv run python -m src.train --smoke
+uv run python -m src.evaluate --smoke
+uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open <http://127.0.0.1:8000/docs> and upload an image. The whole smoke path is
@@ -113,23 +110,21 @@ make all-smoke
 Windows without `make`:
 
 ```powershell
-python -m src.data  --config configs/smoke.yaml --smoke
-python -m src.train --config configs/smoke.yaml --smoke
-python -m src.tune  --config configs/smoke.yaml --smoke --trials 4
-python -m src.evaluate --config configs/smoke.yaml --smoke
-python -m src.evaluate --config configs/smoke.yaml --smoke --report-only
-python -m pytest tests -q
+uv run python -m src.data  --config configs/smoke.yaml --smoke
+uv run python -m src.train --config configs/smoke.yaml --smoke
+uv run python -m src.tune  --config configs/smoke.yaml --smoke --trials 4
+uv run python -m src.evaluate --config configs/smoke.yaml --smoke
+uv run python -m src.evaluate --config configs/smoke.yaml --smoke --report-only
+uv run python -m pytest tests -q
 ```
 
-`requirements.txt` installs the shared labkit package from `../../shared`. If
-you copy this folder elsewhere, install `labs/shared/` first and remove that line.
+`pyproject.toml` declares the shared `labkit` workspace package. If you copy this folder elsewhere, add `labkit` as a path dependency or install it first.
 
 ## Project structure
 
 ```text
 reference_project/
 ├── README.md                 # this file
-├── requirements.txt          # pinned lower bounds + shared labkit
 ├── Makefile                  # data, train, evaluate, serve, test, report, all*
 ├── configs/
 │   ├── smoke.yaml            # synthetic, CPU, minutes
@@ -169,16 +164,16 @@ reference_project/
 
 | Make target | Plain Python equivalent | What it does |
 |---|---|---|
-| `make setup` | `python -m pip install -r requirements.txt` | install dependencies |
-| `make data` | `python -m src.data --config configs/smallcnn.yaml` | download/build the full dataset |
-| `make data-smoke` | `python -m src.data --config configs/smoke.yaml --smoke` | generate 80 synthetic images |
-| `make train` | `python -m src.train --config configs/smallcnn.yaml` | full training run |
-| `make train-smoke` | `python -m src.train --config configs/smoke.yaml --smoke` | 3-epoch CPU run |
-| `make tune` | `python -m src.tune --config configs/smallcnn.yaml --trials 4` | seeded random search |
-| `make evaluate` | `python -m src.evaluate --config configs/smallcnn.yaml` | one test pass |
-| `make serve` | `python -m uvicorn app.main:app --port 8000` | start the API |
-| `make test` | `python -m pytest tests -q` | fast CPU tests |
-| `make report` | `python -m src.evaluate --report-only` | rebuild report and figures from the last evaluation |
+| `make setup` | `uv sync --all-packages` | install dependencies |
+| `make data` | `uv run python -m src.data --config configs/smallcnn.yaml` | download/build the full dataset |
+| `make data-smoke` | `uv run python -m src.data --config configs/smoke.yaml --smoke` | generate 80 synthetic images |
+| `make train` | `uv run python -m src.train --config configs/smallcnn.yaml` | full training run |
+| `make train-smoke` | `uv run python -m src.train --config configs/smoke.yaml --smoke` | 3-epoch CPU run |
+| `make tune` | `uv run python -m src.tune --config configs/smallcnn.yaml --trials 4` | seeded random search |
+| `make evaluate` | `uv run python -m src.evaluate --config configs/smallcnn.yaml` | one test pass |
+| `make serve` | `uv run python -m uvicorn app.main:app --port 8000` | start the API |
+| `make test` | `uv run python -m pytest tests -q` | fast CPU tests |
+| `make report` | `uv run python -m src.evaluate --report-only` | rebuild report and figures from the last evaluation |
 | `make all` | the five full commands in order | full project path |
 | `make all-smoke` | the five smoke commands in order | end-to-end CPU proof |
 
@@ -196,7 +191,7 @@ reference_project/
 Regenerate everything from saved predictions, without touching the model:
 
 ```bash
-python -m src.evaluate --report-only
+uv run python -m src.evaluate --report-only
 ```
 
 `--report-only` reuses `reports/evaluation_config.json`, the configuration saved
@@ -235,7 +230,7 @@ Status codes: 415 wrong content type, 413 over 5 MB, 400 corrupt or empty image,
 
 - `seed: 42` in every config; `src.train` calls `labkit.set_seed` before building
   loaders or the model.
-- `requirements.txt` records tested lower bounds. Record exact versions in your
+- `pyproject.toml` records tested lower bounds. Record exact versions in your
   environment with `python -m pip freeze` if you need bit-level comparison.
 - `outputs/<run>/run_summary.json` records hardware, timings, batch size, peak
   memory, metrics and git commit.

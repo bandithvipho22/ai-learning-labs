@@ -14,7 +14,7 @@ confused class pairs in a five-class problem automatically.
 From the module folder:
 
 ```bash
-python labs/lab_7_2_confusion_matrix/confusion_lab.py
+uv run python labs/lab_7_2_confusion_matrix/confusion_lab.py
 ```
 
 No dataset is needed.

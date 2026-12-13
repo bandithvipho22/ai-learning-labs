@@ -19,40 +19,25 @@ to start; every training lab has a smoke mode that finishes in minutes.
 
 ## Start here in five commands
 
-### Option A — uv (faster, recommended when installed)
+The repository uses one **uv workspace**: one lock file, one environment, all
+ten modules.
 
 ```bash
 git clone https://github.com/your-org/ai-models-with-python-labs.git
-cd ai-models-with-python-labs
-uv venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-uv pip install -e labs/shared
+cd ai-models-with-python-labs/labs
+uv sync --all-packages
+cd module_01_python
+uv run python labs/lab_1_1_environment_setup/check_env.py
 ```
 
-### Option B — standard venv + pip (works everywhere)
-
-```bash
-git clone https://github.com/your-org/ai-models-with-python-labs.git
-cd ai-models-with-python-labs
-python -m venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-python -m pip install --upgrade pip && pip install -e labs/shared/
-```
-
-Then open the first lab (with uv, prefix commands with `uv run` if the
-environment is not activated):
-
-```bash
-cd labs/module_01_python
-pip install -r requirements.txt        # or: uv pip install -r requirements.txt
-python labs/lab_1_1_environment_setup/check_env.py
-```
+`uv sync` creates `labs/.venv` and installs every module from its
+`pyproject.toml`. Use `uv run python ...` from any module; activation is
+optional.
 
 Read [`docs/UV.md`](docs/UV.md) for the complete uv workflow, lock-file policy
 and troubleshooting.
 
-For a command-by-command walkthrough of all 42 labs, open
+For a command-by-command walkthrough of every lesson lab, open
 [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
 
 > **PyTorch install.** Get the exact command for your operating system and GPU at
@@ -92,12 +77,12 @@ require them there.
 | Folder | What it is for |
 |---|---|
 | [`labs/`](labs) | All ten module workspaces, plus shared code and tooling. Start here. |
-| [`labs/shared/`](labs/shared) | `labkit`: device choice, seeds, GPU memory, batch back-off, synthetic data, run summaries, plots. Install once with `pip install -e labs/shared/`. |
+| [`labs/shared/`](labs/shared) | `labkit`: device choice, seeds, GPU memory, batch back-off, synthetic data, run summaries, plots. Installed by `uv sync --all-packages`. |
 | [`labs/scripts/`](labs/scripts) | `audit_repo.py` checks hygiene; `run_all.py` runs a target across all labs. |
 | [`docs/`](docs) | Installation, the 8 GB hardware contract, troubleshooting, contributing, licence and the full lesson-to-folder map. |
 | `course-materials/` | Local handbook PDF for authors. Excluded from git. |
 
-**Each module is self-contained.** It has its own README, `requirements.txt`,
+**Each module is self-contained.** It has its own README, `pyproject.toml`,
 `Makefile`, `configs/`, `src/` package, `labs/` lessons, `tests/`, `docs/DATA.md`,
 and ignored `data/` and `outputs/` folders. You can start at any module.
 
@@ -126,7 +111,8 @@ handbook lessons, the exact lab folders, the deliverable and the first command.
 
 **Project:** `image-folder-inspector` — scan a folder of images and produce a CSV
 plus a summary of classes, formats, sizes and file problems.
-**Start:** `cd labs/module_01_python && pip install -r requirements.txt && make smoke`
+**Start:** `cd labs && uv sync --all-packages
+cd module_01_python && make smoke`
 **Deliverable from the handbook:** environment setup, project workflow, coding techniques.
 
 ### Module 2 — Deep Learning Fundamentals (2 h)
@@ -274,7 +260,7 @@ lesson-by-lesson map is in [`docs/handbook-map.md`](docs/handbook-map.md).
 Every module follows the same commands:
 
 ```bash
-make setup       # install requirements and labs/shared labkit
+make setup       # uv sync the whole workspace
 make check-env   # Python, PyTorch, device and GPU memory
 make smoke       # tiny CPU run, under 3 minutes
 make test        # fast pytest suite, no network
@@ -378,10 +364,9 @@ the result on your machine. Notebooks are committed with outputs cleared.
 **A lab cannot download data.** Check your proxy, or use the synthetic option.
 Tests never need the network.
 
-**Can I use uv instead of pip?** Yes. `uv venv .venv`, then use
-`uv pip install` and `uv run python ...`. See [`docs/UV.md`](docs/UV.md). The
-repository does not commit a global `uv.lock` because each module is independent
-and PyTorch wheels are platform-specific.
+**Where are the requirements files?** They are gone. Dependencies now live in
+each module's `pyproject.toml`, and `labs/uv.lock` pins the whole workspace. See
+[`docs/UV.md`](docs/UV.md).
 
 ---
 

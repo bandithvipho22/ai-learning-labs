@@ -12,20 +12,20 @@ the generated guide explains when each architecture is the right tool.
 Fast synthetic check (seconds, CPU):
 
 ```bash
-python -m dlfund.cli compare --smoke
+uv run python -m dlfund.cli compare --smoke
 ```
 
 Full comparison (three epochs each; may download CIFAR-10 once):
 
 ```bash
-python -m dlfund.cli compare --epochs 3
-python -m dlfund.cli compare --epochs 3 --simulate-8gb
+uv run python -m dlfund.cli compare --epochs 3
+uv run python -m dlfund.cli compare --epochs 3 --simulate-8gb
 ```
 
 Or use the lab wrapper, which forwards the same flags:
 
 ```bash
-python labs/lab_2_3_architectures_tour/compare_architectures.py --smoke
+uv run python labs/lab_2_3_architectures_tour/compare_architectures.py --smoke
 ```
 
 Options: `--models mlp cnn` to run a subset, `--batch-size 32`, `--per-class`,

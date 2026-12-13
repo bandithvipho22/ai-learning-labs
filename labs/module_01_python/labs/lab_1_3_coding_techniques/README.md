@@ -26,7 +26,7 @@ three from a terminal (needs `nbclient` and `ipykernel`):
 
 ```bash
 python -m pip install nbclient ipykernel
-python labs/lab_1_3_coding_techniques/run_notebooks.py
+uv run python labs/lab_1_3_coding_techniques/run_notebooks.py
 ```
 
 The run writes executed copies to `outputs/lab_1_3/notebooks/` and leaves the
@@ -58,9 +58,9 @@ types and shapes, then open the matching solution. The pytest suite runs all
 five solutions and checks that the broken scripts fail with the documented error.
 
 ```bash
-python labs/lab_1_3_coding_techniques/debugging/broken/shape_error.py
-python labs/lab_1_3_coding_techniques/debugging/solutions/shape_error.py
-python -m pytest tests/test_debugging.py -q
+uv run python labs/lab_1_3_coding_techniques/debugging/broken/shape_error.py
+uv run python labs/lab_1_3_coding_techniques/debugging/solutions/shape_error.py
+uv run python -m pytest tests/test_debugging.py -q
 ```
 
 ## Why this matters for AI

@@ -45,19 +45,17 @@ privacy pass over image metadata.
 ```bash
 git clone https://github.com/your-org/ai-models-with-python-labs.git
 cd ai-models-with-python-labs/labs/module_08_responsible_ai
-python -m venv .venv
-# Windows: .venv\Scripts\activate        macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m rai.cli smoke
+uv sync --all-packages
+uv run python -m rai.cli smoke
 ```
 
 PowerShell without `make`:
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m rai.cli smoke
-python -m pytest tests -q
-python -m ruff check .
+uv sync --all-packages
+uv run python -m rai.cli smoke
+uv run python -m pytest tests -q
+uv run python -m ruff check .
 ```
 
 ## 5. Project structure
@@ -65,7 +63,6 @@ python -m ruff check .
 ```text
 module_08_responsible_ai/
 ├── README.md                    # this file
-├── requirements.txt             # tested lower bounds and ../shared/labkit
 ├── pyproject.toml               # installs the `rai` package
 ├── Makefile                     # setup, smoke, test, lint, run-all
 ├── configs/                     # regularisation, imbalance, audit, card, checklist
@@ -91,16 +88,16 @@ module_08_responsible_ai/
 
 | Lab | Handbook lesson | Command | Time (CPU) | Peak memory |
 |---|---|---|---|---|
-| 8.1a | 8.1 curves | `python labs/lab_8_1_overfit_leakage/overfit_demo.py` | < 5 s | < 200 MB |
-| 8.1b | 8.1 remedies | `python labs/lab_8_1_overfit_leakage/regularisation_ablation.py --smoke` | ~ 20 s | < 1 GB |
-| 8.1c | 8.1 leakage A/B | `python labs/lab_8_1_overfit_leakage/leakage_experiment.py` | < 5 s | < 300 MB |
-| 8.1d | 8.1 detectors | `python labs/lab_8_1_overfit_leakage/leak_checks.py` | < 5 s | < 300 MB |
-| 8.2a | 8.2 imbalance | `python labs/lab_8_2_imbalance_bias/imbalance_experiment.py --smoke` | ~ 20 s | < 1 GB |
-| 8.2b | 8.2 slices | `python labs/lab_8_2_imbalance_bias/slice_analysis.py --meta data/smoke/meta.csv` | < 3 s | < 300 MB |
-| 8.3a | 8.3 model card | `python labs/lab_8_3_ethics_model_card/make_model_card.py` | < 2 s | < 200 MB |
-| 8.3b | 8.3 review | `python labs/lab_8_3_ethics_model_card/human_in_the_loop.py` | < 3 s | < 300 MB |
-| 8.3c | 8.3 privacy | `python labs/lab_8_3_ethics_model_card/strip_exif.py` | < 3 s | < 300 MB |
-| Audit | all | `python -m rai.cli audit --run outputs/imbalance_demo --meta data/smoke/meta.csv --out reports` | < 3 s | < 400 MB |
+| 8.1a | 8.1 curves | `uv run python labs/lab_8_1_overfit_leakage/overfit_demo.py` | < 5 s | < 200 MB |
+| 8.1b | 8.1 remedies | `uv run python labs/lab_8_1_overfit_leakage/regularisation_ablation.py --smoke` | ~ 20 s | < 1 GB |
+| 8.1c | 8.1 leakage A/B | `uv run python labs/lab_8_1_overfit_leakage/leakage_experiment.py` | < 5 s | < 300 MB |
+| 8.1d | 8.1 detectors | `uv run python labs/lab_8_1_overfit_leakage/leak_checks.py` | < 5 s | < 300 MB |
+| 8.2a | 8.2 imbalance | `uv run python labs/lab_8_2_imbalance_bias/imbalance_experiment.py --smoke` | ~ 20 s | < 1 GB |
+| 8.2b | 8.2 slices | `uv run python labs/lab_8_2_imbalance_bias/slice_analysis.py --meta data/smoke/meta.csv` | < 3 s | < 300 MB |
+| 8.3a | 8.3 model card | `uv run python labs/lab_8_3_ethics_model_card/make_model_card.py` | < 2 s | < 200 MB |
+| 8.3b | 8.3 review | `uv run python labs/lab_8_3_ethics_model_card/human_in_the_loop.py` | < 3 s | < 300 MB |
+| 8.3c | 8.3 privacy | `uv run python labs/lab_8_3_ethics_model_card/strip_exif.py` | < 3 s | < 300 MB |
+| Audit | all | `uv run python -m rai.cli audit --run outputs/imbalance_demo --meta data/smoke/meta.csv --out reports` | < 3 s | < 400 MB |
 
 Remove `--smoke` for the full ablation (40 images per class, 4 epochs) and the
 full 400/20 imbalance experiment (3 epochs). Both still fit on a CPU.
@@ -110,7 +107,7 @@ full 400/20 imbalance experiment (3 epochs). Both still fit on a CPU.
 ### Lab 8.1a - see underfitting and overfitting
 
 ```bash
-python labs/lab_8_1_overfit_leakage/overfit_demo.py
+uv run python labs/lab_8_1_overfit_leakage/overfit_demo.py
 ```
 
 The terminal prints train MSE, validation MSE and the gap for degrees 1, 3 and
@@ -123,7 +120,7 @@ noise.
 ### Lab 8.1b - regularisation ablation
 
 ```bash
-python labs/lab_8_1_overfit_leakage/regularisation_ablation.py --smoke
+uv run python labs/lab_8_1_overfit_leakage/regularisation_ablation.py --smoke
 ```
 
 Five recipes train on the same tiny synthetic dataset. Look at:
@@ -140,7 +137,7 @@ the validation split, never on the test split.
 ### Lab 8.1c - leakage inflates the score
 
 ```bash
-python labs/lab_8_1_overfit_leakage/leakage_experiment.py
+uv run python labs/lab_8_1_overfit_leakage/leakage_experiment.py
 ```
 
 The same nearest-neighbour classifier is trained twice. The leaky split has one
@@ -153,7 +150,7 @@ only. The terminal prints both accuracies and the inflation.
 ### Lab 8.1d - run the leak detectors
 
 ```bash
-python labs/lab_8_1_overfit_leakage/leak_checks.py
+uv run python labs/lab_8_1_overfit_leakage/leak_checks.py
 ```
 
 On first run this creates `data/leaky_demo/` with planted exact duplicates
@@ -165,7 +162,7 @@ use a group-aware split, and rename files with opaque ids.
 ### Lab 8.2a - compare imbalance remedies
 
 ```bash
-python labs/lab_8_2_imbalance_bias/imbalance_experiment.py --smoke
+uv run python labs/lab_8_2_imbalance_bias/imbalance_experiment.py --smoke
 ```
 
 The synthetic dataset is 95/5 (normal vs defect). The script trains baseline,
@@ -187,7 +184,7 @@ After lab 8.2a (use `data/meta.csv` for the full run, `data/smoke/meta.csv` for
 the smoke run):
 
 ```bash
-python labs/lab_8_2_imbalance_bias/slice_analysis.py --meta data/smoke/meta.csv
+uv run python labs/lab_8_2_imbalance_bias/slice_analysis.py --meta data/smoke/meta.csv
 ```
 
 The table shows accuracy, count and a 95% Wilson interval per camera and
@@ -199,7 +196,7 @@ it is not a claim about real cameras.
 ### Lab 8.3a - write the model card
 
 ```bash
-python labs/lab_8_3_ethics_model_card/make_model_card.py
+uv run python labs/lab_8_3_ethics_model_card/make_model_card.py
 ```
 
 Edit `configs/model_card.yaml` first. The renderer checks all eight required
@@ -210,7 +207,7 @@ example value before using the card for a real model.
 ### Lab 8.3b - choose a review threshold
 
 ```bash
-python labs/lab_8_3_ethics_model_card/human_in_the_loop.py
+uv run python labs/lab_8_3_ethics_model_card/human_in_the_loop.py
 ```
 
 `outputs/lab_8_3/review_policy.csv` sweeps thresholds from 0.50 to 0.95. At a
@@ -222,7 +219,7 @@ the business owner and write it in the model card.
 ### Lab 8.3c - strip EXIF and GPS
 
 ```bash
-python labs/lab_8_3_ethics_model_card/strip_exif.py
+uv run python labs/lab_8_3_ethics_model_card/strip_exif.py
 ```
 
 The script creates a demo JPEG with a camera model, author, timestamp and GPS
@@ -235,7 +232,7 @@ before, zero tags after and a verification flag. The original is unchanged.
 After lab 8.2, run:
 
 ```bash
-python -m rai.cli audit --run outputs/imbalance_demo --meta data/smoke/meta.csv --out reports
+uv run python -m rai.cli audit --run outputs/imbalance_demo --meta data/smoke/meta.csv --out reports
 ```
 
 `reports/audit_report.md` combines overall metrics, per-class recall, class
@@ -271,7 +268,7 @@ folder without changing paths. The CLI also accepts `--gap-threshold` and
   a script without an `if __name__ == "__main__":` guard; Windows spawns new
   processes and can freeze.
 - **No images found.** Labs create their data. If you deleted `data/`, rerun the
-  lab; the generator writes the split again. `python -m rai.cli smoke` never
+  lab; the generator writes the split again. `uv run python -m rai.cli smoke` never
   needs an existing dataset.
 - **CUDA not available.** Expected on many laptops. `labkit.get_device()` falls
   back to CPU. Mixed precision is enabled only on CUDA.
@@ -280,7 +277,7 @@ folder without changing paths. The CLI also accepts `--gap-threshold` and
   [`../../docs/troubleshooting.md`](../../docs/troubleshooting.md).
 - **Matplotlib window does not open.** Figures are saved with the Agg backend;
   open the PNG path printed by the lab.
-- **`ModuleNotFoundError: rai`.** Run `python -m pip install -r requirements.txt`
+- **`ModuleNotFoundError: rai`.** Run `uv sync --all-packages`
   from this module folder; it installs the local package in editable mode.
 
 ## 10. Exercises

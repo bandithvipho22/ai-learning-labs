@@ -24,12 +24,12 @@ def test_scaffold_creates_the_standard_layout(new_project, tmp_path: Path) -> No
 
     for folder in ("data/raw", "data/processed", "notebooks", "src", "models", "tests"):
         assert (dest / folder).is_dir(), folder
-    for filename in ("README.md", ".gitignore", "requirements.txt", "src/__init__.py"):
+    for filename in ("README.md", ".gitignore", "pyproject.toml", "src/__init__.py"):
         assert (dest / filename).is_file(), filename
 
     readme = (dest / "README.md").read_text(encoding="utf-8")
     assert "image-classifier" in readme
-    assert "pip install -r requirements.txt" in readme
+    assert "uv sync" in readme
     assert "Results" in readme
     assert "data/raw/" in (dest / ".gitignore").read_text(encoding="utf-8")
     assert not (dest / ".git").exists()

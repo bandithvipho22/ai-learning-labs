@@ -104,7 +104,7 @@ def model_summary(
     """Return a torchinfo summary, or a parameter table when it is missing.
 
     ``torchinfo`` is an optional developer convenience and is deliberately not
-    in ``requirements.txt``. The lab always works without it.
+    a project dependency. The lab always works without it.
 
     Args:
         model: Model to describe.

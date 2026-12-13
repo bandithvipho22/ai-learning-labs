@@ -12,13 +12,13 @@ them shows what "learning rules from examples" adds — and what it costs.
 Fast CPU path (synthetic images, one MLP epoch, seconds):
 
 ```bash
-python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke
+uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke
 ```
 
 Full path (may download CIFAR-10 on first use, five MLP epochs):
 
 ```bash
-python labs/lab_2_1_ai_ml_dl/three_ways.py --epochs 5
+uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --epochs 5
 ```
 
 Useful flags: `--per-class 500`, `--no-download`, `--out outputs/lab_2_1`.

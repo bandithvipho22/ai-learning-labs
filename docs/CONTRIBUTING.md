@@ -5,8 +5,8 @@ clarity is a feature and cleverness is a bug.
 
 ## Before you start
 
-1. Install the shared package: `python -m pip install -e labs/shared/`
-2. Install the module you will change: `cd labs/module_XX_name && pip install -r requirements.txt`
+1. Install the workspace: `cd labs && uv sync --all-packages`
+2. Run the module you will change with `uv run python ...`
 3. Run the fast checks: `make test` and `make lint`
 
 ## What a good change looks like

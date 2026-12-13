@@ -1,35 +1,70 @@
 # Setup on Windows
 
-Tested on Windows 10 and 11 with Python 3.11. Commands are written for
-**PowerShell**; Command Prompt equivalents are noted where they differ.
+Tested on Windows 10 and 11 with Python 3.13. Commands are written for
+**PowerShell**. The repository uses **uv** for package management.
 
 ## 1. Install Python
 
-1. Download Python 3.10, 3.11 or 3.12 from <https://www.python.org/downloads/windows/>.
-2. In the installer, tick **Add python.exe to PATH**.
-3. Open a new PowerShell window and check:
+Download Python 3.10 or newer from
+<https://www.python.org/downloads/windows/> and tick **Add python.exe to PATH**.
+Check:
 
 ```powershell
 python --version
-python -m pip --version
 ```
 
-If `python` opens the Microsoft Store, turn off the App Execution Alias for
+If `python` opens the Microsoft Store, disable the App Execution Alias for
 `python.exe` in **Settings → Apps → Advanced app settings → App execution aliases**.
 
-> Prefer a faster installer? [`uv`](UV.md) can create the same `.venv`
-> and install the same requirements. The commands below remain the
-> compatibility baseline.
+## 2. Install uv
 
-## 2. Create a virtual environment
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+uv --version
+```
+
+Open a new terminal if `uv` is not found.
+
+## 3. Clone and install the workspace
 
 ```powershell
 cd $HOME\Documents
 git clone https://github.com/your-org/ai-models-with-python-labs.git
-cd ai-models-with-python-labs
-python -m venv .venv
+cd ai-models-with-python-labs\labs
+uv sync --all-packages
+```
+
+This creates `labs\.venv` and installs every module from its `pyproject.toml`.
+There are no requirements files to install.
+
+## 4. Install PyTorch for your hardware (optional override)
+
+`uv sync` installs the default PyTorch wheel for Windows (CPU). For a CUDA
+build, use the exact command from <https://pytorch.org/get-started/locally/>
+inside the workspace environment:
+
+```powershell
+uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu121
+```
+
+Check:
+
+```powershell
+.\.venv\Scripts\python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+## 5. Run the first lab
+
+```powershell
+cd module_01_python
+uv run python labs\lab_1_1_environment_setup\check_env.py
+```
+
+`uv run` uses `labs\.venv`. Activation is optional:
+
+```powershell
+cd ..
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 ```
 
 If PowerShell blocks activation:
@@ -38,74 +73,41 @@ If PowerShell blocks activation:
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-Command Prompt uses `.venv\Scripts\activate.bat`. Git Bash uses
-`source .venv/Scripts/activate`.
-
-Your prompt now starts with `(.venv)`. That is how you know the environment is
-active. Install nothing outside it.
-
-## 3. Install PyTorch for your machine
-
-Open <https://pytorch.org/get-started/locally/>, choose your OS, package manager
-(`pip`), Python version and compute platform, then copy the command. Typical
-choices:
-
-```powershell
-# CPU only
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-
-# NVIDIA GPU (CUDA 12.1 example; use the selector for the current version)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-```
-
-Check the result:
-
-```powershell
-python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
-```
-
-`False` for CUDA is fine when you have no NVIDIA GPU. A laptop with an NVIDIA GPU
-also needs an up-to-date driver from <https://www.nvidia.com/drivers>.
-
-## 4. Install the shared package
-
-```powershell
-pip install -e labs/shared/
-python -c "import labkit; print(labkit.describe_hardware()['device'])"
-```
-
-## 5. Run the first lab
-
-```powershell
-cd labs\module_01_python
-pip install -r requirements.txt
-python labs\lab_1_1_environment_setup\check_env.py
-```
-
 ## `make` on Windows
 
-GNU Make is not installed by default. You have two options:
+GNU Make is not installed by default. Either:
 
-1. **Use the plain commands** listed in each module README. For example
-   `python -m pytest tests -q` instead of `make test`.
-2. Install Make with `winget install GnuWin32.Make` or
-   `choco install make`, then run `make` from a shell where it is on `PATH`.
+1. Use the plain commands in each module README, for example
+   `uv run python -m pytest tests -q` instead of `make test`.
+2. Install Make with `winget install GnuWin32.Make` and run `make` with
+   `PY=uv run python`.
 
-The labs never depend on bash-only tools.
+Every `make` target now calls `uv run python`, so an activated environment is not
+required.
 
 ## Windows-specific notes
 
-- **DataLoader workers.** Spawning worker processes re-imports the script. Every
-  training entry point is protected with `if __name__ == "__main__":`, and the
-  shared default is `num_workers=0` on Windows. If you raise it manually and the
-  script freezes, set it back to 0.
-- **Long paths.** Keep the repository near the drive root (`C:\work\...`) or
-  enable long paths with
+- **DataLoader workers.** Every training entry point is guarded with
+  `if __name__ == "__main__":`; the shared default is `num_workers=0`.
+- **Long paths.** Keep the repo near the drive root, or enable
   `git config --system core.longpaths true`.
-- **Filename case.** Windows is case-insensitive; Linux CI is not. Write imports
-  and file names with exact case.
-- **Antivirus.** Scanning thousands of small image reads can slow the first
-  epoch. Excluding the repository folder helps.
-- **GPU memory.** The desktop and browser also use GPU memory. Close games and
-  heavy browser tabs before a full training run. See
-  [`gpu-8gb-guide.md`](gpu-8gb-guide.md).
+- **Filename case.** Windows is case-insensitive; Linux CI is not.
+- **Antivirus.** Excluding the repo folder speeds up the first epoch.
+- **GPU memory.** Close games and heavy browser tabs before a full training run.
+  See [`gpu-8gb-guide.md`](gpu-8gb-guide.md).
+
+## Using plain pip instead
+
+uv is the supported workflow. If you must use pip, install each project from its
+`pyproject.toml`:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e labs\shared
+pip install -e labs\module_01_python
+```
+
+The uv workspace lock is not used in that mode, so versions may differ.
+
+Full uv reference: [`UV.md`](UV.md).

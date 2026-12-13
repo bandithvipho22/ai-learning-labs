@@ -7,7 +7,21 @@ name = "image-folder-inspector"
 version = "1.0.0"
 description = "Scan an ImageFolder dataset and summarise classes, formats, sizes and problems"
 requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "matplotlib>=3.8",
+    "scikit-learn>=1.3",
+    "pillow>=10.0",
+    "torch>=2.3",
+    "torchvision>=0.18",
+    "PyYAML>=6.0",
+    "labkit",
+]
 license = { text = "MIT" }
+
+[tool.uv.sources]
+labkit = { workspace = true }
 
 [tool.setuptools.packages.find]
 where = ["src"]

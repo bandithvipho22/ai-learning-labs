@@ -8,7 +8,7 @@ constraints) and prove it is complete enough to survive peer review.
 ## Run
 
 ```bash
-python labs/lab_3_1_problem_definition/render_canvas.py
+uv run python labs/lab_3_1_problem_definition/render_canvas.py
 ```
 
 ## What you should see

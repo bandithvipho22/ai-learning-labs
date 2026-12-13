@@ -11,14 +11,14 @@ environment becomes a short to-do list instead of a mystery.
 From `labs/module_01_python`:
 
 ```bash
-python labs/lab_1_1_environment_setup/check_env.py
+uv run python labs/lab_1_1_environment_setup/check_env.py
 ```
 
 Useful options:
 
 ```bash
-python labs/lab_1_1_environment_setup/check_env.py --json
-python labs/lab_1_1_environment_setup/check_env.py --strict
+uv run python labs/lab_1_1_environment_setup/check_env.py --json
+uv run python labs/lab_1_1_environment_setup/check_env.py --strict
 ```
 
 `--json` prints machine-readable rows. `--strict` returns exit code 1 when any

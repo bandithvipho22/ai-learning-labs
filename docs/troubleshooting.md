@@ -41,19 +41,20 @@ your own script without the guard, add it.
 ## `ModuleNotFoundError: No module named 'labkit'`
 
 ```bash
-pip install -e labs/shared/
+cd labs
+uv sync --all-packages
 ```
 
-Run it from the repository root. In a fresh virtual environment you must install
-both the module requirements and the shared package.
+Run it from the `labs/` folder. This installs `labkit` and every module from
+their `pyproject.toml` files.
 
 ## `ModuleNotFoundError: No module named '<module package>'`
 
 Run commands from the module folder (for example `labs/module_04_image_data`)
-and install the module in editable mode if the README says so:
+and install/sync the workspace:
 
 ```bash
-pip install -e .
+uv sync --all-packages
 ```
 
 ## Matplotlib shows no window

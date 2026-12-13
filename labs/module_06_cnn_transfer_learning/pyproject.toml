@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "AI Models with Python course" }]
 dependencies = [
+    "labkit",
     "numpy>=1.26",
     "pandas>=2.1",
     "matplotlib>=3.8",
@@ -21,6 +22,9 @@ dependencies = [
     "PyYAML>=6.0",
     "requests>=2.31",
 ]
+
+[tool.uv.sources]
+labkit = { workspace = true }
 
 [tool.setuptools.packages.find]
 where = ["src"]

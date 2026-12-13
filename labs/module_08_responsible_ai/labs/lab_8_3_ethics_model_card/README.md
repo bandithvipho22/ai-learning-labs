@@ -13,9 +13,9 @@ a checklist you can defend in a review.
 From the module root:
 
 ```bash
-python labs/lab_8_3_ethics_model_card/make_model_card.py
-python labs/lab_8_3_ethics_model_card/human_in_the_loop.py
-python labs/lab_8_3_ethics_model_card/strip_exif.py
+uv run python labs/lab_8_3_ethics_model_card/make_model_card.py
+uv run python labs/lab_8_3_ethics_model_card/human_in_the_loop.py
+uv run python labs/lab_8_3_ethics_model_card/strip_exif.py
 ```
 
 Then read `labs/lab_8_3_ethics_model_card/case_discussion.md` and answer the
@@ -33,7 +33,7 @@ seven questions in a group.
 - `outputs/lab_8_3/privacy_report.md`: tags and coordinates before, zero after,
   and a verification flag. The original photo is untouched.
 - `reports/checklist.md` after
-  `python -m rai.cli checklist --config configs/checklist.yaml --out reports/checklist.md`.
+  `uv run python -m rai.cli checklist --config configs/checklist.yaml --out reports/checklist.md`.
 
 The case study: an invoice classifier is 97% accurate overall but 70% on
 handwritten invoices. Ask who is affected, which metric was missing, and what

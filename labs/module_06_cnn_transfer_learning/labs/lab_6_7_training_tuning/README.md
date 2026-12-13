@@ -9,15 +9,15 @@ dropout and weight decay, measure seed variance, and diagnose learning curves.
 ## Run
 
 ```bash
-python labs/lab_6_7_training_tuning/tune_experiment.py --smoke
-python labs/lab_6_7_training_tuning/seed_variance.py --smoke
-python labs/lab_6_7_training_tuning/diagnose_curves.py --run outputs/smoke
+uv run python labs/lab_6_7_training_tuning/tune_experiment.py --smoke
+uv run python labs/lab_6_7_training_tuning/seed_variance.py --smoke
+uv run python labs/lab_6_7_training_tuning/diagnose_curves.py --run outputs/smoke
 ```
 
 Full search (slower):
 
 ```bash
-python labs/lab_6_7_training_tuning/tune_experiment.py --trials 8
+uv run python labs/lab_6_7_training_tuning/tune_experiment.py --trials 8
 ```
 
 ## What you should see

@@ -10,9 +10,9 @@ process*.
 ## Run
 
 ```bash
-python labs/lab_6_2_architecture_learning_process/architecture.py --smoke
+uv run python labs/lab_6_2_architecture_learning_process/architecture.py --smoke
 # full-size demo:
-python labs/lab_6_2_architecture_learning_process/architecture.py --epochs 3
+uv run python labs/lab_6_2_architecture_learning_process/architecture.py --epochs 3
 ```
 
 ## What you should see

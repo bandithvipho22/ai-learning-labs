@@ -8,10 +8,10 @@ split without leakage and measure how much a careless split inflates accuracy.
 ## Run
 
 ```bash
-python labs/lab_4_3_cleaning_splitting/clean_demo.py
-python labs/lab_4_3_cleaning_splitting/split_demo.py
-python labs/lab_4_3_cleaning_splitting/check_leakage.py
-python labs/lab_4_3_cleaning_splitting/deliberate_leak.py
+uv run python labs/lab_4_3_cleaning_splitting/clean_demo.py
+uv run python labs/lab_4_3_cleaning_splitting/split_demo.py
+uv run python labs/lab_4_3_cleaning_splitting/check_leakage.py
+uv run python labs/lab_4_3_cleaning_splitting/deliberate_leak.py
 ```
 
 ## What you should see

@@ -10,13 +10,13 @@ optimizers*.
 ## Run
 
 ```bash
-python labs/lab_6_4_losses_activations_optimizers/experiments.py --smoke
+uv run python labs/lab_6_4_losses_activations_optimizers/experiments.py --smoke
 ```
 
 The default run downloads a CIFAR-10 subset and trains longer:
 
 ```bash
-python labs/lab_6_4_losses_activations_optimizers/experiments.py
+uv run python labs/lab_6_4_losses_activations_optimizers/experiments.py
 ```
 
 ## What you should see

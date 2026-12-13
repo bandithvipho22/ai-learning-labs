@@ -10,7 +10,7 @@ uint8 with float, meet the BGR trap, and pass the shape quiz.
 ## Run
 
 ```bash
-python labs/lab_4_1_image_representation/pixel_lab.py
+uv run python labs/lab_4_1_image_representation/pixel_lab.py
 ```
 
 Interactive version: open `notebooks/image_representation.ipynb` and run the cells. Git

@@ -37,7 +37,7 @@ MODULE_ROOT = SCRIPT_DIR.parent
 
 REQUIRED_FILES = [
     "README.md",
-    "requirements.txt",
+    "pyproject.toml",
     "Makefile",
     "configs/smoke.yaml",
     "data/.gitkeep",

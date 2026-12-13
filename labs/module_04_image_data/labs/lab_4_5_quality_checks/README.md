@@ -8,7 +8,7 @@ review them in a contact sheet. The computer flags; a person decides.
 ## Run
 
 ```bash
-python labs/lab_4_5_quality_checks/quality_demo.py
+uv run python labs/lab_4_5_quality_checks/quality_demo.py
 ```
 
 ## What you should see

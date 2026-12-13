@@ -11,7 +11,7 @@ and templates are already installed and that `pytest` and `ruff` work.
 
 ```bash
 cd labs/module_10_capstone
-python -m pip install -r requirements.txt
+cd ..\..\labs && uv sync --all-packages
 python -c "import torch; from labkit import describe_hardware; print(describe_hardware())"
 ```
 

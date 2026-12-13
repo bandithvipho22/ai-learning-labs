@@ -1,3 +1,37 @@
+[project]
+name = "ai-models-with-python-labs"
+version = "1.0.0"
+description = "uv workspace root for the AI Models with Python lab repository"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9",
+    "nbclient>=0.10",
+    "ipykernel>=6.29",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+    "shared",
+    "module_01_python",
+    "module_02_dl_fundamentals",
+    "module_03_dl_workflow",
+    "module_04_image_data",
+    "module_05_statistics",
+    "module_06_cnn_transfer_learning",
+    "module_07_evaluation",
+    "module_08_responsible_ai",
+    "module_09_deployment",
+    "module_10_capstone/reference_project",
+    "module_10_capstone/student_template",
+]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"

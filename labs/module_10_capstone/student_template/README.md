@@ -18,7 +18,7 @@ support? Keep it short enough for a non-technical reader.
 2. Fill every section of this README as you go, not at the end.
 3. Implement `src/data.py`, `src/models.py`, `src/train.py`, then
    `src/evaluate.py`, then `app/main.py`.
-4. Run `python -m src.train --smoke` until it succeeds, then the full config.
+4. Run `uv run python -m src.train --smoke` until it succeeds, then the full config.
 5. Finish `reports/model_card.md`, `docs/LIMITATIONS.md` and the slides.
 6. Score with `python ../scripts/verify_submission.py . --run-tests`.
 
@@ -74,13 +74,11 @@ data → transforms → model → validation → test once → report → API �
 ## Quick start
 
 ```bash
-python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m src.data --smoke
-python -m src.train --smoke
-python -m src.evaluate --smoke
-python -m uvicorn app.main:app --port 8000
+uv sync --all-packages
+uv run python -m src.data --smoke
+uv run python -m src.train --smoke
+uv run python -m src.evaluate --smoke
+uv run python -m uvicorn app.main:app --port 8000
 ```
 
 TODO: add the full-run commands and the expected runtime on your hardware.
@@ -106,7 +104,7 @@ notebooks/        EDA and experiment notebooks
 - TODO: exact package versions or an environment file.
 - TODO: where the run summary is written and which fields it records.
 - TODO: how to regenerate the report from saved predictions:
-  `python -m src.evaluate --report-only`.
+  `uv run python -m src.evaluate --report-only`.
 
 ## Limitations
 

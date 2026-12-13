@@ -14,14 +14,14 @@ Terminal 1:
 
 ```powershell
 $env:MODEL_DIR = "outputs/smoke_model"
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Terminal 2:
 
 ```bash
-python labs/lab_9_3_image_prediction_api/client_predict.py --image path/to/photo.jpg
-python labs/lab_9_3_image_prediction_api/client_predict.py --model-dir outputs/smoke_model
+uv run python labs/lab_9_3_image_prediction_api/client_predict.py --image path/to/photo.jpg
+uv run python labs/lab_9_3_image_prediction_api/client_predict.py --model-dir outputs/smoke_model
 ```
 
 The second form works offline with `TestClient`.

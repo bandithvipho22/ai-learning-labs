@@ -11,10 +11,10 @@ against SmallCNN.
 
 ```bash
 # no downloads, random weights, synthetic images
-python labs/lab_6_6_transfer_learning/compare_models.py --smoke
+uv run python labs/lab_6_6_transfer_learning/compare_models.py --smoke
 
 # full path: downloads ImageNet weights and CIFAR-10 once
-python labs/lab_6_6_transfer_learning/compare_models.py --include-mobilenet
+uv run python labs/lab_6_6_transfer_learning/compare_models.py --include-mobilenet
 ```
 
 ## What you should see
