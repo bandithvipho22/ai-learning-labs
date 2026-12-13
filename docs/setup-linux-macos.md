@@ -19,6 +19,10 @@ sudo apt update && sudo apt install python3.11 python3.11-venv git
 brew install python@3.11 git
 ```
 
+> Prefer a faster installer? [`uv`](UV.md) can create the same `.venv`
+> and install the same requirements. The commands below remain the
+> compatibility baseline.
+
 ## 2. Create a virtual environment
 
 ```bash

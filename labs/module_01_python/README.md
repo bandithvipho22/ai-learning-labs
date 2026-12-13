@@ -102,9 +102,6 @@ module_01_python/
 │   │   └── new_project.py
 │   └── lab_1_3_coding_techniques/
 │       ├── README.md
-│       ├── basics.py
-│       ├── oop_dataset.py
-│       ├── numpy_pandas.py
 │       ├── notebooks/
 │       │   ├── basics.ipynb
 │       │   ├── oop_dataset.ipynb
@@ -122,7 +119,6 @@ module_01_python/
     ├── test_debugging.py
     ├── test_check_env.py
     ├── test_lab_1_2.py
-    └── test_lab_1_3.py
 ```
 
 ---
@@ -133,7 +129,7 @@ module_01_python/
 |---|---|---|---|---|
 | 1.1 Environment setup | 1.1 | `python labs/lab_1_1_environment_setup/check_env.py` | same / < 10 s | < 200 MB |
 | 1.2 Project management | 1.2 | `python labs/lab_1_2_project_management/new_project.py --dest image-classifier` | same / < 5 s | < 100 MB |
-| 1.3 Coding techniques | 1.3 | `python labs/lab_1_3_coding_techniques/numpy_pandas.py` | same / 5–20 s | < 300 MB |
+| 1.3 Coding techniques | 1.3 | `python labs/lab_1_3_coding_techniques/run_notebooks.py` | same / 10-30 s | < 300 MB |
 | 1.3 Debugging | 1.3 | `python labs/lab_1_3_coding_techniques/debugging/broken/shape_error.py` | same / < 1 s | < 100 MB |
 | Inspector demo | project | `python -m image_folder_inspector.cli smoke` | same / 5–15 s | < 300 MB |
 
@@ -223,27 +219,29 @@ sample walk-through. The scaffolder does **not** run `git init` unless you pass
 
 ### Lab 1.3 — Coding techniques
 
+Lab 1.3 is notebook-first. Open the three notebooks under
+`notebooks/` and run them top to bottom:
+
+```text
+notebooks/basics.ipynb
+notebooks/oop_dataset.ipynb
+notebooks/numpy_pandas.ipynb
+```
+
+Or execute all three from the terminal:
+
 ```bash
-python labs/lab_1_3_coding_techniques/basics.py
-python labs/lab_1_3_coding_techniques/oop_dataset.py
-python labs/lab_1_3_coding_techniques/numpy_pandas.py
+pip install nbclient ipykernel
+python labs/lab_1_3_coding_techniques/run_notebooks.py
 ```
 
 Expected outputs:
 
-- `basics.py`: total images 1090, a rare bird class, squares, a flattened list,
-  brightness stats, counter 6.
-- `oop_dataset.py`: dataset length, first and last path, class counts.
-- `numpy_pandas.py`: `outputs/lab_1_3/metadata.csv` and
-  `outputs/lab_1_3/vectorisation_benchmark.png`; printed groupby table and a
-  speed-up figure in the terminal.
-
-Notebooks carry the same material with cleared outputs:
-
-```bash
-make notebooks
-python labs/lab_1_3_coding_techniques/run_notebooks.py
-```
+- `basics`: the rare-class loop, functions, squares, flatten and counter.
+- `oop_dataset`: dataset length, first and last path, class counts, transform.
+- `numpy_pandas`: `outputs/lab_1_3/metadata.csv` and
+  `outputs/lab_1_3/vectorisation_benchmark.png`; a printed groupby table and
+  speed-up figure.
 
 Executed copies go to `outputs/lab_1_3/notebooks/`. Without `nbclient`, the
 script prints the optional install command and exits `0`.
@@ -309,7 +307,7 @@ make check-env   # run the environment table
 make smoke       # synthetic sample + scan, under a minute
 make test        # pytest, no network
 make lint        # ruff check and format check
-make run-all     # all three labs + inspector smoke
+make run-all     # all three labs + real sample/scan
 make notebooks   # execute the notebooks if nbclient exists
 ```
 

@@ -23,12 +23,12 @@ The course overview and the lesson-by-lesson roadmap are in the
 ## The same five commands everywhere
 
 ```bash
-pip install -r requirements.txt   # includes -e ../shared
-make check-env
-make smoke
-make test
-make lint
+uv pip install -r requirements.txt   # or: pip install -r requirements.txt
+uv run python -m pytest tests -q    # or: python -m pytest tests -q
 ```
+
+`uv` is a faster drop-in replacement for pip; see
+[`docs/UV.md`](../docs/UV.md). Everything also works with plain pip.
 
 On Windows without `make`, use the plain Python command listed in the module
 README. Nothing in the labs requires a POSIX shell.

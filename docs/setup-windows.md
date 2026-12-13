@@ -17,6 +17,10 @@ python -m pip --version
 If `python` opens the Microsoft Store, turn off the App Execution Alias for
 `python.exe` in **Settings → Apps → Advanced app settings → App execution aliases**.
 
+> Prefer a faster installer? [`uv`](UV.md) can create the same `.venv`
+> and install the same requirements. The commands below remain the
+> compatibility baseline.
+
 ## 2. Create a virtual environment
 
 ```powershell

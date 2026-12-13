@@ -9,7 +9,7 @@ listed honestly.
 | Check | Status | Evidence |
 |---|---|---|
 | Shared package tests | PASS | 35 pytest tests, CPU, no network |
-| Module tests (all 10) | PASS | 427 tests total, CPU |
+| Module tests (all 10) | PASS | 421 tests total, CPU |
 | Module lint (all 10) | PASS | `ruff check` and `ruff format --check` |
 | Module smoke (all 10) | PASS | every run under 3 minutes on CPU |
 | Fresh clone + isolated venv | PASS | cloned from commit, installed editable packages, all tests and smokes pass |
@@ -22,7 +22,7 @@ listed honestly.
 | Docker image | PARTIAL | built and exercised earlier in this session; Docker daemon was stopped at final check |
 | Module 10 full `make all` | NOT RUN | requires the 800 MB dataset and a longer training run |
 
-The 427 tests are the sum of the ten module suites; the shared package adds 35.
+The 421 tests are the sum of the ten module suites; the shared package adds 35.
 No test downloads data or touches the network.
 
 ## Before you push
@@ -68,7 +68,7 @@ v1.0.0 - first complete release
 - Ten self-contained modules, 37 lessons mapped to runnable labs
 - Shared labkit: device selection, seeding, 8 GB memory helpers, batch back-off,
   synthetic data, run summaries, plotting
-- Verified on CPU: 462 tests, all smoke runs under 3 minutes
+- Verified on CPU: 456 tests across the ten modules and shared labkit
 - 8 GB contract implemented with mixed precision, OOM back-off and gradient
   accumulation; peak memory written to outputs/<run>/run_summary.json
 - Module 10 includes a complete reference project, student template, rubric,

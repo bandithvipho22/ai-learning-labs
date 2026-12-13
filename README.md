@@ -19,6 +19,19 @@ to start; every training lab has a smoke mode that finishes in minutes.
 
 ## Start here in five commands
 
+### Option A — uv (faster, recommended when installed)
+
+```bash
+git clone https://github.com/your-org/ai-models-with-python-labs.git
+cd ai-models-with-python-labs
+uv venv .venv
+# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
+uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+uv pip install -e labs/shared
+```
+
+### Option B — standard venv + pip (works everywhere)
+
 ```bash
 git clone https://github.com/your-org/ai-models-with-python-labs.git
 cd ai-models-with-python-labs
@@ -27,13 +40,17 @@ python -m venv .venv
 python -m pip install --upgrade pip && pip install -e labs/shared/
 ```
 
-Then open the first lab:
+Then open the first lab (with uv, prefix commands with `uv run` if the
+environment is not activated):
 
 ```bash
 cd labs/module_01_python
-pip install -r requirements.txt
+pip install -r requirements.txt        # or: uv pip install -r requirements.txt
 python labs/lab_1_1_environment_setup/check_env.py
 ```
+
+Read [`docs/UV.md`](docs/UV.md) for the complete uv workflow, lock-file policy
+and troubleshooting.
 
 For a command-by-command walkthrough of all 42 labs, open
 [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
@@ -325,7 +342,7 @@ Tests and smoke runs never download data.
 | Check | Status |
 |---|---|
 | Shared package tests | PASS (35 tests) |
-| Module tests | PASS (427 tests across ten modules) |
+| Module tests | PASS (421 tests across ten modules) |
 | Lint and formatting | PASS (root and every module) |
 | Smoke runs | PASS (all ten under 3 minutes on CPU) |
 | Fresh clone in an isolated environment | PASS |
@@ -360,6 +377,11 @@ the result on your machine. Notebooks are committed with outputs cleared.
 
 **A lab cannot download data.** Check your proxy, or use the synthetic option.
 Tests never need the network.
+
+**Can I use uv instead of pip?** Yes. `uv venv .venv`, then use
+`uv pip install` and `uv run python ...`. See [`docs/UV.md`](docs/UV.md). The
+repository does not commit a global `uv.lock` because each module is independent
+and PyTorch wheels are platform-specific.
 
 ---
 

@@ -5,6 +5,7 @@ Start here depending on what you are doing.
 | I want to... | Read |
 |---|---|
 | Follow every lab command from Module 1 to 10 | [WALKTHROUGH.md](WALKTHROUGH.md) |
+| Use uv instead of pip (faster) | [UV.md](UV.md) |
 | Install on Windows | [setup-windows.md](setup-windows.md) |
 | Install on Linux or macOS | [setup-linux-macos.md](setup-linux-macos.md) |
 | Keep training inside 8 GB | [gpu-8gb-guide.md](gpu-8gb-guide.md) |

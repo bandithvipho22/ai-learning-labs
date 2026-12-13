@@ -48,7 +48,9 @@ cd D:\GDDE-DDI\Project-Workspaces\up-skill-projects\ai-model-learning
 ```
 
 **Golden rule:** after each module, run its test suite. A module is "done" when
-`pytest` is green and its smoke command exits 0.
+`pytest` is green and its real lab commands have produced the expected outputs.
+The `--smoke` commands shown in a few sections are optional fallbacks for
+machines without the dataset or GPU; we use the full lab path in this course.
 
 ---
 
@@ -92,25 +94,24 @@ python labs\lab_1_2_project_management\new_project.py --dest "$HOME\Documents\ai
 
 ### Lab 1.3 — Coding techniques
 
-Run the three scripts:
+This lab is notebook-first. Open the notebooks under `notebooks\` and run them
+top to bottom, or execute all three from the terminal (install the kernel once):
 
 ```powershell
-python labs\lab_1_3_coding_techniques\basics.py
-python labs\lab_1_3_coding_techniques\oop_dataset.py
-python labs\lab_1_3_coding_techniques\numpy_pandas.py
-```
-
-Expected: a vectorisation timing table and figures in `outputs\lab_1_3\`.
-
-Run the notebooks (install the kernel once):
-
-```powershell
-pip install ipykernel
+pip install nbclient ipykernel
 python labs\lab_1_3_coding_techniques\run_notebooks.py
 ```
 
-Or open them in Jupyter / VS Code and run all cells:
-`notebooks\basics.ipynb`, `notebooks\oop_dataset.ipynb`, `notebooks\numpy_pandas.ipynb`.
+Notebooks:
+
+```text
+labs\lab_1_3_coding_techniques\notebooks\basics.ipynb
+labs\lab_1_3_coding_techniques\notebooks\oop_dataset.ipynb
+labs\lab_1_3_coding_techniques\notebooks\numpy_pandas.ipynb
+```
+
+Expected: a vectorisation timing table, a groupby table and figures in
+`outputs\lab_1_3\`.
 
 Debugging exercise: each broken script fails on purpose; read the last line of
 the traceback, then compare with the solution.
@@ -373,8 +374,8 @@ cd ..\module_06_cnn_transfer_learning
 pip install -r requirements.txt
 ```
 
-Run the smoke version of each lab first. Full versions download data/weights and
-are much slower on CPU.
+Run the real lab command shown in each section. The smoke variants are optional
+fallbacks if you have no dataset or no time for a full run.
 
 ### Lab 6.1 — Environment and API
 

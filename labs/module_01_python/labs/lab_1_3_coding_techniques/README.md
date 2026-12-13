@@ -10,10 +10,9 @@ again in every deep learning project.
 
 | File | What it teaches |
 |---|---|
-| `basics.py` | lists, dictionaries, loops, functions, a small class |
-| `oop_dataset.py` | `ImagePathDataset` with `__len__` and `__getitem__` |
-| `numpy_pandas.py` | loop vs NumPy benchmark, pandas groupby on image metadata |
-| `notebooks/*.ipynb` | the same ideas as notebooks with cleared outputs |
+| `notebooks/basics.ipynb` | lists, dictionaries, loops, functions, a small class |
+| `notebooks/oop_dataset.ipynb` | `ImagePathDataset` with `__len__` and `__getitem__` |
+| `notebooks/numpy_pandas.ipynb` | loop vs NumPy benchmark, pandas groupby |
 | `debugging/broken/` | five scripts, each with one real error |
 | `debugging/solutions/` | fixed versions with clear errors and checks |
 | `run_notebooks.py` | executes the notebooks with nbclient when installed |
@@ -22,16 +21,11 @@ again in every deep learning project.
 
 From `labs/module_01_python`:
 
-```bash
-python labs/lab_1_3_coding_techniques/basics.py
-python labs/lab_1_3_coding_techniques/oop_dataset.py
-python labs/lab_1_3_coding_techniques/numpy_pandas.py
-```
-
-Execute the notebooks (optional; needs `nbclient` and `ipykernel`):
+Open the notebooks in `notebooks/` and run them top to bottom. To execute all
+three from a terminal (needs `nbclient` and `ipykernel`):
 
 ```bash
-make notebooks
+python -m pip install nbclient ipykernel
 python labs/lab_1_3_coding_techniques/run_notebooks.py
 ```
 
@@ -41,14 +35,14 @@ install it and exits successfully.
 
 ## What you should see
 
-`basics.py` prints the rare-class loop, squares, a flattened list, a brightness
-summary and a counter value of 6.
+`basics.ipynb` prints the rare-class loop, squares, a flattened list, a
+brightness summary and a counter value of 6.
 
-`oop_dataset.py` creates a synthetic folder if needed and prints the dataset
+`oop_dataset.ipynb` creates a synthetic folder if needed and prints the dataset
 length, the first and last path, and class counts. `dataset[0]` returns a
 `Path`; with a `transform`, it returns whatever the transform returns.
 
-`numpy_pandas.py` writes:
+`numpy_pandas.ipynb` writes:
 
 - `outputs/lab_1_3/metadata.csv` — file, label, width, height, brightness
 - `outputs/lab_1_3/vectorisation_benchmark.png` — loop versus NumPy timing
@@ -79,7 +73,7 @@ errors you will see in Modules 2–10.
 
 ## Exercises
 
-1. Add `median(values)` to `basics.py` without NumPy, then check it against
+1. Add `median(values)` to the basics notebook without NumPy, then check it against
    `statistics.median`. What should it do with an even-length list?
 2. Extend `ImagePathDataset` with `split_counts()` that counts `train`, `val`
    and `test` files from the path. Add a test for it.
