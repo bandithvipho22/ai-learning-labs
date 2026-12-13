@@ -1,0 +1,14 @@
+# Model metadata is small and belongs in git; weights never do.
+!reference_project/models/
+reference_project/models/*
+!reference_project/models/.gitkeep
+!reference_project/models/model_meta.json
+
+!student_template/models/
+student_template/models/*
+!student_template/models/.gitkeep
+!student_template/models/model_meta.json
+
+# Generated reports are committed for the reference project; outputs are not.
+reference_project/outputs/
+student_template/outputs/

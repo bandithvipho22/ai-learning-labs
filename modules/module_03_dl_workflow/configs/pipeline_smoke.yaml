@@ -1,0 +1,16 @@
+# Fast seven-stage run. Everything is generated locally; no download.
+canvas: configs/canvas_smoke.yaml
+classes:
+  - cat
+  - dog
+per_class: 24
+image_size: 32
+epochs: 3
+batch_size: 16
+learning_rate: 0.01
+seed: 42
+strategy: stratified
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15

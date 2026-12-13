@@ -1,0 +1,63 @@
+# Model card for the worked example.
+# Copy this file next to a run and edit every field for your own model.
+model_name: Pet vs non-pet image classifier
+owner: Course AI Team (replace with the accountable owner)
+version: 0.1.0
+created: "2026-12-01"
+contact: ai-governance@example.org
+
+purpose: >-
+  Flag whether an uploaded photo contains a cat or a dog so that a demo
+  photo-organising tool can suggest an album. The output is a suggestion, not
+  an automated decision about a person.
+
+out_of_scope:
+  - Identifying individual animals, breeds or ownership.
+  - Any medical, security, insurance or hiring decision.
+  - Photos of people, identity documents or private locations.
+  - Images from cameras or lighting conditions that were not in the pilot.
+
+data:
+  source: Oxford-IIIT Pet (CC BY-SA 4.0), cat and dog images only.
+  size: 400 training images per class in the full run; synthetic images in smoke mode.
+  labelling: Species taken from the dataset annotations; verified by a spot check.
+  time_period: Images collected before 2012; no recent phone-camera images.
+  known_gaps:
+    - Few night-time and low-light photos.
+    - Few photos with motion blur or unusual angles.
+    - No photos from the deployment site.
+
+metrics:
+  overall_accuracy: 0.93
+  macro_f1: 0.92
+  per_class:
+    cat: 0.94
+    dog: 0.91
+  evaluation_set: Held-out test split, 15 percent of the downloaded images.
+  confidence_intervals: 95 percent Wilson interval reported in the audit report.
+
+limitations:
+  - Accuracy drops on very dark or blurry images; the service returns "uncertain" below 0.60 confidence.
+  - The model was not trained on the deployment cameras, so performance may be lower than the test score.
+  - The classes are species only; breed predictions would need a different dataset and evaluation.
+  - The training data contains more indoor cat photos than outdoor dog photos, which may bias backgrounds.
+
+human_oversight:
+  review_rule: >-
+    Any prediction below 0.60 confidence is labelled "uncertain" and must be
+    reviewed by a person before it is used. A reviewer can override any label.
+  escalation: Report a harmful or clearly wrong prediction to the owner within one working day.
+  audit_log: Requests are logged with latency, predicted label and confidence; images are not stored.
+
+maintenance:
+  owner: Course AI Team
+  retraining: Re-evaluate every six months or when the camera fleet changes.
+  monitoring: Track confidence distribution and class counts weekly; investigate drift.
+  rollback: Keep the previous model version and its metadata for one release cycle.
+
+ethical_considerations:
+  - The model must not be used to make decisions about people.
+  - Uploaded photos should be stripped of EXIF and GPS before storage.
+  - Users should be told that predictions are automated suggestions.
+
+limitations_owner_note: Replace every example value before publishing.

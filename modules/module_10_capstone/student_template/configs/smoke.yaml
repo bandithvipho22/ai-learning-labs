@@ -1,0 +1,29 @@
+# STARTER CONFIG — smoke mode.
+# TODO: you may change the classes, but keep this run offline and under 3 minutes
+# on a CPU. The smoke fixture is how you prove the whole chain works.
+seed: 42
+run_name: smoke
+
+data:
+  source: synthetic          # synthetic is the only source that never downloads
+  root: data/synthetic
+  classes: [cat, dog]        # TODO: replace with your classes if you change task
+  per_class: 40
+  image_size: 64
+  synthetic_size: 96
+  download: false
+
+model:
+  name: smallcnn             # TODO: your baseline model
+  pretrained: false
+  dropout: 0.2
+  freeze_backbone: true
+
+train:
+  epochs: 3
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 0             # Windows-safe
+  augment: true
+  output_dir: outputs/smoke

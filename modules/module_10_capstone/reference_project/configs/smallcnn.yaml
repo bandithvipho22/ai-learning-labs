@@ -1,0 +1,26 @@
+# Full run: SmallCNN on Oxford-IIIT Pet (cat versus dog).
+seed: 42
+run_name: smallcnn_full
+
+data:
+  source: pets_mini
+  root: data/pets_mini
+  classes: [cat, dog]
+  per_class: 200             # 140 train / 30 val / 30 test per class
+  image_size: 224
+  download: true
+
+model:
+  name: smallcnn
+  pretrained: false
+  dropout: 0.3
+  freeze_backbone: true
+
+train:
+  epochs: 12
+  batch_size: 32             # automatically halved on CUDA out-of-memory
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 0
+  augment: true
+  output_dir: outputs/smallcnn

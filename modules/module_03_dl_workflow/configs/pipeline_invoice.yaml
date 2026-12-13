@@ -1,0 +1,18 @@
+# The invoice canvas is the planning artefact. The model is a tiny synthetic
+# stand-in: the point is to see each stage leave an artefact before the target
+# is checked. Swap the canvas for your own project in Module 10.
+canvas: configs/canvas_invoice.yaml
+classes:
+  - cat
+  - dog
+per_class: 30
+image_size: 32
+epochs: 5
+batch_size: 16
+learning_rate: 0.01
+seed: 42
+strategy: stratified
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15

@@ -1,0 +1,25 @@
+# Full Oxford-IIIT Pet cat/dog dataset (downloads about 800 MB once).
+source: pets
+dest: data/pets_binary
+download_root: data/downloads
+classes:
+  - cat
+  - dog
+per_class: 200
+download: true
+image_size: 224
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+strategy: stratified
+group_column: camera
+quality:
+  min_side: 96
+  min_brightness: 35
+  max_brightness: 225
+  min_sharpness: 40
+  max_aspect_ratio: 3.0
+near_duplicate_threshold: 6
+seed: 42
+overwrite: true

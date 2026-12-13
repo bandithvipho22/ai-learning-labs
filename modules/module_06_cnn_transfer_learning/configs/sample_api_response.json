@@ -1,0 +1,12 @@
+{
+  "args": {
+    "q": "cat"
+  },
+  "headers": {
+    "Accept": "*/*",
+    "Host": "httpbin.org",
+    "User-Agent": "cnnlab-lab/1.0"
+  },
+  "origin": "203.0.113.10",
+  "url": "https://httpbin.org/get?q=cat"
+}

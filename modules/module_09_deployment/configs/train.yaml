@@ -1,0 +1,20 @@
+# Training settings for labs 9.1 and 9.3. The script reads the section that
+# matches --smoke; explicit command-line flags win over these values.
+smoke:
+  data: data/smoke_dataset
+  epochs: 1
+  image_size: 64
+  batch_size: 8
+  architecture: small_cnn
+  learning_rate: 0.001
+  seed: 42
+
+full:
+  data: data/pets_mini
+  epochs: 3
+  image_size: 160
+  batch_size: 32
+  architecture: small_cnn
+  learning_rate: 0.001
+  seed: 42
+  per_class: 200

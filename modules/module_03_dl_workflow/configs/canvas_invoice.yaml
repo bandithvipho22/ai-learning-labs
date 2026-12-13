@@ -1,0 +1,26 @@
+project: Invoice triage
+owner: Finance operations lead
+decision: Which approval queue should receive each scanned invoice?
+task_type: classification
+output: One invoice type from four classes, plus a confidence score.
+classes:
+  - standard
+  - credit_note
+  - foreign_currency
+  - handwritten
+metric:
+  name: macro_recall
+  target: 0.92
+  baseline: manual triage agrees on 82 percent of pages
+data:
+  source: scanned invoice archive, 2024-2025
+  estimated_images: 4200
+  annotation: one class label per page; 200 pages double-labelled
+constraints:
+  - "Latency: under 2 seconds per page on a 4-core CPU."
+  - "Privacy: invoices never leave the company network."
+  - "Explainability: show the region that justified the label."
+stakeholders:
+  - accounts payable team
+  - finance controller
+timeline: pilot ready in 8 weeks

@@ -1,0 +1,15 @@
+# Example of comparing two models on exactly the same test rows.
+# Run:
+#   python -m evaltk.cli report --config configs/comparison.yaml
+predictions: outputs/resnet18/predictions.npz
+classes: [cat, dog]
+out: reports/comparison
+model_name: ResNet-18 head
+comparison:
+  predictions: outputs/smallcnn/predictions.npz
+  name: SmallCNN baseline
+n_boot: 2000
+seed: 42
+calibration_bins: 10
+gallery_size: 12
+goal: Compare transfer learning with a model trained from scratch, including uncertainty and cost.

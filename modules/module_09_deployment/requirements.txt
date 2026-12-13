@@ -1,0 +1,12 @@
+-e ../../shared
+-e .
+numpy>=1.26
+pillow>=10.0
+torch>=2.3
+torchvision>=0.18
+fastapi>=0.110
+uvicorn>=0.27
+python-multipart>=0.0.9
+httpx>=0.27
+requests>=2.31
+PyYAML>=6.0

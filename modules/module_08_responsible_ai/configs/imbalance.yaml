@@ -1,0 +1,23 @@
+# Imbalance experiment settings used by lab 8.2.
+seed: 42
+dataset:
+  classes: [normal, defect]
+  majority: 400
+  minority: 20
+  image_size: 48
+training:
+  epochs: 3
+  batch_size: 16
+  learning_rate: 0.001
+variants:
+  - baseline
+  - class_weight
+  - weighted_sampler
+  - oversample
+  - minority_augment
+smoke:
+  majority: 120
+  minority: 8
+  image_size: 40
+  epochs: 3
+  batch_size: 12

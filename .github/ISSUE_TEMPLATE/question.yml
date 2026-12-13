@@ -1,0 +1,30 @@
+name: Question
+description: Ask about a lesson, lab or exercise
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: Handbook module and lesson
+      placeholder: Module 6, lesson 6.4
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What did you expect, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you already tried
+      description: Commands, documentation pages, changes to configuration.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Output of `make check-env`.
+      render: text

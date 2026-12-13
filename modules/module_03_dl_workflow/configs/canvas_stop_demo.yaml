@@ -1,0 +1,22 @@
+project: Hard-target pilot (loop-back demo)
+owner: Module 3 learner
+decision: Show what happens when validation accuracy misses the canvas target.
+task_type: classification
+output: One label, cat or dog, plus a confidence score.
+classes:
+  - cat
+  - dog
+metric:
+  name: accuracy
+  target: 0.95
+  baseline: random guess 0.50
+data:
+  source: labkit synthetic images generated on this machine
+  estimated_images: 40
+  annotation: one class label per image; generated, so perfectly consistent
+constraints:
+  - "This is a demonstration run on a tiny synthetic dataset."
+  - "The model is deliberately not trained, so the loop-back path is visible."
+stakeholders:
+  - the learner running the demo
+timeline: one lab session

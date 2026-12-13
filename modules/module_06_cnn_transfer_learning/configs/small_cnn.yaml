@@ -1,0 +1,40 @@
+run_name: small_cnn
+description: Handbook SmallCNN trained from scratch on a balanced CIFAR-10 subset.
+data:
+  source: cifar10
+  root: data/cifar10
+  image_size: 160
+  per_class: 500
+  val_fraction: 0.15
+  test_fraction: 0.15
+  download: true
+  augment: true
+  num_workers: null
+  seed: 42
+model:
+  name: small_cnn
+  pretrained: false
+  freeze_backbone: false
+  unfreeze_layer4: false
+  dropout: 0.3
+  base_channels: 16
+  hidden: 128
+train:
+  epochs: 15
+  batch_size: 32
+  lr: 0.001
+  backbone_lr: null
+  optimizer: adam
+  weight_decay: 0.0001
+  momentum: 0.9
+  label_smoothing: 0.0
+  scheduler: cosine
+  scheduler_patience: 2
+  early_stopping_patience: 5
+  amp: true
+  grad_clip: 1.0
+  seed: 42
+  max_steps: null
+  auto_batch: true
+  output_dir: outputs
+  run_name: small_cnn

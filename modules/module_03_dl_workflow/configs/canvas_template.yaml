@@ -1,0 +1,22 @@
+# Empty problem canvas.
+# Fill every box, then run:
+#   python -m blueprint.cli canvas --canvas configs/canvas_template.yaml
+# The validator names what is still missing. The template is expected to FAIL.
+
+project: ""
+owner: ""
+decision: ""
+task_type: ""          # classification, detection or segmentation
+output: ""
+classes: []
+metric:
+  name: ""
+  target: null         # a number greater than 0 and at most 1
+  baseline: ""
+data:
+  source: ""
+  estimated_images: null
+  annotation: ""
+constraints: []
+stakeholders: []
+timeline: ""

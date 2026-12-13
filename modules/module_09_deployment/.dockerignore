@@ -1,0 +1,10 @@
+data/
+outputs/*
+!outputs/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+reports/
+*.md
+!README.md

@@ -1,0 +1,16 @@
+# Default settings for `python -m evaltk.cli report`.
+# Build this file once with:
+#   python -m evaltk.train_baseline --prepare --out outputs/resnet18
+predictions: outputs/resnet18/predictions.npz
+classes: [cat, dog]
+out: reports
+model_name: ResNet-18 head
+n_boot: 2000
+seed: 42
+calibration_bins: 10
+gallery_size: 12
+goal: Decide whether the pet classifier is good enough to show to a reviewer, and document where it fails.
+# Add a second model on the same test rows for a paired comparison:
+# comparison:
+#   predictions: outputs/smallcnn/predictions.npz
+#   name: SmallCNN baseline

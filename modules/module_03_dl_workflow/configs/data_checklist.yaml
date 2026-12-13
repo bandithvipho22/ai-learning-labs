@@ -1,0 +1,24 @@
+project: Invoice triage
+rights:
+  licence_checked: true
+  consent_recorded: true
+  privacy_review_done: true
+representative:
+  lighting_variety: true
+  camera_variety: true
+  scanned_and_phone_captures: true
+  reviewed_by_two_people: true
+enough:
+  pilot_per_class: 300
+  learning_curve_reviewed: false
+traceable:
+  metadata_csv: true
+  source_recorded: true
+  date_recorded: true
+split:
+  strategy: group
+  group_column: customer
+  fractions:
+    train: 0.70
+    val: 0.15
+    test: 0.15

@@ -1,0 +1,21 @@
+project: Container counting at the depot
+owner: Logistics analytics team
+decision: How many containers stand in each bay, and where are they?
+task_type: detection
+output: A box and a label for every container in the photo.
+metric:
+  name: mAP50
+  target: 0.85
+  baseline: manual count, about 90 percent correct on busy days
+data:
+  source: depot security cameras, 12 fixed viewpoints
+  estimated_images: 3000
+  annotation: boxes around every container, double-labelled sample of 300
+constraints:
+  - "Night images must work; the depot runs 24 hours."
+  - "A missed container is worse than a false box: report recall first."
+  - "Run on the existing edge box with 4 GB of memory."
+stakeholders:
+  - depot supervisor
+  - safety officer
+timeline: night-shift pilot in 10 weeks

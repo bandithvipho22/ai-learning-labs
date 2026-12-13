@@ -1,0 +1,2 @@
+# Defaults read by `python -m rai.cli audit`.
+slice_gap_threshold: 0.10

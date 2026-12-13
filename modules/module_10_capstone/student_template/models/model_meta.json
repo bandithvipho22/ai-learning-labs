@@ -1,0 +1,28 @@
+{
+  "_instructions": "TODO: replace every TODO value after your first training run. Keep this file small: metadata only, never weights.",
+  "model_name": "TODO_smallcnn",
+  "classes": [
+    "TODO_class_1",
+    "TODO_class_2"
+  ],
+  "image_size": 0,
+  "normalization": {
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225]
+  },
+  "dataset": "TODO_dataset_name",
+  "dataset_root": "data/TODO",
+  "run_name": "TODO_run_name",
+  "created_utc": "TODO_ISO_8601_TIMESTAMP",
+  "checkpoint": "models/best.pt",
+  "checkpoint_sha256": "TODO_sha256_of_checkpoint",
+  "seed": 42,
+  "epochs": 0,
+  "batch_size": 0,
+  "parameter_count": 0,
+  "metrics": {
+    "val_accuracy": 0.0,
+    "val_loss": 0.0
+  },
+  "notes": "TODO: one sentence about what this model is and is not."
+}

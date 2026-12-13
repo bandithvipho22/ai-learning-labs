@@ -1,0 +1,21 @@
+# Regularisation ablation settings used by lab 8.1.
+seed: 42
+dataset:
+  classes: [cat, dog]
+  per_class: 40
+  image_size: 64
+training:
+  epochs: 4
+  batch_size: 16
+  learning_rate: 0.001
+variants:
+  - baseline
+  - augmentation
+  - dropout
+  - weight_decay
+  - early_stopping
+smoke:
+  per_class: 12
+  image_size: 48
+  epochs: 1
+  batch_size: 8

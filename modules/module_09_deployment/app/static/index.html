@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Image classifier API</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      margin: 0;
+      background: #f5f7fa;
+      color: #1b2733;
+    }
+    main { max-width: 760px; margin: 3rem auto; padding: 0 1.25rem; }
+    h1 { color: #1f4e79; margin-bottom: .25rem; }
+    p.lead { margin-top: 0; color: #4a5a68; }
+    .card {
+      background: #fff;
+      border: 1px solid #dde5ec;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-top: 1.25rem;
+      box-shadow: 0 2px 10px rgba(31, 78, 121, .06);
+    }
+    input[type=file] { display: block; margin: .75rem 0; }
+    button {
+      background: #1f4e79; color: #fff; border: 0; border-radius: 8px;
+      padding: .6rem 1rem; font-size: 1rem; cursor: pointer;
+    }
+    button:disabled { opacity: .55; cursor: wait; }
+    img#preview { max-width: 100%; max-height: 320px; border-radius: 8px; display: none; margin-top: .75rem; }
+    pre {
+      background: #10202e; color: #d8e6f2; padding: .9rem; border-radius: 8px;
+      overflow-x: auto; font-size: .85rem;
+    }
+    .warn {
+      border-left: 4px solid #c55a11;
+      background: #fff5ec;
+      padding: .75rem 1rem;
+      border-radius: 6px;
+      font-size: .92rem;
+    }
+    .error { color: #a61b1b; font-weight: 600; }
+    a { color: #1f4e79; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Image classifier</h1>
+  <p class="lead">Upload a JPEG or PNG. The service returns a label, confidence and probabilities.</p>
+
+  <div class="card">
+    <input id="file" type="file" accept="image/jpeg,image/png" />
+    <img id="preview" alt="Selected image preview" />
+    <button id="send" disabled>Classify image</button>
+    <p id="status" role="status"></p>
+    <pre id="result">Prediction JSON appears here.</pre>
+  </div>
+
+  <div class="card warn">
+    <strong>Demo service.</strong> Do not upload private or confidential images to
+    a public deployment. This page has no login. Low-confidence predictions are
+    marked <code>uncertain</code> and need a human review.
+  </div>
+
+  <p><a href="/docs">Open the interactive API documentation</a> &middot;
+     <a href="/health">Health</a> &middot; <a href="/model-info">Model info</a></p>
+</main>
+<script>
+  const fileInput = document.getElementById("file");
+  const preview = document.getElementById("preview");
+  const send = document.getElementById("send");
+  const status = document.getElementById("status");
+  const result = document.getElementById("result");
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    status.textContent = "";
+    result.textContent = "Prediction JSON appears here.";
+    if (!file) {
+      send.disabled = true;
+      preview.style.display = "none";
+      return;
+    }
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+    send.disabled = false;
+  });
+
+  send.addEventListener("click", async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    send.disabled = true;
+    status.className = "";
+    status.textContent = "Classifying...";
+    const body = new FormData();
+    body.append("file", file);
+    try {
+      const response = await fetch("/predict", { method: "POST", body });
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.detail || `HTTP ${response.status}`);
+      }
+      result.textContent = JSON.stringify(payload, null, 2);
+      status.textContent = payload.uncertain
+        ? "Sent for human review (low confidence)."
+        : `Prediction: ${payload.label} (${(payload.confidence * 100).toFixed(1)}%)`;
+    } catch (error) {
+      status.className = "error";
+      status.textContent = `Request failed: ${error.message}`;
+      result.textContent = "";
+    } finally {
+      send.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

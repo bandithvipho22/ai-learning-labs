@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Jupyter
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+jupyter_execute/
+*.nbconvert.ipynb
+
+# Data (always downloaded, never committed)
+/data/
+/modules/**/data/*
+!/modules/**/data/.gitkeep
+!/modules/module_05_statistics/data/sample_predictions.csv
+
+# Model weights and checkpoints
+/models/
+/modules/**/models/*
+!/modules/**/models/.gitkeep
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+
+# Generated outputs
+/outputs/
+/modules/**/outputs/*
+!/modules/**/outputs/.gitkeep
+modules/**/reports/*.html
+modules/**/reports/figures/*
+!modules/**/reports/figures/.gitkeep
+!/modules/module_10_capstone/reference_project/reports/figures/*
+
+# Environment files that may hold secrets
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Handbook reference material (distributed separately, not part of the repo)
+course-materials/
+.build/

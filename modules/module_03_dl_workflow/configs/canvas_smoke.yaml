@@ -1,0 +1,22 @@
+project: Synthetic pet pilot (smoke)
+owner: Module 3 learner
+decision: Is this picture a cat or a dog? Used to practise the workflow, not a real product.
+task_type: classification
+output: One label, cat or dog, plus a confidence score.
+classes:
+  - cat
+  - dog
+metric:
+  name: accuracy
+  target: 0.50
+  baseline: random guess 0.50
+data:
+  source: labkit synthetic images generated on this machine
+  estimated_images: 40
+  annotation: one class label per image; generated, so perfectly consistent
+constraints:
+  - "CPU only: the whole smoke run must finish in under 3 minutes."
+  - "No network access at any stage."
+stakeholders:
+  - the learner running the smoke command
+timeline: one lab session

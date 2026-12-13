@@ -1,0 +1,60 @@
+# Responsible-AI checklist. Status is pass, partial or gap.
+project: Pet vs non-pet classifier - pilot review
+owner: Course AI Team
+reviewed: "2026-12-10"
+
+pillars:
+  fairness:
+    - question: Did we measure accuracy for every camera and lighting slice?
+      status: pass
+      evidence: Slice table and error-bar chart in reports/audit_report.md.
+    - question: Does any slice have fewer than 30 test images?
+      status: partial
+      evidence: The webcam and backlit slices are small; counts are printed next to every score.
+    - question: Could a proxy feature stand in for a protected group?
+      status: gap
+      evidence: Background and image quality were not tested as proxies yet.
+
+  transparency:
+    - question: Is the purpose and the out-of-scope use written down?
+      status: pass
+      evidence: MODEL_CARD.md sections Purpose and Out of scope.
+    - question: Can we explain the preprocessing and class order?
+      status: pass
+      evidence: Model metadata records image size, mean, standard deviation and class order.
+    - question: Are limitations visible to users?
+      status: partial
+      evidence: The upload page shows a short warning; the full card is not linked yet.
+
+  privacy:
+    - question: Are EXIF and GPS removed before storage?
+      status: pass
+      evidence: rai.privacy.strip_exif before/after report.
+    - question: Do we collect only images needed for the task?
+      status: pass
+      evidence: Only the uploaded image and no account identifiers are stored.
+    - question: Is access to the image store restricted?
+      status: partial
+      evidence: Access control is configured but not yet reviewed by the data owner.
+
+  accountability:
+    - question: Is an owner named for the model and its errors?
+      status: pass
+      evidence: Owner and contact fields in MODEL_CARD.md.
+    - question: Can a person override or appeal a prediction?
+      status: pass
+      evidence: Every uncertain prediction goes to a reviewer; reviewers can override labels.
+    - question: Is there a rollback plan?
+      status: partial
+      evidence: Previous checkpoint is kept; rollback drill not yet run.
+
+  safety_robustness:
+    - question: Are bad uploads rejected without crashing the service?
+      status: pass
+      evidence: pytest covers wrong type, oversize, corrupt, grayscale and transparent files.
+    - question: Is performance monitored after launch?
+      status: partial
+      evidence: Confidence and latency are logged; no dashboard or alert yet.
+    - question: What happens on unusual input?
+      status: pass
+      evidence: Low-confidence predictions return "uncertain" and are not auto-processed.

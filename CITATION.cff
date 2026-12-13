@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "AI Models with Python: Lab Repository"
+message: "If you use these labs in teaching or research, please cite this repository."
+type: software
+authors:
+  - name: "AI Models with Python course authors"
+version: 1.0.0
+date-released: 2026-12-12
+license: MIT
+repository-code: "https://github.com/your-org/ai-models-with-python-labs"
+keywords:
+  - deep-learning
+  - pytorch
+  - computer-vision
+  - education
+  - image-classification
+abstract: >-
+  Ten self-contained, beginner-friendly labs that accompany the AI Models with
+  Python Lessons Handbook. Every training lab runs on a single 8 GB GPU or on CPU.

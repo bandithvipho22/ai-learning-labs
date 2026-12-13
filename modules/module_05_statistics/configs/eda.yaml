@@ -1,0 +1,17 @@
+# Settings for `python -m imgstats.cli report`.
+# Paths are resolved against the module root when relative.
+data: data/pets_mini
+out: reports
+seed: 42
+# Leave limit empty for the full dataset; smoke mode uses 90 images.
+limit:
+
+thresholds:
+  imbalance_ratio: 3.0
+  brightness_shift_std: 1.0
+  dark: 40.0
+  bright: 215.0
+  sharpness: 50.0
+  min_side: 64.0
+  outlier_z: 3.0
+  extreme_share: 0.05

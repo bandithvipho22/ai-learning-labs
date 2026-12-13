@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared:
+    name: shared/labkit (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install shared package
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -e "shared/[test]"
+          pip install ruff
+      - name: Lint
+        run: |
+          ruff check shared
+          ruff format --check shared
+      - name: Test
+        run: pytest shared/tests -q
+
+  modules:
+    name: ${{ matrix.module }} (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+        module:
+          - module_01_python
+          - module_02_dl_fundamentals
+          - module_03_dl_workflow
+          - module_04_image_data
+          - module_05_statistics
+          - module_06_cnn_transfer_learning
+          - module_07_evaluation
+          - module_08_responsible_ai
+          - module_09_deployment
+          - module_10_capstone
+    defaults:
+      run:
+        working-directory: modules/${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            shared/pyproject.toml
+            modules/**/requirements.txt
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -e ../../shared
+          pip install -r requirements.txt
+          pip install ruff pytest
+      - name: Environment report
+        run: make check-env
+      - name: Lint
+        run: make lint
+      - name: Test
+        run: make test
+      - name: Smoke
+        run: make smoke
+
+  hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install pre-commit nbstripout
+      - name: Check whitespace, large files and notebooks
+        run: pre-commit run --all-files

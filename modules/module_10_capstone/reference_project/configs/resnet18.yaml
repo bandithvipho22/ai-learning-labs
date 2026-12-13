@@ -1,0 +1,26 @@
+# Full run: ResNet-18 transfer learning on Oxford-IIIT Pet.
+seed: 42
+run_name: resnet18_transfer
+
+data:
+  source: pets_mini
+  root: data/pets_mini
+  classes: [cat, dog]
+  per_class: 200
+  image_size: 224
+  download: true
+
+model:
+  name: resnet18
+  pretrained: true            # downloads ImageNet weights once
+  freeze_backbone: true       # train the new classifier first; see the exercise
+  dropout: 0.3
+
+train:
+  epochs: 8
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.0001
+  num_workers: 0
+  augment: true
+  output_dir: outputs/resnet18

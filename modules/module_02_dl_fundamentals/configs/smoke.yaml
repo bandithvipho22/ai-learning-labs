@@ -1,0 +1,12 @@
+# Synthetic, seconds-long path used by `make smoke` and CI.
+data:
+  root: data
+  image_size: 32
+  per_class: 20
+  batch_size: 16
+  download: false
+train:
+  epochs: 1
+  learning_rate: 0.003
+models: [mlp, cnn, gru, vit]
+output_dir: outputs/smoke

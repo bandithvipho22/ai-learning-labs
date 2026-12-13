@@ -1,0 +1,28 @@
+# FULL RUN — your baseline.
+# TODO: set the dataset root and per-class count for your chosen task. Choose a
+# sensible epoch budget for an 8 GB GPU (or a CPU) and write down the expected time.
+seed: 42
+run_name: baseline
+
+data:
+  source: pets_mini          # TODO: your dataset source
+  root: data/pets_mini       # TODO: your ImageFolder root
+  classes: [cat, dog]        # TODO: your classes
+  per_class: 200             # TODO: how many images per class you keep
+  image_size: 224
+  download: true
+
+model:
+  name: smallcnn             # TODO: your baseline architecture
+  pretrained: false
+  dropout: 0.3
+  freeze_backbone: true
+
+train:
+  epochs: 12                 # TODO: justify this number
+  batch_size: 32             # 32 is the 8 GB default; OOM back-off halves it
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 0
+  augment: true
+  output_dir: outputs/baseline
