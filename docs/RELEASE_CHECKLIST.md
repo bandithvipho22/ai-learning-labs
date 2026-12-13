@@ -33,7 +33,7 @@ No test downloads data or touches the network.
    - `CITATION.cff`
    - `docs/setup-windows.md`
    - `docs/setup-linux-macos.md`
-   - every `modules/*/README.md` that contains a clone command
+   - every `labs/*/README.md` that contains a clone command
 2. **Create the GitHub repository** and add the remote:
 
    ```bash

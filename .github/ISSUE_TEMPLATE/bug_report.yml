@@ -12,7 +12,7 @@ body:
     id: module
     attributes:
       label: Module and lab folder
-      placeholder: modules/module_04_image_data/labs/lab_4_3_cleaning_splitting
+      placeholder: labs/module_04_image_data/labs/lab_4_3_cleaning_splitting
     validations:
       required: true
   - type: textarea

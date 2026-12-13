@@ -24,14 +24,14 @@ jupyter_execute/
 
 # Data (always downloaded, never committed)
 /data/
-/modules/**/data/*
-!/modules/**/data/.gitkeep
-!/modules/module_05_statistics/data/sample_predictions.csv
+/labs/**/data/*
+!/labs/**/data/.gitkeep
+!/labs/module_05_statistics/data/sample_predictions.csv
 
 # Model weights and checkpoints
 /models/
-/modules/**/models/*
-!/modules/**/models/.gitkeep
+/labs/**/models/*
+!/labs/**/models/.gitkeep
 *.pt
 *.pth
 *.onnx
@@ -40,12 +40,12 @@ jupyter_execute/
 
 # Generated outputs
 /outputs/
-/modules/**/outputs/*
-!/modules/**/outputs/.gitkeep
-modules/**/reports/*.html
-modules/**/reports/figures/*
-!modules/**/reports/figures/.gitkeep
-!/modules/module_10_capstone/reference_project/reports/figures/*
+/labs/**/outputs/*
+!/labs/**/outputs/.gitkeep
+labs/**/reports/*.html
+labs/**/reports/figures/*
+!labs/**/reports/figures/.gitkeep
+!/labs/module_10_capstone/reference_project/reports/figures/*
 
 # Environment files that may hold secrets
 .env

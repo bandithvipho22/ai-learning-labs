@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = sorted((ROOT / "modules").glob("module_*"))
+MODULES = sorted((ROOT / "labs").glob("module_*"))
 
 
 def _recipe(module: Path, target: str) -> tuple[list[str], dict[str, str]]:

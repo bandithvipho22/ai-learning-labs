@@ -49,7 +49,7 @@ both the module requirements and the shared package.
 
 ## `ModuleNotFoundError: No module named '<module package>'`
 
-Run commands from the module folder (for example `modules/module_04_image_data`)
+Run commands from the module folder (for example `labs/module_04_image_data`)
 and install the module in editable mode if the README says so:
 
 ```bash

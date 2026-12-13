@@ -130,9 +130,9 @@ def check_todos() -> list[str]:
 def check_modules() -> list[str]:
     problems = []
     for name in MODULE_NAMES:
-        folder = ROOT / "modules" / name
+        folder = ROOT / "labs" / name
         if not folder.is_dir():
-            problems.append(f"missing module folder: modules/{name}")
+            problems.append(f"missing module folder: labs/{name}")
             continue
         if name == "module_10_capstone":
             # The capstone contains two complete projects instead of module-level
@@ -145,17 +145,17 @@ def check_modules() -> list[str]:
                 "student_template",
             ):
                 if not (folder / entry).exists():
-                    problems.append(f"modules/{name}: missing {entry}")
+                    problems.append(f"labs/{name}: missing {entry}")
             for entry in ("README.md", "src", "tests", "app", "configs", "reports"):
                 if not (folder / "reference_project" / entry).exists():
-                    problems.append(f"modules/{name}/reference_project: missing {entry}")
+                    problems.append(f"labs/{name}/reference_project: missing {entry}")
             continue
         for entry in REQUIRED_MODULE_ENTRIES:
             if not (folder / entry).exists():
-                problems.append(f"modules/{name}: missing {entry}")
+                problems.append(f"labs/{name}: missing {entry}")
         labs = list((folder / "labs").glob("lab_*/README.md")) if (folder / "labs").is_dir() else []
         if not labs:
-            problems.append(f"modules/{name}: no lab README files")
+            problems.append(f"labs/{name}: no lab README files")
     return problems
 
 

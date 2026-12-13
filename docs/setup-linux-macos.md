@@ -62,7 +62,7 @@ python -c "import labkit; print(labkit.describe_hardware()['device'])"
 ## 5. Run the first lab
 
 ```bash
-cd modules/module_01_python
+cd labs/module_01_python
 pip install -r requirements.txt
 python labs/lab_1_1_environment_setup/check_env.py
 ```
