@@ -117,3 +117,58 @@ card you have.
   validation or when saving a checkpoint.
 - Do not compare timings across machines without noting the GPU model, driver and
   PyTorch version.
+
+
+## Windows laptops with two GPUs
+
+Many laptops expose an **Intel integrated GPU** and an **NVIDIA GPU**. Task
+Manager lists both, but they are not interchangeable:
+
+- CUDA runs only on the NVIDIA GPU.
+- PyTorch cannot combine an Intel iGPU and an NVIDIA GPU in one training job.
+- The Intel GPU usually drives the laptop display and saves battery.
+- `nvidia-smi` showing `0 MiB` while idle is normal; it is not proof of failure.
+
+Confirm which GPU CUDA sees:
+
+```powershell
+nvidia-smi -L
+uv run python -c "import torch; print(torch.cuda.get_device_name(0))"
+```
+
+Expected: one `NVIDIA RTX 1000 Ada Generation Laptop GPU`. That is the only
+device `cuda:0` refers to.
+
+### Route Python to the NVIDIA GPU
+
+Windows can prefer the integrated GPU for an executable. Force the project
+interpreter to high performance:
+
+1. **Settings ? System ? Display ? Graphics ? Add desktop app**, choose
+   `labs\.venv\Scripts\python.exe`, then **Options ? High performance**.
+2. **NVIDIA Control Panel ? Manage 3D settings ? Program Settings**, add
+   `python.exe`, select **High-performance NVIDIA processor**.
+3. Keep the laptop plugged in and use the performance power plan.
+
+Do not disable the Intel GPU: the internal display may be wired to it. Keep both
+enabled and simply let CUDA use NVIDIA.
+
+### Read the right Task Manager graph
+
+Task Manager's **GPU 0 / GPU 1 ? 3D** graph is a rendering metric. CUDA training
+appears under **Compute_0** (switch the graph), or use:
+
+```powershell
+nvidia-smi --query-gpu=memory.used,utilization.gpu,power.draw --format=csv -l 1
+```
+
+A tiny MLP may still show low utilization because the model is small and the
+data loader runs on the CPU. The proof is `Device : cuda` in the lab and
+`"device": "cuda"` in `run_summary.json`.
+
+### Multiple GPUs for training
+
+This course targets one GPU. To split training across GPUs you need two or more
+**CUDA** GPUs and a larger model/batch; an Intel iGPU cannot participate.
+`DataParallel`/`DistributedDataParallel` would add overhead and memory pressure
+on a 6 GB card, so the labs deliberately use one device.
