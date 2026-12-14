@@ -7,6 +7,12 @@ Four tiny architectures see exactly the same five-class split. The comparison
 table shows parameters, seconds, peak GPU memory and validation accuracy, and
 the generated guide explains when each architecture is the right tool.
 
+## Notebook (recommended for tracing)
+
+Open `notebooks/architecture_tour.ipynb` in VS Code or Jupyter and select
+`labs/.venv`. It builds all four models, trains them on the same split, and
+shows the comparison table and chart inline.
+
 ## Run
 
 Fast synthetic check (seconds, CPU):

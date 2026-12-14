@@ -8,6 +8,12 @@ those. This lab checks the handbook arithmetic in code, compares a NumPy forward
 pass with PyTorch, counts parameters layer by layer, trains a small MLP, and
 draws the network.
 
+## Notebook (recommended for tracing)
+
+Open `notebooks/neurons_and_networks.ipynb` in VS Code or Jupyter and select
+`labs/.venv`. It walks from one neuron to the NumPy/PyTorch comparison, the
+parameter table and a GPU training run, with inline plots.
+
 ## Run
 
 ```bash

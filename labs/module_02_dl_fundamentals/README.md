@@ -123,6 +123,25 @@ module_02_dl_fundamentals/
 
 ---
 
+## Notebooks
+
+Three guided notebooks sit under each lab's `notebooks/` folder:
+
+- `labs/lab_2_1_ai_ml_dl/notebooks/three_ways.ipynb`
+- `labs/lab_2_2_neural_network_components/notebooks/neurons_and_networks.ipynb`
+- `labs/lab_2_3_architectures_tour/notebooks/architecture_tour.ipynb`
+
+Open them in VS Code or Jupyter with the `labs/.venv` interpreter, or execute
+all three from the module folder:
+
+```powershell
+uv run python run_notebooks.py
+```
+
+Executed copies go to `outputs/notebooks/`. They show the
+code cell by cell, explain each step, and display figures inline. The `.py` lab
+entry points remain the reproducible CLI.
+
 ## Lab index
 
 | Lab | Handbook lesson | Command | Time GPU / CPU | Peak memory |

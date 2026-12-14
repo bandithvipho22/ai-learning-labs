@@ -62,6 +62,17 @@ to `outputs\lab_1_3\notebooks\`. Debugging exercises remain under
 Module 2 is where the AI/DL sequence starts. It uses real CIFAR-10 data and
 writes figures, tables and a findings file.
 
+**Notebook path (recommended for tracing):** open these in VS Code or Jupyter
+with the `labs/.venv` interpreter:
+
+```text
+labs\lab_2_1_ai_ml_dl\notebooks\three_ways.ipynb
+labs\lab_2_2_neural_network_components\notebooks\neurons_and_networks.ipynb
+labs\lab_2_3_architectures_tour\notebooks\architecture_tour.ipynb
+```
+
+The commands below remain the reproducible CLI path.
+
 ```powershell
 cd module_02_dl_fundamentals
 uv run python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"

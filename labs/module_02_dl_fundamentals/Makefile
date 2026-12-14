@@ -1,5 +1,5 @@
 PY ?= uv run python
-.PHONY: setup setup-ci check-env smoke test lint run-all clean
+.PHONY: setup setup-ci check-env smoke test lint run-all notebooks clean
 
 setup:
 	uv sync --all-packages
@@ -19,6 +19,9 @@ lint:
 
 smoke:
 	$(PY) -m dlfund.cli smoke
+
+notebooks:
+	$(PY) run_notebooks.py
 
 run-all:
 	$(PY) labs/run_all.py

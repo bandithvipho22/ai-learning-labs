@@ -7,6 +7,13 @@ The same five-class problem is solved by a hand-written colour rule, by classica
 machine learning on gradient features, and by a small PyTorch MLP. Comparing
 them shows what "learning rules from examples" adds — and what it costs.
 
+## Notebook (recommended for tracing)
+
+Open `notebooks/three_ways.ipynb` in VS Code or Jupyter and select the
+`labs/.venv` Python interpreter. Each cell explains one step and shows its
+figures inline on the GPU. The command-line path below remains the reproducible
+entry point.
+
 ## Run
 
 First real run (CIFAR-10 subset, one MLP epoch, GPU when available):
