@@ -34,7 +34,12 @@ your own script without the guard, add it.
 - Check the proxy and firewall. `pip` and `torchvision` use different download
   hosts.
 - Run once with `download=True` and a stable connection; the archive is cached.
-- Oxford-IIIT Pet is about 800 MB and CIFAR-10 about 170 MB.
+- Oxford-IIIT Pet is about 800 MB and CIFAR-10 about 170 MB. Downloading
+CIFAR-10 from the original Toronto server can be very slow; `labkit` now uses
+the byte-identical Google mirror
+`https://storage.googleapis.com/tensorflow/tf-keras-datasets/cifar-10-python.tar.gz`.
+If it still stalls, download that file manually into the module `data/` folder
+and verify MD5 `c58f30108f718f92721af3b95e74349a`.
 - If a download is corrupt, delete the folder under `data/` and retry.
 - All tests and all `--smoke` paths use synthetic data and need no network.
 

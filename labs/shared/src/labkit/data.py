@@ -198,13 +198,18 @@ def prepare_cifar10(
     """
     from torchvision import datasets, transforms
 
+    class FastCIFAR10(datasets.CIFAR10):
+        """CIFAR-10 with a faster mirror; the file and MD5 are identical."""
+
+        url = "https://storage.googleapis.com/tensorflow/tf-keras-datasets/cifar-10-python.tar.gz"
+
     transform_list = []
     if image_size:
         transform_list.append(transforms.Resize((image_size, image_size)))
     transform_list.append(transforms.ToTensor())
     transform = transforms.Compose(transform_list)
 
-    dataset = datasets.CIFAR10(root=str(root), train=train, download=download, transform=transform)
+    dataset = FastCIFAR10(root=str(root), train=train, download=download, transform=transform)
     targets = list(dataset.targets)
     if classes is not None:
         keep = {int(c) for c in classes}
