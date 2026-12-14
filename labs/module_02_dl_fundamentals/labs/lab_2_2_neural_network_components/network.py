@@ -89,6 +89,7 @@ def main() -> int:
     summary_path = write_run_summary(
         run_dir,
         device=result.device,
+        gpu_name=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
         peak_memory_gb=result.peak_memory_gb,
         batch_size=16,
         image_size=32,

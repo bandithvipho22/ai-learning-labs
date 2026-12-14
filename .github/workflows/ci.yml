@@ -28,7 +28,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - name: Install workspace
-        run: uv sync --all-packages --locked
+        run: uv sync --all-packages --locked --python ${{ matrix.python-version }}
       - name: Lint
         run: |
           uv run ruff check shared
@@ -64,7 +64,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - name: Install workspace
-        run: uv sync --all-packages --locked
+        run: uv sync --all-packages --locked --python ${{ matrix.python-version }}
       - name: Environment report
         run: make check-env
       - name: Lint

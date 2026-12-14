@@ -93,6 +93,18 @@ To refresh the lock intentionally:
 uv lock
 ```
 
+## If the cache is on another drive
+
+On Windows the uv cache is usually on `C:` while this repository may be on
+`D:`. Hardlinks then fail and uv copies files with a warning. That is safe but
+slower. Suppress the warning and make the choice explicit:
+
+```powershell
+cd labs
+$env:UV_LINK_MODE = "copy"
+uv sync --all-packages
+```
+
 ## PyTorch and GPU
 
 `labs/uv.lock` is configured to install:
