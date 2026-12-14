@@ -36,8 +36,10 @@ one five-class image task.
   and `GradScaler` on CUDA, a batch-size probe with out-of-memory back-off, and
   `num_workers=0` on Windows. Peak memory for these tiny models is well under
   the 6.5 GB contract.
-- No GPU is required. `uv run python -m dlfund.cli smoke` uses synthetic images and
-  finishes in about ten seconds on CPU. Tests never download data.
+- The uv lock installs CUDA 12.6 PyTorch on Windows/Linux. Check it with
+  `uv run python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"`.
+  A 6 GB card works; use `--batch-size 16` or `--simulate-8gb` where offered.
+- No GPU is required; tests never download data.
 
 ---
 
@@ -49,11 +51,10 @@ cd ai-models-with-python-labs
 cd labs/module_02_dl_fundamentals && uv sync --all-packages
 ```
 
-Then run the smoke comparison and the first lab:
+Then run the first real lab:
 
 ```bash
-uv run python -m dlfund.cli smoke
-uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke
+uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --per-class 100 --epochs 1 --device cuda
 ```
 
 Windows PowerShell without `make`:
@@ -64,7 +65,7 @@ uv sync --all-packages
 uv run python -m pytest tests -q
 uv run python -m ruff check .
 uv run python -m ruff format --check .
-uv run python -m dlfund.cli smoke
+uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --per-class 100 --epochs 1 --device cuda
 ```
 
 PowerShell activation policy, PyTorch build selection and proxy notes are in
@@ -212,7 +213,7 @@ the built-in table is used.
 ```bash
 make setup       # uv sync --all-packages
 make check-env   # print hardware and device
-make smoke       # uv run python -m dlfund.cli smoke
+make smoke       # uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --per-class 100 --epochs 1 --device cuda
 make test        # pytest, no network
 make lint        # ruff check and format check
 make run-all     # all three labs, full paths

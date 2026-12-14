@@ -24,165 +24,101 @@ uv sync --all-packages
 `uv sync` creates `labs\.venv` and installs every dependency from the module
 `pyproject.toml` files. Run labs with `uv run python ...`; activation is optional.
 
-Check it:
+Verify the GPU build:
+
+```powershell
+uv run python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
+```
+
+Expected on the RTX 1000 Ada: `2.14.1+cu126 12.6 True`.
+
+**Golden rule:** after each module, run its test suite with
+`uv run python -m pytest tests -q`. A module is done when tests pass and its real
+lab commands have produced the expected outputs.
+
+---
+
+## Module 1 - Introduction to Python (5 h)
 
 ```powershell
 cd module_01_python
-uv run python -c "import torch, labkit; print(torch.__version__, torch.cuda.is_available(), labkit.get_device())"
-```
-
-CPU is fine for every lab. The lock uses the default PyTorch wheels for your
-platform. If you need a specific CUDA build, install it into the workspace
-environment with the command from <https://pytorch.org/get-started/locally/>.
-
-**Golden rule:** after each module, run its test suite. A module is "done" when
-`pytest` is green and its real lab commands have produced the expected outputs.
-The `--smoke` commands shown in a few sections are optional fallbacks for
-machines without the dataset or GPU; we use the full lab path in this course.
-
----
-
-## Module 1 — Introduction to Python (5 h)
-
-```powershell
-cd labs\module_01_python
-uv sync --all-packages
-```
-
-### Lab 1.1 — Environment setup
-
-```powershell
 uv run python labs\lab_1_1_environment_setup\check_env.py
-```
-
-Expected: a table with PASS/WARN/FAIL. On a CPU laptop, the CUDA/MPS/GPU rows
-are WARN, not failures. **You must see `FAIL 0`.** If a package has FAIL, the
-last column tells you what to install.
-
-Optional machine-readable version:
-
-```powershell
-uv run python labs\lab_1_1_environment_setup\check_env.py --json
-```
-
-### Lab 1.2 — Project management
-
-```powershell
 uv run python labs\lab_1_2_project_management\new_project.py --dest "$HOME\Documents\ai-practice\image-classifier"
-```
-
-Expected: a new folder with `data/raw`, `data/processed`, `notebooks`, `src`,
-`models`, `tests`, `README.md`, `.gitignore` and `pyproject.toml`.
-
-Preview without writing:
-
-```powershell
-uv run python labs\lab_1_2_project_management\new_project.py --dest "$HOME\Documents\ai-practice\demo" --dry-run
-```
-
-### Lab 1.3 — Coding techniques
-
-This lab is notebook-first. Open the notebooks under `notebooks\` and run them
-top to bottom, or execute all three from the terminal (install the kernel once):
-
-```powershell
 uv run python labs\lab_1_3_coding_techniques\run_notebooks.py
-```
-
-Notebooks:
-
-```text
-labs\lab_1_3_coding_techniques\notebooks\basics.ipynb
-labs\lab_1_3_coding_techniques\notebooks\oop_dataset.ipynb
-labs\lab_1_3_coding_techniques\notebooks\numpy_pandas.ipynb
-```
-
-Expected: a vectorisation timing table, a groupby table and figures in
-`outputs\lab_1_3\`.
-
-Debugging exercise: each broken script fails on purpose; read the last line of
-the traceback, then compare with the solution.
-
-```powershell
-uv run python labs\lab_1_3_coding_techniques\debugging\broken\name_error.py
-uv run python labs\lab_1_3_coding_techniques\debugging\solutions\name_error.py
-uv run python -m pytest tests\test_debugging.py -q
-```
-
-Substitute `type_error`, `index_error`, `shape_error` or `file_not_found` for
-`name_error` to practise the other four.
-
-### Module 1 project — image-folder-inspector
-
-Generate a realistic sample folder, then scan it. This is the actual project
-code, not a smoke test:
-
-```powershell
 uv run python -m image_folder_inspector.cli sample --root data\sample --classes cat dog bird --per-class 8
-uv run python -m image_folder_inspector.cli scan --path data\sample --out outputs\summary.csv --json-out outputs\summary.json
+uv run python -m image_folder_inspector.cli scan --path data\sample --out outputs\summary.csv
 uv run python -m pytest tests -q
 ```
 
-Expected: `outputs\summary.csv`, `outputs\summary.json`, and a printed
-class/format/size summary. **Stop here until all module 1 tests pass.**
+Lab 1.3 is notebook-first. The three notebooks are under
+`labs\lab_1_3_coding_techniques\notebooks\`; the runner writes executed copies
+to `outputs\lab_1_3\notebooks\`. Debugging exercises remain under
+`labs\lab_1_3_coding_techniques\debugging\`.
 
 ---
 
-## Module 2 — Deep Learning Fundamentals (2 h)
+## Module 2 - Deep Learning Fundamentals (2 h)
+
+Module 2 is where the AI/DL sequence starts. It uses real CIFAR-10 data and
+writes figures, tables and a findings file.
 
 ```powershell
-cd ..\module_02_dl_fundamentals
-uv sync --all-packages
+cd module_02_dl_fundamentals
+uv run python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
 ```
 
-### Lab 2.1 — AI, ML and DL on one task
+Expected: `2.14.1+cu126`, `12.6`, `True` on the RTX 1000 Ada. If CUDA is false,
+stop and fix the GPU build before continuing.
+
+### Lab 2.1 - AI, ML and DL on one task
+
+First real run on a CIFAR-10 subset:
 
 ```powershell
-uv run python labs\lab_2_1_ai_ml_dl\three_ways.py --smoke
+uv run python labs\lab_2_1_ai_ml_dl\three_ways.py --per-class 100 --epochs 1 --device cuda
 ```
 
-Expected: accuracy table for rule / classical ML / neural network, a bar chart
-under `outputs\lab_2_1\`, `findings.md`, and the AI-ML-DL diagram.
-
-Full CIFAR-10 version (downloads ~170 MB; slower on CPU):
+Full run:
 
 ```powershell
-uv run python labs\lab_2_1_ai_ml_dl\three_ways.py --epochs 5
+uv run python labs\lab_2_1_ai_ml_dl\three_ways.py --epochs 5 --device cuda
 ```
 
-### Lab 2.2 — Neuron and network components
+Expected: rule / classical ML / MLP accuracy table, `outputs\lab_2_1\comparison.png`,
+`ai_ml_dl.png`, `findings.md`, and `Device : cuda`.
+
+### Lab 2.2 - Neuron and network components
 
 ```powershell
 uv run python labs\lab_2_2_neural_network_components\neuron.py
 uv run python labs\lab_2_2_neural_network_components\network.py
 ```
 
-Expected: `z = 1.0200`, activation plots, a NumPy-vs-PyTorch difference near
-zero, a parameter table and `outputs\lab_2_2\network.png`.
+Expected: `z = 1.0200`, ReLU plots, NumPy-vs-PyTorch difference near zero,
+parameter table, `outputs\lab_2_2\network.png` and `run_summary.json`.
 
-### Lab 2.3 — Architecture tour
+### Lab 2.3 - Architecture tour
 
-```powershell
-uv run python -m dlfund.cli compare --smoke
-```
-
-Expected: MLP, CNN, GRU and ViT comparison table, `comparison.csv`,
-`accuracy.png` and `when-to-use-what.md` in `outputs\smoke\`.
-
-Full version (3 epochs, downloads CIFAR):
+First real comparison:
 
 ```powershell
-uv run python -m dlfund.cli compare --epochs 3
-uv run python -m dlfund.cli compare --epochs 3 --simulate-8gb
+uv run python -m dlfund.cli compare --models mlp cnn --epochs 1 --per-class 100 --device cuda
 ```
+
+Full four-model comparison:
+
+```powershell
+uv run python -m dlfund.cli compare --epochs 3 --device cuda
+```
+
+Expected: comparison table, `comparison.csv`, `accuracy.png` and
+`when-to-use-what.md` in `outputs\lab_2_3\`.
 
 ### Module 2 checks
 
 ```powershell
 uv run python -m pytest tests -q
 ```
-
----
 
 ## Module 3 — Deep Learning Development Workflow (2 h)
 
@@ -361,8 +297,8 @@ cd ..\module_06_cnn_transfer_learning
 uv sync --all-packages
 ```
 
-Run the real lab command shown in each section. The smoke variants are optional
-fallbacks if you have no dataset or no time for a full run.
+Run the smoke version of each lab first. Full versions download data/weights and
+are much slower on CPU.
 
 ### Lab 6.1 — Environment and API
 

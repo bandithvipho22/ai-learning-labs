@@ -53,6 +53,7 @@ class Settings:
     max_upload_mb: float = DEFAULT_MAX_UPLOAD_MB
     api_version: str = "1.0.0"
     log_level: str = "INFO"
+    device: str = "auto"
 
     @property
     def max_upload_bytes(self) -> int:
@@ -85,14 +86,18 @@ class Settings:
             else _float_env("CONFIDENCE_THRESHOLD", DEFAULT_CONFIDENCE_THRESHOLD)
         )
         max_mb = _float_env("MAX_UPLOAD_MB", DEFAULT_MAX_UPLOAD_MB)
+        device = os.environ.get("DEVICE", "auto").strip().lower() or "auto"
         if not 0.0 <= threshold <= 1.0:
             raise ValueError("CONFIDENCE_THRESHOLD must be between 0 and 1")
         if max_mb <= 0:
             raise ValueError("MAX_UPLOAD_MB must be positive")
+        if device not in {"auto", "cpu", "cuda", "mps"}:
+            raise ValueError("DEVICE must be auto, cpu, cuda or mps")
         return cls(
             model_dir=_resolve_model_dir(model_dir),
             confidence_threshold=threshold,
             max_upload_mb=max_mb,
             api_version=os.environ.get("API_VERSION", "1.0.0"),
             log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+            device=device,
         )

@@ -9,31 +9,34 @@ them shows what "learning rules from examples" adds — and what it costs.
 
 ## Run
 
-Fast CPU path (synthetic images, one MLP epoch, seconds):
+First real run (CIFAR-10 subset, one MLP epoch, GPU when available):
 
 ```bash
-uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --smoke
+uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --per-class 100 --epochs 1 --device cuda
 ```
 
-Full path (may download CIFAR-10 on first use, five MLP epochs):
+Full path (CIFAR-10, five MLP epochs):
 
 ```bash
-uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --epochs 5
+uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --epochs 5 --device cuda
 ```
 
-Useful flags: `--per-class 500`, `--no-download`, `--out outputs/lab_2_1`.
+Useful flags: `--per-class 500`, `--no-download`, `--out outputs/lab_2_1`,
+`--device cpu` to force CPU. On a 6 GB card, keep `--per-class 100` for the
+first pass.
 Run from `labs/module_02_dl_fundamentals`.
 
 ## What you should see
 
 ```text
-Loaded synthetic: 90 train, 30 val
-Classes: ['circle', 'cross', 'square', 'star', 'triangle']
+Loaded cifar10: 450 train, 50 val
+Classes: ['airplane', 'automobile', 'bird', 'cat', 'deer']
 
-Hand colour rule : 100.0%
-Logistic regress.: 73.3%
-Linear SVM       : 73.3%
-Small MLP        : 60.0% (0.1 s)
+Hand colour rule : ...
+Logistic regress.: ...
+Linear SVM       : ...
+Small MLP        : ... (N s)
+Device           : cuda
 Chart    : ...\outputs\lab_2_1\comparison.png
 Diagram  : ...\outputs\lab_2_1\ai_ml_dl.png
 Findings : ...\outputs\lab_2_1\findings.md

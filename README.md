@@ -40,9 +40,11 @@ and troubleshooting.
 For a command-by-command walkthrough of every lesson lab, open
 [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
 
-> **PyTorch install.** Get the exact command for your operating system and GPU at
-> <https://pytorch.org/get-started/locally/>. CPU, CUDA 12.x and Apple silicon
-> use different commands. Do not guess.
+> **GPU build.** `labs/uv.lock` installs CUDA 12.6 wheels on Windows/Linux and
+> the standard PyTorch wheel on macOS. Check the result with
+> `uv run python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"`.
+> If CUDA is `False`, update the NVIDIA driver; the RTX 1000 Ada needs a current
+> driver.
 >
 > Windows users without `make`: every module README shows the plain `python ...`
 > equivalent of each target. See [`docs/setup-windows.md`](docs/setup-windows.md).

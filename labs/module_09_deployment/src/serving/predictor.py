@@ -50,6 +50,10 @@ class Predictor:
         self.model = model
         self.meta = meta
         self.checkpoint_path = Path(checkpoint_path)
+        if device == "auto":
+            from labkit import get_device
+
+            device = str(get_device())
         self.device = torch.device(device)
         self.confidence_threshold = float(confidence_threshold)
         self.classes = list(meta["classes"])
@@ -72,6 +76,10 @@ class Predictor:
         Returns:
             A predictor ready for calls.
         """
+        if device == "auto":
+            from labkit import get_device
+
+            device = str(get_device())
         model, meta, checkpoint = load_model(model_dir, device=device)
         return cls(
             model, meta, checkpoint, device=device, confidence_threshold=confidence_threshold

@@ -35,22 +35,15 @@ uv sync --all-packages
 ```
 
 This creates `labs\.venv` and installs every module from its `pyproject.toml`.
+The first sync downloads the CUDA PyTorch wheel (about 2.4 GB) once.
 There are no requirements files to install.
 
-## 4. Install PyTorch for your hardware (optional override)
+## 4. Verify the GPU build
 
-`uv sync` installs the default PyTorch wheel for Windows (CPU). For a CUDA
-build, use the exact command from <https://pytorch.org/get-started/locally/>
-inside the workspace environment:
+`uv sync` installs the CUDA 12.6 PyTorch wheel from `uv.lock`. Check it:
 
 ```powershell
-uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu121
-```
-
-Check:
-
-```powershell
-.\.venv\Scripts\python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+.\.venv\Scripts\python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
 ```
 
 ## 5. Run the first lab

@@ -62,7 +62,8 @@ flowchart LR
 - Python 3.10 or newer (tested on 3.13); the shared `labkit` package.
 - PyTorch 2.3+ and torchvision 0.18+; FastAPI, uvicorn, python-multipart,
   httpx, requests.
-- Runs on an **8 GB GPU or CPU**. The service is CPU-first; the smoke model is
+- Runs on an **8 GB GPU or CPU**. `DEVICE=auto` uses CUDA when available;
+  the Docker image is CPU-only. The smoke model is
   under 1 MB and the full 160 px SmallCNN still uses far less than 1 GB. Docker
   is optional.
 
@@ -273,6 +274,7 @@ as uid 10001, and `POST /predict` returned HTTP 200 inside the container.
 |---|---|---|---|
 | Model folder | `MODEL_DIR` or `MODEL_PATH` | `outputs/model` | checkpoint + metadata |
 | Review threshold | `CONFIDENCE_THRESHOLD` | `0.6` | below this label is `uncertain` |
+| Inference device | `DEVICE` | `auto` | `auto`, `cpu`, `cuda` or `mps` |
 | Upload limit | `MAX_UPLOAD_MB` | `5` | enforced before decoding (413) |
 | API version | `API_VERSION` | `1.0.0` | shown in `/health` |
 | Log level | `LOG_LEVEL` | `INFO` | application logging |

@@ -238,6 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--epochs", type=int, default=None, help="MLP epochs (default 5, smoke 1).")
     parser.add_argument("--per-class", type=int, default=None, help="Images per class.")
     parser.add_argument("--no-download", action="store_true", help="Never download CIFAR-10.")
+    parser.add_argument("--device", default=None, help="Force cpu, cuda or mps (default: auto).")
     args = parser.parse_args(argv)
 
     epochs = args.epochs if args.epochs is not None else (1 if args.smoke else 5)
@@ -277,6 +278,7 @@ def main(argv: list[str] | None = None) -> int:
         learning_rate=1e-2,
         seed=42,
         max_batches=None,
+        device=args.device,
     )
     mlp_accuracy = result.val_accuracy
 
@@ -305,6 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Logistic regress.: {classical['logistic_regression']:.1%}")
     print(f"Linear SVM       : {classical['svm']:.1%}")
     print(f"Small MLP        : {mlp_accuracy:.1%} ({result.seconds:.1f} s)")
+    print(f"Device           : {result.device}")
     print(f"Chart    : {chart_path}")
     print(f"Diagram  : {diagram_path}")
     print(f"Findings : {findings_path}")

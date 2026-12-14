@@ -32,21 +32,13 @@ uv sync --all-packages
 ```
 
 This creates `labs/.venv` and installs every module from its `pyproject.toml`.
+The first sync downloads the CUDA PyTorch wheel (about 2.4 GB) once.
 There are no requirements files.
 
-## 3. PyTorch for your hardware (optional override)
+## 3. Verify the PyTorch build
 
-`uv sync` installs the default PyTorch wheel for your platform. For a specific
-CUDA build on Linux, use the official selector and install into the workspace
-environment:
-
-```bash
-uv pip install --python .venv/bin/python torch torchvision --index-url https://download.pytorch.org/whl/cu121
-```
-
-Apple silicon wheels already include Metal (MPS), so no override is needed.
-
-Check:
+`uv sync` installs CUDA 12.6 wheels on Linux and the standard MPS/CPU wheel on
+macOS. Check it:
 
 ```bash
 .venv/bin/python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.backends.mps.is_available())"

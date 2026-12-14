@@ -60,7 +60,7 @@ def create_app(
         try:
             predictor = Predictor.from_model_dir(
                 resolved.model_dir,
-                device="cpu",
+                device=resolved.device,
                 confidence_threshold=resolved.confidence_threshold,
             )
         except Exception as error:  # noqa: BLE001 - startup must explain any failure

@@ -37,7 +37,8 @@ uv sync --all-packages
 ```
 
 This creates `labs\.venv`, installs the shared `labkit` package, all ten module
-packages and the development tools (pytest, ruff, nbclient, ipykernel).
+packages and the development tools. The first sync downloads the CUDA PyTorch
+wheel (about 2.4 GB) once, plus pytest, ruff, nbclient and ipykernel.
 
 Then run any lab from its module folder:
 
@@ -94,16 +95,36 @@ uv lock
 
 ## PyTorch and GPU
 
-The lock uses the default PyPI wheels for your platform. On Windows that is the
-CPU build. For a specific CUDA build, use the official command from
-<https://pytorch.org/get-started/locally/> inside the workspace environment:
+`labs/uv.lock` is configured to install:
+
+- **CUDA 12.6** PyTorch wheels on Windows and Linux (`torch 2.14.1+cu126`)
+- the standard PyTorch wheel on macOS (MPS/CPU)
+
+Check the build:
 
 ```powershell
 cd labs
-uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu121
+uv run python -c "import torch; print(torch.__version__); print('CUDA:', torch.version.cuda); print('available:', torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'no GPU')"
 ```
 
-That replaces the wheel in `labs\.venv` without changing project metadata.
+Expected on the RTX 1000 Ada:
+
+```text
+2.14.1+cu126
+CUDA: 12.6
+available: True
+NVIDIA RTX 1000 Ada Generation Laptop GPU
+```
+
+If `available` is `False`:
+
+1. update the NVIDIA driver;
+2. confirm `nvidia-smi` works;
+3. run `uv sync --all-packages --reinstall-package torch --reinstall-package torchvision`.
+
+The 6 GB card is below the 8 GB course target. Use `--batch-size 16` or the
+`--simulate-8gb` flag on modules that offer it, and keep an eye on
+`run_summary.json`.
 
 ## Day-to-day commands
 
