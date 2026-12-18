@@ -1,7 +1,8 @@
 """Run the three Module 1 labs in order (``make run-all``).
 
-Lab 1.3 is notebook-first: this runner executes the committed notebooks and
-writes executed copies to ``outputs/lab_1_3/notebooks``. The project section
+Lab 1.3 is notebook-first: this runner executes the committed notebooks through
+the workspace runner and writes executed copies to ``outputs/notebooks``. The
+project section
 generates a real sample folder and scans it; it does not use a smoke shortcut.
 """
 
@@ -12,15 +13,12 @@ import sys
 from pathlib import Path
 
 MODULE_ROOT = Path(__file__).resolve().parents[1]
-SRC = MODULE_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
 
-from image_folder_inspector.cli import main as cli_main  # noqa: E402
+from image_folder_inspector.cli import main as cli_main
 
 LAB_1_1 = MODULE_ROOT / "labs" / "lab_1_1_environment_setup" / "check_env.py"
 LAB_1_2 = MODULE_ROOT / "labs" / "lab_1_2_project_management" / "new_project.py"
-LAB_1_3 = MODULE_ROOT / "labs" / "lab_1_3_coding_techniques"
+NOTEBOOK_RUNNER = MODULE_ROOT.parent / "scripts" / "run_notebooks.py"
 
 
 def run(script: Path, *arguments: str) -> int:
@@ -41,7 +39,7 @@ def main() -> int:
     exit_code = run(LAB_1_2, "--dest", "outputs/demo_project", "--force")
 
     print("\n== Lab 1.3: Python, OOP and NumPy/pandas notebooks ==")
-    run(LAB_1_3 / "run_notebooks.py")
+    run(NOTEBOOK_RUNNER, "--module", "module_01_python")
 
     print("\n== Image folder inspector: sample and scan ==")
     cli_main(

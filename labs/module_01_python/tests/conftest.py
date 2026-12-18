@@ -1,4 +1,4 @@
-"""Pytest setup for Module 1: put ``src`` on the import path."""
+"""Pytest fixtures for Module 1."""
 
 from __future__ import annotations
 
@@ -8,10 +8,6 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-
-SRC = Path(__file__).resolve().parents[1] / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
 
 
 @pytest.fixture(scope="module")

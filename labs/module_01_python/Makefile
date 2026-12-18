@@ -24,7 +24,7 @@ run-all:
 	$(PY) labs/run_all.py
 
 notebooks:
-	$(PY) labs/lab_1_3_coding_techniques/run_notebooks.py
+	$(PY) ../scripts/run_notebooks.py --module module_01_python
 
 clean:
 	$(PY) -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('outputs', '.pytest_cache', '.ruff_cache')]"

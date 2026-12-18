@@ -369,8 +369,10 @@ def _stage_build(context: PipelineContext) -> dict[str, Any]:
     criterion = nn.CrossEntropyLoss()
     batch_size = min(int(context.config["batch_size"]), len(train_set))
     train_loader = _loader(train_set, batch_size, shuffle=True)
-    use_amp = device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    from labkit import resolve_precision
+
+    precision = resolve_precision("auto", device)
+    scaler = precision.grad_scaler()
 
     started = time.perf_counter()
     history: list[dict[str, float]] = []
@@ -382,7 +384,7 @@ def _stage_build(context: PipelineContext) -> dict[str, Any]:
         for images, targets in train_loader:
             images, targets = images.to(device), targets.to(device)
             optimizer.zero_grad(set_to_none=True)
-            with torch.amp.autocast("cuda", enabled=use_amp):
+            with precision.autocast():
                 logits = model(images)
                 loss = criterion(logits, targets)
             scaler.scale(loss).backward()

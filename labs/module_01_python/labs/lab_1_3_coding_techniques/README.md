@@ -15,23 +15,21 @@ again in every deep learning project.
 | `notebooks/numpy_pandas.ipynb` | loop vs NumPy benchmark, pandas groupby |
 | `debugging/broken/` | five scripts, each with one real error |
 | `debugging/solutions/` | fixed versions with clear errors and checks |
-| `run_notebooks.py` | executes the notebooks with nbclient when installed |
 
 ## Run
 
 From `labs/module_01_python`:
 
 Open the notebooks in `notebooks/` and run them top to bottom. To execute all
-three from a terminal (needs `nbclient` and `ipykernel`):
+three from a terminal, run the workspace notebook runner from
+`labs/module_01_python`:
 
 ```bash
-python -m pip install nbclient ipykernel
-uv run python labs/lab_1_3_coding_techniques/run_notebooks.py
+uv run python ../scripts/run_notebooks.py --module module_01_python
 ```
 
-The run writes executed copies to `outputs/lab_1_3/notebooks/` and leaves the
-committed notebooks untouched. With nbclient missing, the script explains how to
-install it and exits successfully.
+The run writes executed copies to `outputs/notebooks/` and leaves the committed
+notebooks untouched.
 
 ## What you should see
 

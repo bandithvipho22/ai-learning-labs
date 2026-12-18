@@ -49,7 +49,6 @@ uv sync --all-packages
 # 3. enter the module and install it
 cd labs/module_03_dl_workflow
 uv sync --all-packages
-uv sync --all-packages
 
 # 4. smoke: seven stages on synthetic images, under 3 minutes
 uv run python -m blueprint.cli smoke
@@ -61,7 +60,6 @@ uv run python labs/lab_3_1_problem_definition/render_canvas.py
 Windows PowerShell, without `make`:
 
 ```powershell
-uv sync --all-packages
 uv sync --all-packages
 uv run python -m pytest tests -q
 uv run python -m ruff check .
@@ -117,13 +115,13 @@ module_03_dl_workflow/
 
 ## 6. Lab index
 
-| Lab | Handbook lesson | Command | Time CPU | Time GPU | Peak memory |
-|---|---|---|---|---|---|
-| 3.1 Problem definition | 3.1 | `uv run python labs/lab_3_1_problem_definition/render_canvas.py` | < 10 s | same (CPU) | < 200 MB RAM |
-| 3.2 Data strategy | 3.2 | `uv run python labs/lab_3_2_data_strategy/agreement_report.py` | < 10 s | same | < 200 MB |
-| 3.2 Split planner | 3.2 | `uv run python labs/lab_3_2_data_strategy/split_plan.py` | < 10 s | same | < 200 MB |
-| 3.3 Lifecycle | 3.3 | `uv run python labs/lab_3_3_lifecycle/run_pipeline.py` | < 90 s | same | < 500 MB |
-| CLI smoke | all | `uv run python -m blueprint.cli smoke` | < 3 min | same | < 500 MB |
+| Lab | Format | Handbook lesson | Command / Notebook | Time CPU | Time GPU | Peak memory |
+|---|---|---|---|---|---|---|
+| 3.1 Problem definition | `.py` | 3.1 | `uv run python labs/lab_3_1_problem_definition/render_canvas.py` | < 10 s | same (CPU) | < 200 MB RAM |
+| 3.2 Data strategy | `Hybrid` | 3.2 | `uv run python labs/lab_3_2_data_strategy/agreement_report.py` & `labs/lab_3_2_data_strategy/notebooks/data_strategy_and_splits.ipynb` | < 10 s | same | < 200 MB |
+| 3.2 Split planner | `Hybrid` | 3.2 | `uv run python labs/lab_3_2_data_strategy/split_plan.py` & `labs/lab_3_2_data_strategy/notebooks/data_strategy_and_splits.ipynb` | < 10 s | same | < 200 MB |
+| 3.3 Lifecycle | `.py` | 3.3 | `uv run python labs/lab_3_3_lifecycle/run_pipeline.py` | < 90 s | same | < 500 MB |
+| CLI smoke | `.py` | all | `uv run python -m blueprint.cli smoke` | < 3 min | same | < 500 MB |
 
 Timings are measured on a laptop CPU with Python 3.13. The pipeline never asks
 for a GPU, so the 8 GB contract is trivially met: peak CUDA memory is 0 GB.
@@ -275,6 +273,16 @@ distribution shift between validation and test.
 
 Next: [Module 4 — Image Data Preparation](../module_04_image_data/) turns these
 plans into an actual clean, split, transformed image dataset.
+
+## Interactive Notebooks & Execution Formats
+
+| Lab | Format | Notebook / Entry Point | Rationale |
+|---|---|---|---|
+| 3.1 Problem canvas | Python Script | `labs/lab_3_1_problem_definition/render_canvas.py` | Batch YAML schema validation & canvas rendering |
+| 3.2 Data strategy & splits | **Hybrid** | [`labs/lab_3_2_data_strategy/notebooks/data_strategy_and_splits.ipynb`](labs/lab_3_2_data_strategy/notebooks/data_strategy_and_splits.ipynb) + `agreement_report.py`, `split_plan.py` | Interactive Cohen's $\kappa$ confusion matrix and split-leakage comparison |
+| 3.3 Lifecycle pipeline | Python Script | `labs/lab_3_3_lifecycle/run_pipeline.py` | Multi-stage orchestration & loop-back simulation |
+
+Launch JupyterLab from `labs/` (`uv run jupyter lab`) with the **`Python 3 (ai-models-labs)`** kernel, or execute headlessly via `uv run python ../scripts/run_notebooks.py --module module_03_dl_workflow`.
 
 ## 12. License and credits
 
