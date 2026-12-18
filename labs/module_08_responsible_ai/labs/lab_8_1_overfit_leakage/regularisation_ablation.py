@@ -9,15 +9,11 @@ Run from the module root::
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-SRC = MODULE_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
 
-from rai.regularisation import ensure_synthetic_dataset, run_ablation  # noqa: E402
+from rai.regularisation import ensure_synthetic_dataset, run_ablation
 
 
 def main() -> int:

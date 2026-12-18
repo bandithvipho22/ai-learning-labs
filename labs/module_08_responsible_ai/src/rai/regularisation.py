@@ -244,10 +244,17 @@ def _run_epoch(
     optimizer: Any | None,
     device: Any,
     scaler: Any | None,
+    precision: Any | None = None,
 ) -> tuple[float, float]:
-    """Run one training or evaluation epoch and return loss and accuracy."""
-    import torch
+    """Run one training or evaluation epoch and return loss and accuracy.
 
+    ``precision`` is a :class:`labkit.Precision`; when omitted it is resolved
+    from the device (BF16 on Ada/Ampere GPUs, FP16 elsewhere, FP32 on CPU).
+    """
+    import torch
+    from labkit import resolve_precision
+
+    precision = precision or resolve_precision("auto", device)
     training = optimizer is not None
     model.train(training)
     total_loss = 0.0
@@ -260,11 +267,11 @@ def _run_epoch(
             labels = labels.to(device)
             if training:
                 optimizer.zero_grad(set_to_none=True)
-            with torch.amp.autocast("cuda", enabled=device.type == "cuda"):
+            with precision.autocast():
                 logits = model(images)
                 loss = criterion(logits, labels)
             if training:
-                if scaler is not None:
+                if scaler is not None and scaler.is_enabled():
                     scaler.scale(loss).backward()
                     scaler.step(optimizer)
                     scaler.update()
@@ -366,7 +373,9 @@ def run_variant(
     criterion = torch.nn.CrossEntropyLoss()
     weight_decay = 1e-2 if variant == "weight_decay" else 0.0
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
-    scaler = torch.amp.GradScaler("cuda") if chosen_device.type == "cuda" else None
+    from labkit import resolve_precision
+
+    scaler = resolve_precision("auto", chosen_device).grad_scaler()
 
     best_state = {key: value.detach().clone() for key, value in model.state_dict().items()}
     best_val_accuracy = -1.0

@@ -20,9 +20,9 @@
   "dataset": "synthetic",
   "dataset_root": "data/synthetic",
   "run_name": "smoke",
-  "created_utc": "2026-12-13T08:59:21Z",
+  "created_utc": "2026-12-17T09:02:04Z",
   "checkpoint": "models/best.pt",
-  "checkpoint_sha256": "c75b1e80279dbd1577f6d95c89a1b5987d475984b83cf542afc513f7c85389a4",
+  "checkpoint_sha256": "057e05b1aeae8e0b9729ed040218358d1772c2f47f4246a0db503e7a62d9b7fb",
   "seed": 42,
   "epochs": 3,
   "batch_size": 16,
@@ -30,7 +30,7 @@
   "parameter_count": 287714,
   "metrics": {
     "val_accuracy": 1.0,
-    "val_loss": 0.3331054747104645,
+    "val_loss": 0.1149495467543602,
     "best_epoch": 3
   },
   "notes": "Synthetic smoke fixture. Metrics describe separable generated shapes, not real photographs."

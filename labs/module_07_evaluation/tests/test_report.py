@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from evaltk.cli import main
 from evaltk.predictions import (
     make_synthetic_predictions,

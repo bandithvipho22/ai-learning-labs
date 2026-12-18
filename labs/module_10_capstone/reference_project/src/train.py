@@ -26,7 +26,7 @@ import matplotlib.pyplot as plt
 import torch
 from labkit.plotting import save_figure, set_style
 from torch import nn
-from torch.amp import GradScaler, autocast
+from torch.amp import GradScaler
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR
 from torch.utils.data import DataLoader, Dataset
@@ -54,8 +54,8 @@ LOGGER = logging.getLogger(__name__)
 
 
 def _autocast(device: torch.device) -> Any:
-    """Return a CUDA autocast context, disabled on CPU."""
-    return autocast("cuda", dtype=torch.float16, enabled=device.type == "cuda")
+    """Return the hardware-checked autocast context (BF16 on Ada/Ampere, FP16 on older CUDA)."""
+    return labkit.resolve_precision("auto", device).autocast()
 
 
 def train_one_epoch(
@@ -304,7 +304,7 @@ def run_training(
         weight_decay=weight_decay,
     )
     scheduler = CosineAnnealingLR(optimizer, T_max=max(1, epochs))
-    scaler = GradScaler("cuda", enabled=device.type == "cuda")
+    scaler = labkit.resolve_precision("auto", device).grad_scaler()
 
     batch_size = _probe_batch_size(
         model, built["train"], criterion, optimizer, scaler, device, requested_batch

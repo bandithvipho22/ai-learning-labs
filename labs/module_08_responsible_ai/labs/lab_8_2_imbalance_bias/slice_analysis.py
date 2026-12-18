@@ -12,15 +12,11 @@ interval. A gap larger than ten points is flagged.
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-SRC = MODULE_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
 
-from rai.slices import (  # noqa: E402
+from rai.slices import (
     compute_slice_metrics,
     merge_predictions_with_metadata,
     plot_slice_accuracy,

@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-13T08:59:46Z",
+  "generated_utc": "2026-12-17T09:03:19Z",
   "dataset": "synthetic",
   "model_name": "smallcnn",
-  "model_version": "2026-12-13T08:59:21Z",
-  "checkpoint_sha256": "c75b1e80279dbd1577f6d95c89a1b5987d475984b83cf542afc513f7c85389a4",
+  "model_version": "2026-12-17T09:02:04Z",
+  "checkpoint_sha256": "057e05b1aeae8e0b9729ed040218358d1772c2f47f4246a0db503e7a62d9b7fb",
   "image_size": 64,
   "classes": [
     "cat",
@@ -21,9 +21,9 @@
     1.0
   ],
   "weighted_f1": 1.0,
-  "log_loss": 0.32957889091247194,
-  "mean_confidence": 0.7399082730213801,
-  "mean_confidence_true_class": 0.7399082885366083,
+  "log_loss": 0.11242584048682784,
+  "mean_confidence": 0.8937572836875916,
+  "mean_confidence_true_class": 0.8937572831794508,
   "per_class": [
     {
       "class": "cat",

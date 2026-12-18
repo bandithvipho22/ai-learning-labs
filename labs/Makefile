@@ -1,9 +1,22 @@
 PY ?= uv run python
 
-.PHONY: install test lint format audit preview clean-outputs smoke-all test-all lint-all
+.PHONY: install kernel jupyter notebooks check-gpu test lint format audit preview clean-outputs smoke-all test-all lint-all
 
 install:
 	uv sync --all-packages
+	$(PY) scripts/register_kernel.py
+
+kernel:
+	$(PY) scripts/register_kernel.py
+
+jupyter:
+	uv run jupyter lab
+
+notebooks:
+	$(PY) scripts/run_notebooks.py
+
+check-gpu:
+	$(PY) -c "from labkit import format_hardware; print(format_hardware())"
 
 test:
 	$(PY) -m pytest shared/tests -q

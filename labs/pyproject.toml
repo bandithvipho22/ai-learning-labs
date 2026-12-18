@@ -3,14 +3,27 @@ name = "ai-models-with-python-labs"
 version = "1.0.0"
 description = "uv workspace root for the AI Models with Python lab repository"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "labkit",
+    "image-folder-inspector",
+    "dl-fundamentals-lab",
+    "blueprint",
+    "imgprep",
+    "imgstats",
+    "cnnlab",
+    "evaltk",
+    "rai",
+    "serving",
+]
 
 [dependency-groups]
 dev = [
     "pytest>=8.0",
     "ruff>=0.9",
     "nbclient>=0.10",
+    "nbconvert>=7.16",
     "ipykernel>=6.29",
+    "jupyterlab>=4.3",
 ]
 
 [tool.uv]
@@ -27,6 +40,16 @@ url = "https://download.pytorch.org/whl/cu126"
 explicit = true
 
 [tool.uv.sources]
+labkit = { workspace = true }
+image-folder-inspector = { workspace = true }
+dl-fundamentals-lab = { workspace = true }
+blueprint = { workspace = true }
+imgprep = { workspace = true }
+imgstats = { workspace = true }
+cnnlab = { workspace = true }
+evaltk = { workspace = true }
+rai = { workspace = true }
+serving = { workspace = true }
 torch = [
     { index = "pytorch-cu126", marker = "sys_platform == 'win32' or sys_platform == 'linux'" },
     { index = "pypi", marker = "sys_platform == 'darwin'" },
@@ -55,7 +78,7 @@ members = [
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-extend-exclude = ["course-materials", ".venv", "student_template"]
+extend-exclude = ["course-materials", ".venv", "student_template", "**/outputs/**", "**/data/**"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
@@ -63,6 +86,7 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/labs/**" = ["E402"]
+"**/notebooks/**" = ["E402"]
 "**/debugging/broken/**" = ["F821", "F841", "E722"]
 "**/student_template/**" = ["F821", "F401"]
 

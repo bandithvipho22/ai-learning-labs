@@ -394,6 +394,33 @@ def plot_class_metrics(per_class: pd.DataFrame, path: str | Path) -> Path:
     return save_figure(fig, path)
 
 
+def plot_two_by_two(counts: dict[str, int], path: str | Path) -> Path:
+    """Draw the four labelled cells (TP, FP, FN, TN) of a binary confusion matrix."""
+    set_style()
+    fig, ax = plt.subplots(figsize=(6.4, 5))
+    ax.set_xlim(0, 2)
+    ax.set_ylim(0, 2)
+    ax.axis("off")
+    cells = [
+        (0, 1, "True positive", counts["tp"], PALETTE[0]),
+        (1, 1, "False positive", counts["fp"], PALETTE[1]),
+        (0, 0, "False negative", counts["fn"], PALETTE[4]),
+        (1, 0, "True negative", counts["tn"], PALETTE[3]),
+    ]
+    for x, y, label, value, colour in cells:
+        ax.add_patch(
+            plt.Rectangle((x, y), 1, 1, facecolor=colour, alpha=0.18, edgecolor=colour, linewidth=2)
+        )
+        ax.text(x + 0.5, y + 0.62, label, ha="center", va="center", fontsize=11, fontweight="bold")
+        ax.text(x + 0.5, y + 0.32, str(value), ha="center", va="center", fontsize=20)
+    ax.text(1.0, 2.06, "Predicted positive", ha="center", fontsize=10)
+    ax.text(1.0, -0.12, "Predicted negative", ha="center", fontsize=10)
+    ax.text(-0.06, 1.5, "Actual\npositive", ha="right", va="center", fontsize=10)
+    ax.text(-0.06, 0.5, "Actual\nnegative", ha="right", va="center", fontsize=10)
+    ax.set_title("The four cells: TP, FP, FN, TN", pad=24)
+    return save_figure(fig, path)
+
+
 def save_table_csv(table: pd.DataFrame, path: str | Path) -> Path:
     """Write a table with UTF-8 CSV encoding.
 

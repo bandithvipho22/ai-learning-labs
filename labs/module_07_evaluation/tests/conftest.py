@@ -1,13 +1,6 @@
-import sys
-from pathlib import Path
-
 import pytest
 
-SRC = Path(__file__).resolve().parents[1] / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
-
-from evaltk.predictions import (  # noqa: E402
+from evaltk.predictions import (
     degrade_predictions,
     make_synthetic_predictions,
     save_predictions,

@@ -2,17 +2,11 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 import pytest
-
-SRC = Path(__file__).resolve().parents[1] / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
-
-from labkit import make_synthetic_imagefolder  # noqa: E402
+from labkit import make_synthetic_imagefolder
 
 
 @pytest.fixture(scope="session")

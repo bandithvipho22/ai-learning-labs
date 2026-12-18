@@ -327,8 +327,3 @@ def comparison_table(
             }
         )
     return pd.DataFrame(rows)
-
-
-def format_interval(estimate: float, lower: float, upper: float) -> str:
-    """Format a value and interval for a report table."""
-    return f"{estimate:.3f} [{lower:.3f}, {upper:.3f}]"

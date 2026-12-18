@@ -13,17 +13,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-SRC = MODULE_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
 
-from rai.model_card import plot_review_policy, simulate_review_policy  # noqa: E402
+from rai.model_card import plot_review_policy, simulate_review_policy
 
 
 def _synthetic_predictions(seed: int = 3) -> tuple[np.ndarray, np.ndarray]:

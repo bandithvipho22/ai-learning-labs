@@ -13,15 +13,11 @@ is used in both cases.
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-SRC = MODULE_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
 
-from rai.leakage import run_leakage_ab  # noqa: E402
+from rai.leakage import run_leakage_ab
 
 
 def main() -> int:

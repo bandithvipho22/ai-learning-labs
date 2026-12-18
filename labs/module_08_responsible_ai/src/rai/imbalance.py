@@ -394,7 +394,9 @@ def _train_variant(
         weight_tensor = class_weights_from_counts(class_counts, device=str(chosen_device))
     criterion = torch.nn.CrossEntropyLoss(weight=weight_tensor)
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
-    scaler = torch.amp.GradScaler("cuda") if chosen_device.type == "cuda" else None
+    from labkit import resolve_precision
+
+    scaler = resolve_precision("auto", chosen_device).grad_scaler()
 
     history: list[dict[str, float]] = []
     for epoch in range(1, epochs + 1):

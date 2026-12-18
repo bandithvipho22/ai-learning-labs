@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+
 from evaltk.calibration import (
     brier_score,
     calibration_summary,

@@ -1,0 +1,27 @@
+# Virtual environment & Python build/cache artifacts
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+coverage.xml
+
+# Generated experiment outputs & executed notebook copies (preserve .gitkeep)
+module_*/outputs/*
+!module_*/outputs/.gitkeep
+module_10_capstone/outputs/
+module_10_capstone/*/outputs/*
+
+# Downloaded & synthetic datasets (preserve .gitkeep & committed fixtures)
+module_*/data/*
+!module_*/data/.gitkeep
+!module_05_statistics/data/sample_predictions.csv
+module_10_capstone/*/data/*
+!module_10_capstone/*/data/.gitkeep
+
+# Generated capstone checkpoints (preserve .gitkeep & model_meta.json)
+module_10_capstone/*/models/*.pt
+module_10_capstone/*/models/*.pth

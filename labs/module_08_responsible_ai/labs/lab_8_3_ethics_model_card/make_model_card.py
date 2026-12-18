@@ -11,15 +11,11 @@ empty section stops the renderer with a clear message.
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-SRC = MODULE_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
 
-from rai.model_card import REQUIRED_SECTIONS, write_model_card  # noqa: E402
+from rai.model_card import REQUIRED_SECTIONS, write_model_card
 
 
 def main() -> int:

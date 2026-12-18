@@ -17,6 +17,10 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from labkit.io import load_yaml
+from labkit.plotting import PALETTE, save_figure, set_style
+from scipy import stats
+
 from imgstats.distributions import (
     clt_experiment,
     empirical_rule,
@@ -28,9 +32,6 @@ from imgstats.distributions import (
     softmax,
     zscore,
 )
-from labkit.io import load_yaml
-from labkit.plotting import PALETTE, save_figure, set_style
-from scipy import stats
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger("lab_5_2")

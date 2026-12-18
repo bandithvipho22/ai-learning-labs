@@ -119,7 +119,7 @@ def _probe_batch(
     batch_size: int,
     optimizer: Any,
     criterion: Any,
-    use_amp: bool,
+    precision: Any,
 ) -> float:
     """Run one forward and backward pass to test whether a batch fits."""
     from torch.utils.data import DataLoader
@@ -129,9 +129,8 @@ def _probe_batch(
     images = images.to(device)
     targets = targets.to(device)
     optimizer.zero_grad(set_to_none=True)
-    import torch
 
-    with torch.amp.autocast("cuda", enabled=use_amp):
+    with precision.autocast():
         loss = criterion(model(images), targets)
     loss.backward()
     optimizer.zero_grad(set_to_none=True)
@@ -145,10 +144,9 @@ def _train_epoch(
     optimizer: Any,
     criterion: Any,
     scaler: Any,
-    use_amp: bool,
+    precision: Any,
 ) -> float:
     """Train for one epoch and return the mean loss."""
-    import torch
 
     model.train()
     total_loss = 0.0
@@ -157,7 +155,7 @@ def _train_epoch(
         images = images.to(device)
         targets = targets.to(device)
         optimizer.zero_grad(set_to_none=True)
-        with torch.amp.autocast("cuda", enabled=use_amp):
+        with precision.autocast():
             loss = criterion(model(images), targets)
         scaler.scale(loss).backward()
         scaler.step(optimizer)
@@ -272,8 +270,10 @@ def _run_full(args: argparse.Namespace) -> int:
 
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
-    use_amp = device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    from labkit import resolve_precision
+
+    precision = resolve_precision("auto", device)
+    scaler = precision.grad_scaler()
 
     probe_dataset = scratch_train.dataset
     batch_size, result = auto_batch_size(
@@ -284,7 +284,7 @@ def _run_full(args: argparse.Namespace) -> int:
             size,
             optimizer,
             criterion,
-            use_amp,
+            precision,
         ),
         start=args.batch_size,
     )
@@ -295,7 +295,7 @@ def _run_full(args: argparse.Namespace) -> int:
 
     train_loader, val_loader, test_loader = _loaders(data, args.image_size, batch_size)
     for epoch in range(1, args.epochs + 1):
-        loss = _train_epoch(model, train_loader, device, optimizer, criterion, scaler, use_amp)
+        loss = _train_epoch(model, train_loader, device, optimizer, criterion, scaler, precision)
         val_probabilities, val_labels, _ = _predict(model, val_loader, device)
         logger.info(
             "Epoch %d/%d: loss %.4f, validation accuracy %.4f",
