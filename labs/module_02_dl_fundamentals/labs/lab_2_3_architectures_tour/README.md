@@ -35,7 +35,8 @@ uv run python labs/lab_2_3_architectures_tour/compare_architectures.py --smoke
 ```
 
 Options: `--models mlp cnn` to run a subset, `--batch-size 32`, `--per-class`,
-`--data-root`, `--out`, `--device cpu`.
+`--precision auto|bf16|fp16|fp32`, `--data-root`, `--out` (omit for unique
+`outputs/lab_2_3/experiment_YYYYMMDD_HHMMSS/` folders), `--device cpu`.
 
 ## The four models
 

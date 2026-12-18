@@ -30,7 +30,7 @@ class Predictor:
         model: Any,
         meta: dict[str, Any],
         checkpoint_path: str | Path,
-        device: str = "cpu",
+        device: str = "auto",
         confidence_threshold: float = 0.6,
     ) -> None:
         """Store a ready model and its contract.
@@ -63,7 +63,7 @@ class Predictor:
     def from_model_dir(
         cls,
         model_dir: str | Path,
-        device: str = "cpu",
+        device: str = "auto",
         confidence_threshold: float = 0.6,
     ) -> Predictor:
         """Load a model folder and return a predictor.

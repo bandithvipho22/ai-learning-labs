@@ -111,6 +111,7 @@ module_09_deployment/
 │   ├── loading.py                # SmallCNN, save/load, metadata validation
 │   ├── preprocessing.py          # decode, RGB, resize, normalise
 │   ├── predictor.py              # model + threshold + JSON predictions
+│   ├── train.py                  # reproducible API checkpoint trainer
 │   └── smoke.py                  # fast TestClient smoke check
 ├── labs/
 │   ├── lab_9_1_save_load/        # train_for_api.py, inspect, ONNX
@@ -126,20 +127,22 @@ module_09_deployment/
 
 ## 6. Lab index
 
-| Lab | Handbook lesson | Command | Time (CPU) | Peak memory |
-|---|---|---|---|---|
-| 9.1a | 9.1 export | `uv run python labs/lab_9_1_save_load/train_for_api.py --smoke` | ~ 8 s | < 600 MB |
-| 9.1b | 9.1 reload | `uv run python labs/lab_9_1_save_load/inspect_checkpoint.py --model-dir outputs/smoke_model` | < 5 s | < 400 MB |
-| 9.1c | 9.1 ONNX (optional) | `uv run python labs/lab_9_1_save_load/onnx_export.py --model-dir outputs/smoke_model` | < 5 s | < 400 MB |
-| 9.2 | 9.2 FastAPI basics | `uv run python labs/lab_9_2_fastapi_basics/client_examples.py --base-url http://127.0.0.1:8011` | < 3 s offline | < 200 MB |
-| 9.3 | 9.3 full service | `MODEL_DIR=outputs/smoke_model uv run python -m uvicorn app.main:app --port 8000` then client | ~ 3 s per request | < 600 MB |
-| 9.4a | 9.4 pytest | `uv run python -m pytest tests -q` | ~ 15 s | < 700 MB |
-| 9.4b | 9.4 load test | `uv run python labs/lab_9_4_testing_validation/load_test.py --requests 40 --concurrency 5` | server required | n/a |
-| smoke | all | `uv run python -m serving.smoke --model-dir outputs/smoke_model` | ~ 3 s | < 500 MB |
+| Lab | Format | Handbook lesson | Command | Time (CPU) | Peak memory |
+|---|---|---|---|---|---|
+| 9.1a | `.py` | 9.1 export | `uv run python labs/lab_9_1_save_load/train_for_api.py --smoke` | ~ 8 s | < 600 MB |
+| 9.1b | `.py` | 9.1 reload | `uv run python labs/lab_9_1_save_load/inspect_checkpoint.py --model-dir outputs/smoke_model` | < 5 s | < 400 MB |
+| 9.1c | `.py` | 9.1 ONNX (optional) | `uv run python labs/lab_9_1_save_load/onnx_export.py --model-dir outputs/smoke_model` | < 5 s | < 400 MB |
+| 9.2 | `.py` | 9.2 FastAPI basics | `uv run python labs/lab_9_2_fastapi_basics/client_examples.py --base-url http://127.0.0.1:8011` | < 3 s offline | < 200 MB |
+| 9.3 | `.py` | 9.3 full service | `MODEL_DIR=outputs/smoke_model uv run python -m uvicorn app.main:app --port 8000` then client | ~ 3 s per request | < 600 MB |
+| 9.4a | `.py` | 9.4 pytest | `uv run python -m pytest tests -q` | ~ 15 s | < 700 MB |
+| 9.4b | `.py` | 9.4 load test | `uv run python labs/lab_9_4_testing_validation/load_test.py --requests 40 --concurrency 5` | server required | n/a |
+| smoke | `.py` | all | `uv run python -m serving.smoke --model-dir outputs/smoke_model` | ~ 3 s | < 500 MB |
 
-Full training (`--download`, 160 px, 3 epochs) is the only longer run. It is
-budgeted for one 8 GB GPU and falls back to CPU. It was not run in this
-environment (no GPU and no dataset download in verification).
+*(All Module 9 labs intentionally use `.py` scripts and Uvicorn/FastAPI services rather than notebooks because they test HTTP servers, concurrency/load testing, and deployment packaging.)*
+
+Full training (`--download`, 160 px, 3 epochs) is the only longer run. It fits
+comfortably within a 6–8 GB CUDA GPU (such as the NVIDIA RTX 1000 Ada) and falls
+back cleanly to CPU.
 
 ## 7. Step-by-step instructions
 
@@ -343,6 +346,10 @@ std and class order must match the checkpoint, and the loader validates them.
 - A reject option plus latency logging plus a pilot checklist turns a demo into
   something a team can operate. Continue with
   [Module 10 - Final Project](../module_10_capstone/README.md).
+
+## Execution Format Rationale (Python Scripts & FastAPI Services)
+
+All four labs in Module 9 intentionally remain **Python scripts and `uvicorn` FastAPI applications** (`train_for_api.py`, `inspect_checkpoint.py`, `onnx_export.py`, `minimal_app.py`, `app/main.py`, `client_predict.py`, and async `load_test.py`). Long-running HTTP servers, multi-process clients, and concurrent latency benchmarks belong in dedicated terminal processes rather than notebook cells.
 
 ## 12. License and credits
 

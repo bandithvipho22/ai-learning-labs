@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -26,13 +25,11 @@ import torch.nn as nn
 from labkit.plotting import PALETTE, save_figure, set_style
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-if str(MODULE_ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(MODULE_ROOT / "src"))
 
-from cnnlab import engine, viz  # noqa: E402
-from cnnlab.config import DataConfig  # noqa: E402
-from cnnlab.data import build_datasets, imagefolder_bundle, make_loaders  # noqa: E402
-from labkit import make_synthetic_imagefolder, set_seed  # noqa: E402
+from cnnlab import engine, viz
+from cnnlab.config import DataConfig
+from cnnlab.data import build_datasets, imagefolder_bundle, make_loaders
+from labkit import make_synthetic_imagefolder, set_seed
 
 ACTIVATIONS = ("relu", "leaky_relu", "tanh", "sigmoid")
 LEARNING_RATES = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1)

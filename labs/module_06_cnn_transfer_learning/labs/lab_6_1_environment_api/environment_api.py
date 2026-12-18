@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import json
 import platform
-import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -22,10 +21,8 @@ from typing import Any
 import torch
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-if str(MODULE_ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(MODULE_ROOT / "src"))
 
-from labkit import describe_hardware, get_device, set_seed  # noqa: E402
+from labkit import describe_hardware, get_device, set_seed
 
 
 def library_versions() -> dict[str, str]:

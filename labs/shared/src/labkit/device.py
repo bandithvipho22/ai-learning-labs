@@ -75,6 +75,11 @@ def describe_hardware() -> dict[str, Any]:
         "cuda_version": None,
         "gpu_name": None,
         "gpu_total_memory_gb": None,
+        "gpu_free_memory_gb": None,
+        "gpu_count": 0,
+        "gpu_compute_capability": None,
+        "bf16_supported": False,
+        "cudnn_version": None,
         "mps_available": False,
         "device": "cpu",
     }
@@ -91,9 +96,18 @@ def describe_hardware() -> dict[str, Any]:
         getattr(torch.backends, "mps", None) and torch.backends.mps.is_available()
     )
     if torch.cuda.is_available():
+        props = torch.cuda.get_device_properties(0)
         info["gpu_name"] = torch.cuda.get_device_name(0)
-        total = torch.cuda.get_device_properties(0).total_memory
-        info["gpu_total_memory_gb"] = round(total / (1024**3), 2)
+        info["gpu_count"] = torch.cuda.device_count()
+        info["gpu_total_memory_gb"] = round(props.total_memory / (1024**3), 2)
+        info["gpu_compute_capability"] = f"{props.major}.{props.minor}"
+        info["bf16_supported"] = bool(torch.cuda.is_bf16_supported())
+        info["cudnn_version"] = torch.backends.cudnn.version()
+        try:
+            free, _total = torch.cuda.mem_get_info(0)
+            info["gpu_free_memory_gb"] = round(free / (1024**3), 2)
+        except RuntimeError:  # pragma: no cover - driver specific
+            logger.debug("torch.cuda.mem_get_info is unavailable on this driver.")
     info["device"] = str(get_device())
     return info
 
@@ -108,14 +122,22 @@ def format_hardware(info: dict[str, Any] | None = None) -> str:
         A multi-line string suitable for logs and README examples.
     """
     info = info or describe_hardware()
+    memory = info["gpu_total_memory_gb"]
+    free = info.get("gpu_free_memory_gb")
+    memory_text = "n/a" if memory is None else f"{memory} GB"
+    if memory is not None and free is not None:
+        memory_text += f" ({free} GB free)"
     lines = [
         f"Python       : {info['python']}",
         f"Platform     : {info['platform']}",
         f"PyTorch      : {info['torch'] or 'not installed'}",
         f"Device       : {info['device']}",
-        f"CUDA         : {'yes' if info['cuda_available'] else 'no'}",
+        f"CUDA         : {'yes (' + str(info['cuda_version']) + ')' if info['cuda_available'] else 'no'}",
         f"GPU          : {info['gpu_name'] or 'none'}",
-        f"GPU memory   : {info['gpu_total_memory_gb'] or 'n/a'} GB",
+        f"GPU memory   : {memory_text}",
+        f"Compute cap. : {info.get('gpu_compute_capability') or 'n/a'}",
+        f"BF16         : {'yes' if info.get('bf16_supported') else 'no'}",
+        f"cuDNN        : {info.get('cudnn_version') or 'n/a'}",
         f"Apple MPS    : {'yes' if info['mps_available'] else 'no'}",
     ]
     return "\n".join(lines)

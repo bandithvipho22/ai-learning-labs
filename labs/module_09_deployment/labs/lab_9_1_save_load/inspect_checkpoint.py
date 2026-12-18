@@ -9,19 +9,15 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 import time
 from pathlib import Path
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-for path in (MODULE_ROOT / "src",):
-    if str(path) not in sys.path:
-        sys.path.insert(0, str(path))
 
-import torch  # noqa: E402
-from serving.loading import load_meta, load_model  # noqa: E402
-from serving.predictor import Predictor  # noqa: E402
-from serving.preprocessing import build_eval_transform, to_rgb  # noqa: E402
+import torch
+from serving.loading import load_meta, load_model
+from serving.predictor import Predictor
+from serving.preprocessing import build_eval_transform, to_rgb
 
 
 def main() -> int:

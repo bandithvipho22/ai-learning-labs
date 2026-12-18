@@ -25,7 +25,7 @@ from typing import Any
 
 import torch
 import torch.nn as nn
-from labkit import auto_batch_size, peak_memory_gb
+from labkit import auto_batch_size, peak_memory_gb, resolve_precision
 from torch.utils.data import DataLoader
 
 logger = logging.getLogger(__name__)
@@ -76,26 +76,21 @@ def amp_enabled(device: torch.device, requested: bool) -> bool:
     return bool(requested and device.type == "cuda")
 
 
-def make_grad_scaler(device: torch.device, requested: bool = True) -> torch.amp.GradScaler:
-    """Create a CUDA gradient scaler, disabled on CPU.
-
-    Args:
-        device: Compute device.
-        requested: Whether AMP was requested.
-
-    Returns:
-        A ``torch.amp.GradScaler`` instance.
-    """
-    enabled = amp_enabled(device, requested)
-    return torch.amp.GradScaler("cuda", enabled=enabled)
+def make_grad_scaler(
+    device: torch.device,
+    requested: bool = True,
+    precision: str = "auto",
+) -> torch.amp.GradScaler:
+    """Create a CUDA gradient scaler (active only for fp16, disabled for bf16/cpu)."""
+    if not amp_enabled(device, requested):
+        return torch.amp.GradScaler("cuda", enabled=False)
+    return resolve_precision(precision, device).grad_scaler()
 
 
-def _autocast(device: torch.device, enabled: bool) -> Any:
-    return torch.amp.autocast(
-        device_type=device.type,
-        dtype=torch.float16 if device.type == "cuda" else torch.bfloat16,
-        enabled=enabled,
-    )
+def _autocast(device: torch.device, enabled: bool, precision: str = "auto") -> Any:
+    if not enabled:
+        return resolve_precision("fp32", device).autocast()
+    return resolve_precision(precision, device).autocast()
 
 
 def set_train_mode(model: nn.Module) -> None:
@@ -155,11 +150,13 @@ def train_one_epoch(
     """
     if accumulation_steps < 1:
         raise ValueError("accumulation_steps must be positive")
+    if device.type == "cuda":
+        torch.set_float32_matmul_precision("high")
     scaler = scaler or make_grad_scaler(device, use_amp)
     enabled = amp_enabled(device, use_amp)
     set_train_mode(model)
-    total_loss = 0.0
-    correct = 0
+    total_loss = torch.zeros((), device=device, dtype=torch.float64)
+    correct = torch.zeros((), device=device, dtype=torch.int64)
     seen = 0
     steps = 0
     started = time.perf_counter()
@@ -184,8 +181,8 @@ def train_one_epoch(
             optimizer.zero_grad(set_to_none=True)
 
         batch_size = int(labels.size(0))
-        total_loss += float(loss.detach().item()) * batch_size
-        correct += int((logits.detach().argmax(dim=1) == labels).sum().item())
+        total_loss += loss.detach().to(torch.float64) * batch_size
+        correct += (logits.detach().argmax(dim=1) == labels).sum()
         seen += batch_size
         steps += 1
         if max_steps is not None and steps >= max_steps:
@@ -193,8 +190,8 @@ def train_one_epoch(
 
     seconds = time.perf_counter() - started
     return EpochMetrics(
-        loss=total_loss / max(seen, 1),
-        accuracy=correct / max(seen, 1),
+        loss=float(total_loss.item()) / max(seen, 1),
+        accuracy=int(correct.item()) / max(seen, 1),
         seconds=seconds,
         samples=seen,
         steps=steps,
@@ -227,8 +224,8 @@ def evaluate(
     """
     enabled = amp_enabled(device, use_amp)
     model.eval()
-    total_loss = 0.0
-    correct = 0
+    total_loss = torch.zeros((), device=device, dtype=torch.float64)
+    correct = torch.zeros((), device=device, dtype=torch.int64)
     seen = 0
     steps = 0
     all_predictions: list[torch.Tensor] = []
@@ -241,16 +238,16 @@ def evaluate(
             loss = criterion(logits, labels)
         predictions = logits.argmax(dim=1)
         batch_size = int(labels.size(0))
-        total_loss += float(loss.item()) * batch_size
-        correct += int((predictions == labels).sum().item())
+        total_loss += loss.detach().to(torch.float64) * batch_size
+        correct += (predictions == labels).sum()
         seen += batch_size
         steps += 1
         if return_predictions:
             all_predictions.append(predictions.detach().cpu())
             all_targets.append(labels.detach().cpu())
     metrics = EpochMetrics(
-        loss=total_loss / max(seen, 1),
-        accuracy=correct / max(seen, 1),
+        loss=float(total_loss.item()) / max(seen, 1),
+        accuracy=int(correct.item()) / max(seen, 1),
         seconds=time.perf_counter() - started,
         samples=seen,
         steps=steps,

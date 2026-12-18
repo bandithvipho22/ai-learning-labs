@@ -28,9 +28,9 @@ Full path (CIFAR-10, five MLP epochs):
 uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --epochs 5 --device cuda
 ```
 
-Useful flags: `--per-class 500`, `--no-download`, `--out outputs/lab_2_1`,
-`--device cpu` to force CPU. On a 6 GB card, keep `--per-class 100` for the
-first pass.
+Useful flags: `--per-class 500`, `--batch-size 32`, `--lr 0.01`, `--precision auto|bf16|fp16|fp32`,
+`--no-download`, `--out outputs/lab_2_1_fixed` (omit `--out` to create a unique
+`outputs/lab_2_1/experiment_YYYYMMDD_HHMMSS/` directory), and `--device cpu` to force CPU.
 Run from `labs/module_02_dl_fundamentals`.
 
 ## What you should see

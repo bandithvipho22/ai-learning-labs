@@ -1,11 +1,12 @@
 """Run the three Module 2 labs in order (``make run-all``).
 
-This is the full path and may download CIFAR-10 the first time. For a fast CPU
-check use ``python -m dlfund.cli smoke`` instead.
+Supports ``--smoke`` for fast offline synthetic verification and ``--device``
+(``cuda``, ``cpu``, ``mps``) to target a specific compute device.
 """
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 import sys
 from pathlib import Path
@@ -24,19 +25,29 @@ def run(script: Path, *arguments: str) -> int:
     return subprocess.run(command, cwd=MODULE_ROOT, check=False).returncode
 
 
-def main() -> int:
-    """Run labs 2.1, 2.2 and 2.3."""
+def main(argv: list[str] | None = None) -> int:
+    """Run labs 2.1, 2.2 and 2.3 and return non-zero if any lab fails."""
+    parser = argparse.ArgumentParser(description="Run all Module 2 labs in order.")
+    parser.add_argument("--smoke", action="store_true", help="Fast synthetic CPU/GPU check.")
+    parser.add_argument("--device", default=None, help="Force cpu, cuda or mps.")
+    args = parser.parse_args(argv)
+
+    device_flags = ["--device", args.device] if args.device else []
+    smoke_flags = ["--smoke"] if args.smoke else []
+
+    codes: list[int] = []
     print("== Lab 2.1: three ways to solve one task ==")
-    exit_code = run(LAB_2_1, "--epochs", "5")
+    codes.append(run(LAB_2_1, *(smoke_flags or ["--epochs", "5"]), *device_flags))
 
     print("\n== Lab 2.2: one neuron and one network ==")
-    run(LAB_2_2_NEURON)
-    run(LAB_2_2_NETWORK)
+    codes.append(run(LAB_2_2_NEURON))
+    codes.append(run(LAB_2_2_NETWORK, *device_flags))
 
     print("\n== Lab 2.3: four architectures ==")
-    run(LAB_2_3, "--epochs", "3")
+    codes.append(run(LAB_2_3, *(smoke_flags or ["--epochs", "3"]), *device_flags))
+
     print("\nDone. Figures, tables and run summaries are under outputs/.")
-    return exit_code
+    return 1 if any(code != 0 for code in codes) else 0
 
 
 if __name__ == "__main__":

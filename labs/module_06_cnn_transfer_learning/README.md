@@ -88,11 +88,13 @@ module_06_cnn_transfer_learning/
 ├── src/cnnlab/
 │   ├── config.py              # typed YAML config + validation
 │   ├── data.py                # synthetic, CIFAR-10, ImageFolder loaders
+│   ├── backprop.py            # scalar/vector forward & finite-difference helpers
 │   ├── models.py              # SmallCNN, ResNet-18, MobileNetV3, transforms
 │   ├── engine.py              # epoch loop, evaluate, AMP, fit, checkpoints
 │   ├── train.py               # end-to-end run + run_summary.json
+│   ├── transfer.py            # scratch vs frozen vs fine-tuned comparison
 │   ├── tune.py                # random search, seed variance, diagnosis
-│   ├── viz.py                 # curves, filters, maps, comparisons
+│   ├── viz.py                 # curves, filters, maps, comparisons, demo curves
 │   └── cli.py                 # train, smoke, tune, diagnose
 ├── labs/
 │   ├── lab_6_1_environment_api/
@@ -108,15 +110,15 @@ module_06_cnn_transfer_learning/
 
 ## 6. Lab index
 
-| Lab | Handbook lesson | Command | Time GPU / CPU | Peak GPU memory |
-|---|---|---|---|---|
-| 6.1 | Environment and API | `uv run python labs/lab_6_1_environment_api/environment_api.py` | <1 min / <1 min | none |
-| 6.2 | Architecture and loop | `uv run python labs/lab_6_2_architecture_learning_process/architecture.py --smoke` | <1 min / <1 min | <0.5 GB |
-| 6.3 | Forward and backward | `uv run python labs/lab_6_3_forward_backprop/forward_backprop.py` | seconds / seconds | none |
-| 6.4 | Losses and optimisers | `uv run python labs/lab_6_4_losses_activations_optimizers/experiments.py --smoke` | 2 min / 5 min | <1 GB |
-| 6.5 | Build and train CNN | `uv run python labs/lab_6_5_build_train_cnn/train_smallcnn.py --smoke` | 2 min / 5 min | <1.5 GB |
-| 6.6 | Transfer learning | `uv run python labs/lab_6_6_transfer_learning/compare_models.py --smoke` | 3 min / 8 min | <2.5 GB at 224 px, batch 32 |
-| 6.7 | Tuning | `uv run python labs/lab_6_7_training_tuning/tune_experiment.py --smoke` | 5 min / 15 min | <1.5 GB |
+| Lab | Format | Handbook lesson | Command / Notebook | Time GPU / CPU | Peak GPU memory |
+|---|---|---|---|---|---|
+| 6.1 | `Hybrid` (`api_client.py` `.py`) | Environment and API | `uv run python labs/lab_6_1_environment_api/environment_api.py` & `labs/lab_6_1_environment_api/notebooks/tensors_and_gpu_benchmark.ipynb` (`api_client.py` standalone) | <1 min / <1 min | none |
+| 6.2 | `Hybrid` | Architecture and loop | `uv run python labs/lab_6_2_architecture_learning_process/architecture.py --smoke` & `labs/lab_6_2_architecture_learning_process/notebooks/architecture_and_training_loop.ipynb` | <1 min / <1 min | <0.5 GB |
+| 6.3 | `Hybrid` | Forward and backward | `uv run python labs/lab_6_3_forward_backprop/forward_backprop.py` & `labs/lab_6_3_forward_backprop/notebooks/forward_and_backprop.ipynb` | seconds / seconds | none |
+| 6.4 | `Hybrid` | Losses and optimisers | `uv run python labs/lab_6_4_losses_activations_optimizers/experiments.py --smoke` & `labs/lab_6_4_losses_activations_optimizers/notebooks/activations_losses_optimizers.ipynb` | 2 min / 5 min | <1 GB |
+| 6.5 | `Hybrid` | Build and train CNN | `uv run python labs/lab_6_5_build_train_cnn/train_smallcnn.py --smoke` & `labs/lab_6_5_build_train_cnn/notebooks/build_and_train_smallcnn.ipynb` | 2 min / 5 min | <1.5 GB |
+| 6.6 | `Hybrid` | Transfer learning | `uv run python labs/lab_6_6_transfer_learning/compare_models.py --smoke` & `labs/lab_6_6_transfer_learning/notebooks/transfer_learning_comparison.ipynb` | 3 min / 8 min | <2.5 GB at 224 px, batch 32 |
+| 6.7 | `Hybrid` | Tuning | `uv run python labs/lab_6_7_training_tuning/tune_experiment.py --smoke` & `labs/lab_6_7_training_tuning/notebooks/learning_curve_diagnosis.ipynb` | 5 min / 15 min | <1.5 GB |
 
 Times are for the synthetic or tiny-subset commands shown. Full CIFAR-10 runs are
 much longer on CPU. The 8 GB budget applies to the default 224-pixel transfer
@@ -293,6 +295,20 @@ Make targets and Windows equivalents:
   seeds, and touch the test set once.
 
 Next: [Module 7 — Deep Learning Model Evaluation](../module_07_evaluation/).
+
+## Interactive Notebooks & Execution Formats
+
+`cnnlab.engine` automatically uses hardware-checked mixed precision (`bf16` on NVIDIA RTX Ada/Ampere+ GPUs, `fp16` + `GradScaler` on older CUDA cards, `fp32` on CPU).
+
+| Lab | Format | Notebook / Entry Point | Rationale |
+|---|---|---|---|
+| 6.1 Environment & API client | `api_client`: Script · `environment_api`: **Hybrid** | [`labs/lab_6_1_environment_api/notebooks/tensors_and_gpu_benchmark.ipynb`](labs/lab_6_1_environment_api/notebooks/tensors_and_gpu_benchmark.ipynb) + `environment_api.py`, `api_client.py` | Interactive CPU vs RTX GPU timing & HTTP client |
+| 6.2 Architecture & loop | **Hybrid** | [`labs/lab_6_2_architecture_learning_process/notebooks/architecture_and_training_loop.ipynb`](labs/lab_6_2_architecture_learning_process/notebooks/architecture_and_training_loop.ipynb) + `architecture.py` | Explicit 4-step PyTorch loop & parameter table |
+| 6.3 Forward & backprop | **Hybrid** | [`labs/lab_6_3_forward_backprop/notebooks/forward_and_backprop.ipynb`](labs/lab_6_3_forward_backprop/notebooks/forward_and_backprop.ipynb) + `forward_backprop.py` | Step-by-step gradient checks & `zero_grad()` visualisation |
+| 6.4 Losses, activations & optimisers | **Hybrid** | [`labs/lab_6_4_losses_activations_optimizers/notebooks/activations_losses_optimizers.ipynb`](labs/lab_6_4_losses_activations_optimizers/notebooks/activations_losses_optimizers.ipynb) + `experiments.py` | Interactive GPU micro-benchmarks & LR sweep |
+| 6.5 Build & train `SmallCNN` | **Hybrid** | [`labs/lab_6_5_build_train_cnn/notebooks/build_and_train_smallcnn.ipynb`](labs/lab_6_5_build_train_cnn/notebooks/build_and_train_smallcnn.ipynb) + `train_smallcnn.py` | Block shapes, 16-image sanity check, GPU training & filter maps |
+| 6.6 Transfer learning | **Hybrid** | [`labs/lab_6_6_transfer_learning/notebooks/transfer_learning_comparison.ipynb`](labs/lab_6_6_transfer_learning/notebooks/transfer_learning_comparison.ipynb) + `compare_models.py` | SmallCNN vs frozen/fine-tuned ResNet-18 comparison |
+| 6.7 Training & tuning | `diagnose_curves`: **Hybrid** · `seed_variance`/`tune`: Script | [`labs/lab_6_7_training_tuning/notebooks/learning_curve_diagnosis.ipynb`](labs/lab_6_7_training_tuning/notebooks/learning_curve_diagnosis.ipynb) + `tune_experiment.py`, `seed_variance.py`, `diagnose_curves.py` | Curve diagnosis notebook + multi-trial CLI sweeps |
 
 ## 12. License and credits
 

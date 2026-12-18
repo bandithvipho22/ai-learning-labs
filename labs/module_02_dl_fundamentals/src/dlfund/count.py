@@ -5,9 +5,65 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+import torch
 from torch import nn
 
 logger = logging.getLogger(__name__)
+
+
+def trace_shapes(
+    model: nn.Module,
+    input_shape: tuple[int, ...] = (1, 3, 32, 32),
+) -> list[dict[str, Any]]:
+    """Record the tensor shape after every top-level block of ``model``.
+
+    ``nn.Sequential`` children are expanded one level so convolution blocks and
+    dense layers each get their own row. The model is run once in evaluation mode
+    on a zero tensor on the CPU, so this is safe to call before any training.
+
+    Args:
+        model: Model to inspect.
+        input_shape: ``(batch, channels, height, width)`` of the dummy input.
+
+    Returns:
+        One row per block with ``block``, ``type`` and ``output_shape`` keys; the
+        first row is the input itself.
+    """
+    rows: list[dict[str, Any]] = [
+        {"block": "input", "type": "tensor", "output_shape": tuple(input_shape)}
+    ]
+    handles = []
+
+    def make_hook(label: str):
+        def hook(module: nn.Module, _inputs: Any, output: Any) -> None:
+            tensor = output[0] if isinstance(output, tuple) else output
+            rows.append(
+                {
+                    "block": label,
+                    "type": type(module).__name__,
+                    "output_shape": tuple(tensor.shape),
+                }
+            )
+
+        return hook
+
+    for name, child in model.named_children():
+        if isinstance(child, nn.Sequential):
+            for index, grandchild in enumerate(child):
+                handles.append(grandchild.register_forward_hook(make_hook(f"{name}.{index}")))
+        else:
+            handles.append(child.register_forward_hook(make_hook(name)))
+
+    was_training = model.training
+    model.eval()
+    try:
+        with torch.inference_mode():
+            model.cpu()(torch.zeros(*input_shape))
+    finally:
+        for handle in handles:
+            handle.remove()
+        model.train(was_training)
+    return rows
 
 
 def count_parameters(model: nn.Module, trainable_only: bool = False) -> int:

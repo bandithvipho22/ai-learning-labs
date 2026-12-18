@@ -18,11 +18,10 @@ parameter table and a GPU training run, with inline plots.
 
 ```bash
 uv run python labs/lab_2_2_neural_network_components/neuron.py
-uv run python labs/lab_2_2_neural_network_components/network.py
+uv run python labs/lab_2_2_neural_network_components/network.py --device cuda
 ```
 
-From `labs/module_02_dl_fundamentals`. Both are CPU-only and finish in
-seconds.
+From `labs/module_02_dl_fundamentals`. Both finish in seconds on GPU or CPU and write non-overwriting experiment folders under `outputs/lab_2_2/experiment_YYYYMMDD_HHMMSS_*/` (or pass `--out DIR` for a fixed path).
 
 ## Part 1 — one neuron
 

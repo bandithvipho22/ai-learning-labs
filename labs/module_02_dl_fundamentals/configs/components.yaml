@@ -1,0 +1,13 @@
+# Default Lab 2.2 configuration. `python labs/lab_2_2_neural_network_components/network.py` can load this file.
+data:
+  root: data
+  image_size: 32
+  per_class: 20
+  batch_size: 16
+  smoke: true
+train:
+  epochs: 2
+  learning_rate: 0.005
+  precision: auto
+diagram_sizes: [16, 12, 8, 5]
+seed: 11

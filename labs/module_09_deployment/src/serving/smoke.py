@@ -18,9 +18,8 @@ import time
 from pathlib import Path
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-for path in (MODULE_ROOT / "src", MODULE_ROOT):
-    if str(path) not in sys.path:
-        sys.path.insert(0, str(path))
+if str(MODULE_ROOT) not in sys.path:
+    sys.path.insert(0, str(MODULE_ROOT))
 
 
 def _image_bytes() -> bytes:

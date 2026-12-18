@@ -13,17 +13,14 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
-import sys
 from pathlib import Path
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-if str(MODULE_ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(MODULE_ROOT / "src"))
 
-from cnnlab import tune  # noqa: E402
-from cnnlab.config import load_config, smoke_override  # noqa: E402
-from cnnlab.train import run_training  # noqa: E402
-from labkit import set_seed  # noqa: E402
+from cnnlab import tune
+from cnnlab.config import load_config, smoke_override
+from cnnlab.train import run_training
+from labkit import set_seed
 
 
 def main(argv: list[str] | None = None) -> int:

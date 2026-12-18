@@ -32,10 +32,12 @@ one five-class image task.
 
 - **Python 3.10 or newer**, PyTorch 2.3+, torchvision, NumPy, pandas,
   matplotlib, scikit-learn and Pillow.
-- **Runs on an 8 GB GPU or CPU.** The training paths use `torch.amp.autocast`
-  and `GradScaler` on CUDA, a batch-size probe with out-of-memory back-off, and
-  `num_workers=0` on Windows. Peak memory for these tiny models is well under
-  the 6.5 GB contract.
+- **Runs on an 8 GB / 6 GB GPU (including NVIDIA RTX 1000 Ada) or CPU.** The
+  training paths use hardware-checked `labkit.resolve_precision` (`bf16` on
+  Ada/Ampere+ GPUs, `fp16` + `GradScaler` on older CUDA cards, `fp32` on CPU),
+  pinned non-blocking transfers, a batch-size probe with out-of-memory back-off,
+  and `num_workers=0` on Windows. Peak memory for these tiny models is `< 0.1 GB`,
+  well under any 6–8 GB budget.
 - The uv lock installs CUDA 12.6 PyTorch on Windows/Linux. Check it with
   `uv run python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"`.
   A 6 GB card works; use `--batch-size 16` or `--simulate-8gb` where offered.
@@ -81,7 +83,9 @@ module_02_dl_fundamentals/
 ├── pyproject.toml             # makes `uv run python -m dlfund.cli` work after install
 ├── Makefile                   # setup, check-env, smoke, test, lint, run-all, clean
 ├── configs/
-│   ├── compare.yaml           # full three-epoch comparison
+│   ├── three_ways.yaml        # Lab 2.1 configuration
+│   ├── components.yaml        # Lab 2.2 configuration
+│   ├── compare.yaml           # Lab 2.3 full three-epoch comparison
 │   └── smoke.yaml             # synthetic one-epoch smoke run
 ├── docs/
 │   └── DATA.md                # CIFAR-10 source, licence, citation; synthetic data
@@ -89,58 +93,57 @@ module_02_dl_fundamentals/
 ├── outputs/                   # tables, charts, guides and run summaries
 ├── src/dlfund/
 │   ├── __init__.py            # public exports
-│   ├── data.py                # five-class arrays, loaders, synthetic smoke data
+│   ├── data.py                # canonical paths, five-class arrays, pinned loaders, smoke data
+│   ├── baselines.py           # colour histograms, nearest centroid, HOG-like + sklearn
+│   ├── three_ways.py          # Lab 2.1 config, runner and findings generator
+│   ├── components.py          # Lab 2.2 neuron demo, NumPy==PyTorch check and MLP run
+│   ├── architectures.py       # Lab 2.3 config, multi-architecture benchmark and guide
 │   ├── numpy_nn.py            # neuron, activations, NumPy MLP, torch export
-│   ├── train.py               # training loop, AMP, evaluation, OOM probe
+│   ├── models.py              # MLP, SmallCNN, GRUClassifier, TinyViT and build_model factory
+│   ├── train.py               # training loop, BF16/FP16 AMP, evaluation, OOM probe
 │   ├── count.py               # parameter counts, per-layer table, torchinfo fallback
-│   ├── viz.py                 # activations, network diagram, comparisons, AI map
-│   ├── cli.py                 # compare / smoke / params verbs
-│   └── models/
-│       ├── __init__.py        # build_model factory
-│       ├── mlp.py             # flattened-pixel baseline
-│       ├── cnn.py             # three convolution blocks
-│       ├── gru.py             # image rows as a sequence
-│       └── vit.py             # patch 4, dim 128, 4 layers
+│   ├── viz.py                 # samples, curves, activations, network diagram, tradeoffs
+│   └── cli.py                 # compare / smoke / params verbs
 ├── labs/
 │   ├── run_all.py             # full lab sequence
 │   ├── lab_2_1_ai_ml_dl/
 │   │   ├── README.md
-│   │   └── three_ways.py
+│   │   ├── three_ways.py
+│   │   └── notebooks/three_ways.ipynb
 │   ├── lab_2_2_neural_network_components/
 │   │   ├── README.md
 │   │   ├── neuron.py
-│   │   └── network.py
+│   │   ├── network.py
+│   │   └── notebooks/neurons_and_networks.ipynb
 │   └── lab_2_3_architectures_tour/
 │       ├── README.md
-│       └── compare_architectures.py
+│       ├── compare_architectures.py
+│       └── notebooks/architecture_tour.ipynb
 └── tests/
-    ├── conftest.py            # puts src on sys.path
     ├── test_models.py         # forward shapes, parameter budgets
     ├── test_numpy_nn.py       # handbook values, NumPy == PyTorch
     ├── test_train.py          # data, one step, finite loss, CUDA memory
-    └── test_cli.py            # smoke end-to-end, artifacts, batch limit
+    ├── test_cli.py            # smoke end-to-end, artifacts, batch limit
+    └── test_workflows.py      # baselines, experiment folders, CUDA BF16, reproducibility
 ```
 
 ---
 
-## Notebooks
+## Notebooks & Standardized Experiment Runs
 
-Three guided notebooks sit under each lab's `notebooks/` folder:
+All three labs use a **Hybrid (`Notebook + CLI`)** format—every notebook imports the shared `dlfund` implementation directly (zero duplicated logic):
 
-- `labs/lab_2_1_ai_ml_dl/notebooks/three_ways.ipynb`
-- `labs/lab_2_2_neural_network_components/notebooks/neurons_and_networks.ipynb`
-- `labs/lab_2_3_architectures_tour/notebooks/architecture_tour.ipynb`
+- [`labs/lab_2_1_ai_ml_dl/notebooks/three_ways.ipynb`](labs/lab_2_1_ai_ml_dl/notebooks/three_ways.ipynb)
+- [`labs/lab_2_2_neural_network_components/notebooks/neurons_and_networks.ipynb`](labs/lab_2_2_neural_network_components/notebooks/neurons_and_networks.ipynb)
+- [`labs/lab_2_3_architectures_tour/notebooks/architecture_tour.ipynb`](labs/lab_2_3_architectures_tour/notebooks/architecture_tour.ipynb)
 
-Open them in VS Code or Jupyter with the `labs/.venv` interpreter, or execute
-all three from the module folder:
+Launch JupyterLab from `labs/` (`uv run jupyter lab`) and choose the **`Python 3 (ai-models-labs)`** kernel, or execute all three headlessly from `module_02_dl_fundamentals`:
 
 ```powershell
-uv run python run_notebooks.py
+uv run python ../scripts/run_notebooks.py --module module_02_dl_fundamentals
 ```
 
-Executed copies go to `outputs/notebooks/`. They show the
-code cell by cell, explain each step, and display figures inline. The `.py` lab
-entry points remain the reproducible CLI.
+Executed copies with inline figures are written to `outputs/notebooks/`. Every notebook and CLI run creates a unique, non-overwriting timestamped experiment directory (`outputs/lab_2_x/experiment_YYYYMMDD_HHMMSS/`) containing `config.json`, `metrics.json`, `training.log`, `figures/*.png`, and optional `model.pth` checkpoints (pass `--out DIR` on the CLI if you explicitly want a fixed output folder).
 
 ## Lab index
 

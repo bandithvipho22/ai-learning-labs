@@ -25,7 +25,6 @@ from typing import Any
 
 import torch
 from labkit import make_synthetic_imagefolder
-from labkit.data import make_synthetic_image
 from torch.utils.data import DataLoader, Dataset
 from torchvision import datasets
 
@@ -369,30 +368,3 @@ def first_batch(loader: DataLoader[Any]) -> tuple[torch.Tensor, torch.Tensor]:
     """Return the first ``(images, labels)`` batch of a loader."""
     images, labels = next(iter(loader))
     return images, labels
-
-
-def save_example_grid(path: str | Path, classes: list[str] | None = None) -> Path:
-    """Write a deterministic 8-image contact sheet for quick debugging.
-
-    Args:
-        path: Destination PNG.
-        classes: Optional class names; the first three are used.
-
-    Returns:
-        The written path.
-    """
-    from PIL import Image
-
-    destination = Path(path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    chosen = classes or ["cat", "dog", "bird"]
-    tiles = [make_synthetic_image(size=96, class_index=index, seed=index) for index in range(3)]
-    widths = [tile.width for tile in tiles]
-    sheet = Image.new("RGB", (sum(widths), max(tile.height for tile in tiles)), "white")
-    offset = 0
-    for tile in tiles:
-        sheet.paste(tile, (offset, 0))
-        offset += tile.width
-    sheet.save(destination)
-    logger.info("Wrote example images (%s) to %s", ", ".join(chosen), destination)
-    return destination

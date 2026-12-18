@@ -288,11 +288,6 @@ def format_parameter_table(model: nn.Module) -> str:
     return "\n".join(lines)
 
 
-def imagenet_normalize() -> v2.Normalize:
-    """Return the standard ImageNet normalisation transform."""
-    return v2.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)
-
-
 def build_transforms(
     model_name: str,
     image_size: int = 224,

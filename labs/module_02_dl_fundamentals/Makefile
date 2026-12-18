@@ -21,7 +21,7 @@ smoke:
 	$(PY) -m dlfund.cli smoke
 
 notebooks:
-	$(PY) run_notebooks.py
+	$(PY) ../scripts/run_notebooks.py --module module_02_dl_fundamentals
 
 run-all:
 	$(PY) labs/run_all.py

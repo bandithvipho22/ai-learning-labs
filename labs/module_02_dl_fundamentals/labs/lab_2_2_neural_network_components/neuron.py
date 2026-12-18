@@ -1,45 +1,40 @@
-"""Lab 2.2 - one neuron, by hand, then the activation functions.
-
-The handbook example uses inputs ``[0.5, 0.8]``, weights ``[0.4, 0.9]`` and bias
-``0.1``. The weighted sum is ``z = 1.02``; ReLU leaves it unchanged because it is
-positive. The script prints the arithmetic and saves an activation plot.
-"""
+"""Lab 2.2 CLI (Part 1) - one neuron by hand, then activation functions."""
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
+import argparse
 
-MODULE_ROOT = Path(__file__).resolve().parents[2]
-SRC = MODULE_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
+from dlfund.components import (
+    HANDBOOK_BIAS,
+    HANDBOOK_INPUTS,
+    HANDBOOK_WEIGHTS,
+    run_neuron_demo,
+)
 
-from dlfund.numpy_nn import forward_neuron  # noqa: E402
-from dlfund.viz import plot_activation_functions  # noqa: E402
-
-INPUTS = [0.5, 0.8]
-WEIGHTS = [0.4, 0.9]
-BIAS = 0.1
+INPUTS = list(HANDBOOK_INPUTS)
+WEIGHTS = list(HANDBOOK_WEIGHTS)
+BIAS = HANDBOOK_BIAS
 
 
-def main() -> int:
-    """Print the handbook neuron and save the activation figure."""
-    result = forward_neuron(INPUTS, WEIGHTS, BIAS, activation="relu")
+def main(argv: list[str] | None = None) -> int:
+    """Print the handbook neuron arithmetic and save the activation figure."""
+    parser = argparse.ArgumentParser(
+        description="Handbook single-neuron check and activation plot."
+    )
+    parser.add_argument("--out", default=None, help="Explicit output directory.")
+    args = parser.parse_args(argv)
+
+    result, negative, figure = run_neuron_demo(out_dir=args.out)
     print("Inputs :", INPUTS)
     print("Weights:", WEIGHTS)
     print("Bias   :", BIAS)
     print(f"Weighted sum z = {INPUTS[0]}*{WEIGHTS[0]} + {INPUTS[1]}*{WEIGHTS[1]} + {BIAS}")
     print(f"z = {result.weighted_sum:.4f}")
     print(f"ReLU(z) = {result.output:.4f}")
-
-    negative = forward_neuron([-1.0, 2.0], [0.5, 0.0], -3.0, activation="relu")
     print(
         f"Second example z={negative.weighted_sum:.2f}, ReLU={negative.output:.2f} (clipped at 0)"
     )
-
-    output = plot_activation_functions(MODULE_ROOT / "outputs" / "lab_2_2" / "activations.png")
-    print("Activation figure:", output)
+    print("Activation figure:", figure)
     return 0
 
 

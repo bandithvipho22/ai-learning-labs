@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import io
 import logging
-from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -135,11 +134,3 @@ def preprocess_image(image: Image.Image, meta: dict[str, Any]) -> Any:
     transform = build_eval_transform(meta["image_size"], meta["mean"], meta["std"])
     tensor = transform(to_rgb(image))
     return tensor.unsqueeze(0)
-
-
-def load_image_file(path: str | Path) -> Image.Image:
-    """Read one image from disk with the same validation as an upload."""
-    source = Path(path)
-    if not source.exists():
-        raise FileNotFoundError(f"image not found: {source}")
-    return decode_image_bytes(source.read_bytes())

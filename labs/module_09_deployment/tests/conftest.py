@@ -3,13 +3,11 @@ import sys
 from pathlib import Path
 
 import pytest
+from serving.loading import SmallCNN, default_meta, save_model
 
 ROOT = Path(__file__).resolve().parents[1]
-for path in (ROOT, ROOT / "src"):
-    if str(path) not in sys.path:
-        sys.path.insert(0, str(path))
-
-from serving.loading import SmallCNN, default_meta, save_model  # noqa: E402
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 @pytest.fixture(scope="session")

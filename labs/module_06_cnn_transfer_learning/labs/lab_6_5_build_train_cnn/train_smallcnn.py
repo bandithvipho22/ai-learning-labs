@@ -14,7 +14,6 @@ The default run uses CIFAR-10 (downloaded once) and the LAB 6.5 hyperparameters.
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 import torch
@@ -22,17 +21,15 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Subset
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-if str(MODULE_ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(MODULE_ROOT / "src"))
 
-import matplotlib.pyplot as plt  # noqa: E402
-from cnnlab import engine, viz  # noqa: E402
-from cnnlab.config import load_config, smoke_override, with_overrides  # noqa: E402
-from cnnlab.data import build_datasets, make_loader  # noqa: E402
-from cnnlab.models import build_model, count_parameters, format_parameter_table  # noqa: E402
-from cnnlab.train import run_training  # noqa: E402
-from labkit import set_seed  # noqa: E402
-from labkit.plotting import save_figure, set_style  # noqa: E402
+import matplotlib.pyplot as plt
+from cnnlab import engine, viz
+from cnnlab.config import load_config, smoke_override, with_overrides
+from cnnlab.data import build_datasets, make_loader
+from cnnlab.models import build_model, count_parameters, format_parameter_table
+from cnnlab.train import run_training
+from labkit import set_seed
+from labkit.plotting import save_figure, set_style
 
 
 def print_shapes(config, bundle) -> None:

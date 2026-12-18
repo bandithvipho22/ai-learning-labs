@@ -14,7 +14,6 @@ Run::
 from __future__ import annotations
 
 import argparse
-import sys
 import time
 from pathlib import Path
 
@@ -22,13 +21,11 @@ import torch
 import torch.nn as nn
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-if str(MODULE_ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(MODULE_ROOT / "src"))
 
-from cnnlab import engine, viz  # noqa: E402
-from cnnlab.data import imagefolder_bundle, make_loaders  # noqa: E402
-from cnnlab.models import SmallCNN, count_parameters, count_trainable_parameters  # noqa: E402
-from labkit import (  # noqa: E402
+from cnnlab import engine, viz
+from cnnlab.data import imagefolder_bundle, make_loaders
+from cnnlab.models import SmallCNN, count_parameters, count_trainable_parameters
+from labkit import (
     make_synthetic_imagefolder,
     peak_memory_gb,
     set_seed,

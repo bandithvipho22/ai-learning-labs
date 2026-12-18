@@ -52,7 +52,6 @@ uv sync --all-packages
 
 cd labs/module_04_image_data
 uv sync --all-packages
-uv sync --all-packages
 
 # synthetic end-to-end run: no download, under 3 minutes
 uv run python -m imgprep.cli smoke
@@ -64,7 +63,6 @@ uv run python labs/lab_4_1_image_representation/pixel_lab.py
 Windows PowerShell, without `make`:
 
 ```powershell
-uv sync --all-packages
 uv sync --all-packages
 uv run python -m pytest tests -q
 uv run python -m ruff check .
@@ -98,8 +96,10 @@ module_04_image_data/
 ├── src/imgprep/
 │   ├── io.py                     # RGB loading, hashing, CSV helpers
 │   ├── build.py                  # flat raw pool + labels.csv
+│   ├── label_types.py            # classification, detection box & trimap mask helpers
 │   ├── clean.py                  # verify, sha256, dHash, tiny images, audit log
 │   ├── split.py                  # stratified/group-aware split + leakage check
+│   ├── leak_demo.py              # random vs group-aware split leakage experiment
 │   ├── transforms.py             # v2 pipelines, mean/std, galleries, batch report
 │   ├── quality.py                # brightness, Laplacian variance, flags, contact sheet
 │   ├── report.py                 # markdown data quality report + figures
@@ -115,18 +115,18 @@ module_04_image_data/
 
 ## 6. Lab index
 
-| Lab | Handbook lesson | Command | Time CPU | Time GPU | Peak memory |
-|---|---|---|---|---|---|
-| 4.1 Pixels and shapes | 4.1 | `uv run python labs/lab_4_1_image_representation/pixel_lab.py` | < 10 s | same (CPU) | < 300 MB RAM |
-| 4.2 Build the dataset | 4.2 | `uv run python labs/lab_4_2_collection_labeling/build_dataset.py --smoke` | < 15 s | same | < 300 MB |
-| 4.2 Three label types | 4.2 | `uv run python labs/lab_4_2_collection_labeling/label_types.py --smoke` | < 10 s | same | < 300 MB |
-| 4.3 Clean | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/clean_demo.py` | < 15 s | same | < 300 MB |
-| 4.3 Split | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/split_demo.py` | < 20 s | same | < 300 MB |
-| 4.3 Leakage proof | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/check_leakage.py` | < 15 s | same | < 300 MB |
-| 4.3 Deliberate leak | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/deliberate_leak.py` | < 20 s | same | < 500 MB |
-| 4.4 Transforms | 4.4 | `uv run python labs/lab_4_4_transforms_augmentation/transforms_lab.py` | < 20 s | same | < 500 MB |
-| 4.5 Quality | 4.5 | `uv run python labs/lab_4_5_quality_checks/quality_demo.py` | < 20 s | same | < 300 MB |
-| Full pipeline | 4.3-4.5 | `uv run python -m imgprep.cli prepare-data --config configs/pets_binary.yaml` | minutes | same | < 1 GB |
+| Lab | Format | Handbook lesson | Command / Notebook | Time CPU | Time GPU | Peak memory |
+|---|---|---|---|---|---|---|
+| 4.1 Pixels and shapes | `Hybrid` | 4.1 | `uv run python labs/lab_4_1_image_representation/pixel_lab.py` & `labs/lab_4_1_image_representation/notebooks/image_representation.ipynb` | < 10 s | same (CPU) | < 300 MB RAM |
+| 4.2 Build the dataset | `.py` | 4.2 | `uv run python labs/lab_4_2_collection_labeling/build_dataset.py --smoke` | < 15 s | same | < 300 MB |
+| 4.2 Three label types | `Hybrid` | 4.2 | `uv run python labs/lab_4_2_collection_labeling/label_types.py --smoke` & `labs/lab_4_2_collection_labeling/notebooks/label_types.ipynb` | < 10 s | same | < 300 MB |
+| 4.3 Clean | `.py` | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/clean_demo.py` | < 15 s | same | < 300 MB |
+| 4.3 Split | `.py` | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/split_demo.py` | < 20 s | same | < 300 MB |
+| 4.3 Leakage proof | `.py` | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/check_leakage.py` | < 15 s | same | < 300 MB |
+| 4.3 Deliberate leak | `Hybrid` | 4.3 | `uv run python labs/lab_4_3_cleaning_splitting/deliberate_leak.py` & `labs/lab_4_3_cleaning_splitting/notebooks/deliberate_leak.ipynb` | < 20 s | same | < 500 MB |
+| 4.4 Transforms | `Hybrid` | 4.4 | `uv run python labs/lab_4_4_transforms_augmentation/transforms_lab.py` & `labs/lab_4_4_transforms_augmentation/notebooks/transforms_and_augmentation.ipynb` | < 20 s | same | < 500 MB |
+| 4.5 Quality | `Hybrid` | 4.5 | `uv run python labs/lab_4_5_quality_checks/quality_demo.py` & `labs/lab_4_5_quality_checks/notebooks/image_quality_audit.ipynb` | < 20 s | same | < 300 MB |
+| Full pipeline | `.py` | 4.3-4.5 | `uv run python -m imgprep.cli prepare-data --config configs/pets_binary.yaml` | minutes | same | < 1 GB |
 
 The pipeline never asks for CUDA, so peak GPU memory is 0 GB. The 8 GB contract
 is met by not using the GPU at all.
@@ -329,6 +329,18 @@ which rows feed `compute_mean_std`.
 
 Next: [Module 5 — Statistical Foundations](../module_05_statistics/) describes
 the clean dataset with distributions and confidence intervals.
+
+## Interactive Notebooks & Execution Formats
+
+| Lab | Format | Notebook / Entry Point | Rationale |
+|---|---|---|---|
+| 4.1 Image representation | **Hybrid** | [`labs/lab_4_1_image_representation/notebooks/image_representation.ipynb`](labs/lab_4_1_image_representation/notebooks/image_representation.ipynb) + `pixel_lab.py` | Pixel arrays, RGB channels and tensor shapes |
+| 4.2 Collection & labelling | `build_dataset`: Script · `label_types`: **Hybrid** | [`labs/lab_4_2_collection_labeling/notebooks/label_types.ipynb`](labs/lab_4_2_collection_labeling/notebooks/label_types.ipynb) + `build_dataset.py`, `label_types.py` | Large dataset download vs visual label types |
+| 4.3 Cleaning & splitting | `clean`/`split`/`check`: Script · `deliberate_leak`: **Hybrid** | [`labs/lab_4_3_cleaning_splitting/notebooks/deliberate_leak.ipynb`](labs/lab_4_3_cleaning_splitting/notebooks/deliberate_leak.ipynb) + `clean_demo.py`, `split_demo.py`, `deliberate_leak.py` | Batch file-hashing vs interactive leakage experiment |
+| 4.4 Transforms & augmentation | **Hybrid** | [`labs/lab_4_4_transforms_augmentation/notebooks/transforms_and_augmentation.ipynb`](labs/lab_4_4_transforms_augmentation/notebooks/transforms_and_augmentation.ipynb) + `transforms_lab.py` | Visual resize, augmentation gallery & train-only normalisation |
+| 4.5 Quality checks | **Hybrid** | [`labs/lab_4_5_quality_checks/notebooks/image_quality_audit.ipynb`](labs/lab_4_5_quality_checks/notebooks/image_quality_audit.ipynb) + `quality_demo.py` | Interactive threshold tuning & 24-image review contact sheet |
+
+Launch JupyterLab from `labs/` (`uv run jupyter lab`) with the **`Python 3 (ai-models-labs)`** kernel.
 
 ## 12. License and credits
 

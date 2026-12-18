@@ -317,18 +317,3 @@ def load_and_train(
         output_dir=output_dir,
     )
     return run_training(config, device=device, simulate_8gb=simulate_8gb)
-
-
-def discover_runs(output_dir: str | Path = "outputs") -> list[Path]:
-    """List run folders that contain a ``run_summary.json``.
-
-    Args:
-        output_dir: Parent output folder.
-
-    Returns:
-        Sorted run directories.
-    """
-    root = Path(output_dir)
-    if not root.is_dir():
-        return []
-    return sorted(path.parent for path in root.glob("*/run_summary.json"))

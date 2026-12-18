@@ -5,9 +5,7 @@ from __future__ import annotations
 import pytest
 import torch
 from dlfund.count import count_parameters, parameter_table
-from dlfund.models import MODEL_NAMES, build_model
-from dlfund.models.gru import GRUClassifier
-from dlfund.models.vit import TinyViT
+from dlfund.models import MODEL_NAMES, GRUClassifier, TinyViT, build_model
 
 
 @pytest.mark.parametrize("name", MODEL_NAMES)

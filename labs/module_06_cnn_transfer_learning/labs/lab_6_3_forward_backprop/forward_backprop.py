@@ -13,41 +13,27 @@ Run::
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 import numpy as np
 import torch
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-if str(MODULE_ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(MODULE_ROOT / "src"))
 
-from cnnlab import viz  # noqa: E402
+from cnnlab import viz
+from cnnlab.backprop import hand_forward_check as _shared_forward_check
 
 
 def hand_forward_check() -> dict[str, float]:
-    """Verify a hand-computed two-input network forward pass.
-
-    The hidden pre-activations are ``0.0`` and ``1.75``. ReLU leaves them
-    unchanged, and the output is ``1.0*0.0 + (-0.5)*1.75 = -0.875``.
-
-    Returns:
-        Dictionary of hand-computed and PyTorch values.
-    """
-    x = torch.tensor([1.0, 2.0])
-    w1 = torch.tensor([[0.5, -0.25], [0.75, 0.5]])
-    w2 = torch.tensor([1.0, -0.5])
-    pre = w1 @ x
-    hidden = torch.relu(pre)
-    output = float((w2 @ hidden).item())
-    hand = [-0.875, 0.0, 1.75]
-    assert np.allclose([output, float(pre[0]), float(pre[1])], hand)
+    """Verify a hand-computed two-input network forward pass."""
+    result = _shared_forward_check()
+    pre = [result["pre_1"], result["pre_2"]]
+    hidden = [max(0.0, v) for v in pre]
     print("\n== Hand-computed forward pass ==")
-    print(f"  pre-activations : {pre.tolist()}  (hand: [0.0, 1.75])")
-    print(f"  after ReLU      : {hidden.tolist()} (hand: [0.0, 1.75])")
-    print(f"  output          : {output:.3f} (hand: -0.875)  VERIFIED")
-    return {"output": output, "pre_1": float(pre[0]), "pre_2": float(pre[1])}
+    print(f"  pre-activations : {pre}  (hand: [0.0, 1.75])")
+    print(f"  after ReLU      : {hidden} (hand: [0.0, 1.75])")
+    print(f"  output          : {result['output']:.3f} (hand: -0.875)  VERIFIED")
+    return result
 
 
 def autograd_example() -> float:

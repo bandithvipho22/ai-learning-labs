@@ -18,13 +18,9 @@ from __future__ import annotations
 import argparse
 import io
 import json
-import sys
 from pathlib import Path
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-for path in (MODULE_ROOT / "src", MODULE_ROOT):
-    if str(path) not in sys.path:
-        sys.path.insert(0, str(path))
 
 CURL_BASH = """\
 curl -X POST "http://127.0.0.1:8000/predict" \\

@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from cnnlab import train as train_module
-from cnnlab.config import DataConfig, ModelConfig, RunConfig, TrainConfig, smoke_override
+from cnnlab.config import RunConfig, smoke_override
 
 logger = logging.getLogger(__name__)
 
@@ -418,29 +418,3 @@ def describe_trial_space(smoke: bool = False) -> str:
         "lr: log-uniform 1e-4..1e-2; batch: 16 or 32; dropout: 0.0/0.2/0.3/0.5; "
         "weight decay: log-uniform 1e-6..1e-2"
     )
-
-
-def make_trial_config(
-    base: RunConfig,
-    index: int,
-    rng: random.Random,
-    *,
-    smoke: bool = False,
-) -> RunConfig:
-    """Convenience wrapper combining :func:`sample_trial` and :func:`trial_config`."""
-    return trial_config(base, sample_trial(index, rng, smoke=smoke))
-
-
-def replace_data(config: RunConfig, data: DataConfig) -> RunConfig:
-    """Return a copy with a new data configuration."""
-    return RunConfig(config.run_name, config.description, data, config.model, config.train)
-
-
-def replace_model(config: RunConfig, model: ModelConfig) -> RunConfig:
-    """Return a copy with a new model configuration."""
-    return RunConfig(config.run_name, config.description, config.data, model, config.train)
-
-
-def replace_train(config: RunConfig, train: TrainConfig) -> RunConfig:
-    """Return a copy with new training settings."""
-    return RunConfig(config.run_name, config.description, config.data, config.model, train)

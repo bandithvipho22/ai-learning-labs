@@ -235,32 +235,6 @@ def plot_feature_maps(
     return save_figure(fig, path)
 
 
-def plot_gradient_norms(
-    names: list[str], norms: list[float], path: str | Path, title: str = "Gradient norms"
-) -> Path:
-    """Plot per-layer gradient norms on a log scale.
-
-    Args:
-        names: Layer labels.
-        norms: Mean absolute gradient per layer.
-        path: Destination PNG.
-        title: Figure title.
-
-    Returns:
-        The written path.
-    """
-    if len(names) != len(norms):
-        raise ValueError("names and norms must have the same length")
-    set_style()
-    fig, axis = plt.subplots(figsize=(7, 3.6))
-    axis.bar(names, [max(value, 1e-12) for value in norms], color=PALETTE[: len(names)])
-    axis.set_yscale("log")
-    axis.set_ylabel("mean |gradient| (log scale)")
-    axis.set_title(title)
-    axis.tick_params(axis="x", rotation=25)
-    return save_figure(fig, path)
-
-
 def plot_lr_sweep(
     learning_rates: list[float],
     losses: list[float],
@@ -359,3 +333,37 @@ def plot_gradient_descent(
     axis.set_title(f"Gradient descent towards w={target}")
     axis.legend()
     return save_figure(fig, path)
+
+
+DEMO_CURVES: dict[str, dict[str, list[float]]] = {
+    "underfitting": {
+        "train": [2.30, 2.29, 2.28, 2.27],
+        "val": [2.31, 2.30, 2.29, 2.28],
+    },
+    "overfitting": {
+        "train": [0.90, 0.45, 0.20, 0.05],
+        "val": [0.95, 0.55, 0.70, 0.95],
+    },
+    "healthy": {
+        "train": [0.95, 0.55, 0.34, 0.25],
+        "val": [0.98, 0.59, 0.38, 0.31],
+    },
+}
+
+
+def plot_demo_curves(output_dir: str | Path) -> Path:
+    """Plot the three textbook curve shapes (underfit, overfit, healthy)."""
+    set_style()
+    fig, axes = plt.subplots(1, 3, figsize=(12, 3.6), sharey=True)
+    for axis, (label, curve), colour in zip(axes, DEMO_CURVES.items(), PALETTE, strict=False):
+        epochs = range(1, len(curve["train"]) + 1)
+        axis.plot(epochs, curve["train"], marker="o", color=colour, label="train")
+        axis.plot(
+            epochs, curve["val"], marker="s", linestyle="--", color=colour, label="validation"
+        )
+        axis.set_title(label)
+        axis.set_xlabel("epoch")
+        axis.set_ylabel("loss")
+        axis.legend()
+    fig.suptitle("Learning-curve diagnosis: underfit, overfit, healthy")
+    return save_figure(fig, Path(output_dir) / "diagnosis_demo.png")
