@@ -17,7 +17,21 @@ to start; every training lab has a smoke mode that finishes in minutes.
 
 ---
 
-## Start here in five commands
+## What you will learn
+
+By the end of the course you will be able to:
+
+- Set up a reproducible Python + PyTorch environment with `uv`.
+- Prepare and validate an image dataset (collection, cleaning, splitting, quality).
+- Understand and compare MLPs, CNNs, GRUs and small Vision Transformers.
+- Train, tune, evaluate and diagnose image classifiers, including transfer learning.
+- Audit a model for overfitting, leakage, class imbalance and bias.
+- Save, serve and test a production-style image-prediction API.
+- Reproduce every experiment and explain the results.
+
+---
+
+## Quick start (install and set up)
 
 The repository uses one **uv workspace**: one lock file, one environment, all
 ten modules.
@@ -26,73 +40,30 @@ ten modules.
 git clone https://github.com/your-org/ai-models-with-python-labs.git
 cd ai-models-with-python-labs/labs
 uv sync --all-packages
+uv run python scripts/register_kernel.py   # optional: Jupyter kernel for notebooks
 cd module_01_python
 uv run python labs/lab_1_1_environment_setup/check_env.py
 ```
 
 `uv sync` creates `labs/.venv` and installs every module from its
 `pyproject.toml`. Use `uv run python ...` from any module; activation is
-optional.
-
-Read [`docs/UV.md`](docs/UV.md) for the complete uv workflow, lock-file policy
-and troubleshooting.
-
-For a command-by-command walkthrough of every lesson lab, open
-[`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
+optional. Read [`docs/UV.md`](docs/UV.md) for the full uv workflow and
+troubleshooting, or [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) for a
+command-by-command walkthrough of every lesson.
 
 > **GPU build.** `labs/uv.lock` installs CUDA 12.6 wheels on Windows/Linux and
 > the standard PyTorch wheel on macOS. Check the result with
 > `uv run python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"`.
-> If CUDA is `False`, update the NVIDIA driver; the RTX 1000 Ada needs a current
-> driver.
+> If CUDA is `False`, update the NVIDIA driver.
 >
 > Windows users without `make`: every module README shows the plain `python ...`
 > equivalent of each target. See [`docs/setup-windows.md`](docs/setup-windows.md).
 
 ---
 
-## Repository map
+## Recommended learning sequence
 
-```text
-.
-├── README.md                  # this file: course overview and roadmap
-├── docs/                      # setup, 8 GB guide, troubleshooting, handbook map
-├── course-materials/          # your local copy of the handbook (not committed)
-├── labs/                      # every executable project lives here
-│   ├── README.md              # short index of the ten module folders
-│   ├── Makefile               # aggregate install, test, lint, audit targets
-│   ├── pyproject.toml         # ruff and pytest configuration
-│   ├── shared/                # installable labkit helpers used by every module
-│   ├── scripts/               # repository audit and run-all helper
-│   ├── module_01_python/
-│   ├── module_02_dl_fundamentals/
-│   ├── ...
-│   └── module_10_capstone/
-└── .github/                   # hidden repo metadata: CI and issue templates
-```
-
-The root stays deliberately small: **README, docs, course-materials and labs
-only**. Hidden Git files (`.git`, `.gitignore`, `.gitattributes`,
-`.pre-commit-config.yaml`, `.github`) stay at the root because Git and GitHub
-require them there.
-
-| Folder | What it is for |
-|---|---|
-| [`labs/`](labs) | All ten module workspaces, plus shared code and tooling. Start here. |
-| [`labs/shared/`](labs/shared) | `labkit`: device choice, seeds, GPU memory, batch back-off, synthetic data, run summaries, plots. Installed by `uv sync --all-packages`. |
-| [`labs/scripts/`](labs/scripts) | `audit_repo.py` checks hygiene; `run_all.py` runs a target across all labs. |
-| [`docs/`](docs) | Installation, the 8 GB hardware contract, troubleshooting, contributing, licence and the full lesson-to-folder map. |
-| `course-materials/` | Local handbook PDF for authors. Excluded from git. |
-
-**Each module is self-contained.** It has its own README, `pyproject.toml`,
-`Makefile`, `configs/`, `src/` package, `labs/` lessons, `tests/`, `docs/DATA.md`,
-and ignored `data/` and `outputs/` folders. You can start at any module.
-
----
-
-## Course roadmap (60 hours, 37 lessons)
-
-The course is one continuous story:
+Work through the modules in order if you are new:
 
 1. **Prepare** — Python, deep-learning ideas, project workflow (Modules 1–3)
 2. **Data** — image preparation and statistical understanding (Modules 4–5)
@@ -100,8 +71,12 @@ The course is one continuous story:
 4. **Responsibility** — leakage, imbalance, bias and model cards (Module 8)
 5. **Delivery** — save, serve, test and present (Modules 9–10)
 
-Work through the modules in order if you are new. Each module below lists the
-handbook lessons, the exact lab folders, the deliverable and the first command.
+---
+
+## Course roadmap (60 hours, 37 lessons)
+
+Each module below lists the handbook lessons, the exact lab folders, the
+deliverable and the first command.
 
 ### Module 1 — Introduction to Python (5 h)
 
@@ -113,9 +88,7 @@ handbook lessons, the exact lab folders, the deliverable and the first command.
 
 **Project:** `image-folder-inspector` — scan a folder of images and produce a CSV
 plus a summary of classes, formats, sizes and file problems.
-**Start:** `cd labs && uv sync --all-packages
-cd module_01_python && make smoke`
-**Deliverable from the handbook:** environment setup, project workflow, coding techniques.
+**Start:** `cd labs/module_01_python && uv run python -m image_folder_inspector.cli smoke`
 
 ### Module 2 — Deep Learning Fundamentals (2 h)
 
@@ -127,8 +100,7 @@ cd module_01_python && make smoke`
 
 **Project:** `dl-fundamentals-lab` (`dlfund`) — see and count what a network is
 made of, then compare four architectures on the same data.
-**Start:** `cd labs/module_02_dl_fundamentals && python -m dlfund.cli smoke`
-**Deliverable:** understanding of deep learning concepts, architectures and applications.
+**Start:** `cd labs/module_02_dl_fundamentals && uv run python -m dlfund.cli smoke`
 
 ### Module 3 — Deep Learning Development Workflow (2 h)
 
@@ -140,8 +112,7 @@ made of, then compare four architectures on the same data.
 
 **Project:** `ml-project-blueprint` (`blueprint`) — templates plus a small
 pipeline that makes every stage concrete.
-**Start:** `cd labs/module_03_dl_workflow && python -m blueprint.cli smoke`
-**Deliverable:** a documented end-to-end deep learning workflow.
+**Start:** `cd labs/module_03_dl_workflow && uv run python -m blueprint.cli smoke`
 
 ### Module 4 — Image Data Preparation and Processing (8 h)
 
@@ -155,8 +126,7 @@ pipeline that makes every stage concrete.
 
 **Project:** `image-data-prep-pipeline` (`imgprep`) — one command runs build →
 clean → split → quality → report and writes a complete dataset plus `data_report.md`.
-**Start:** `cd labs/module_04_image_data && python -m imgprep.cli smoke`
-**Deliverable:** a clean, labeled, organized image dataset ready for training.
+**Start:** `cd labs/module_04_image_data && uv run python -m imgprep.cli smoke`
 
 ### Module 5 — Statistical Foundations (6 h)
 
@@ -168,8 +138,7 @@ clean → split → quality → report and writes a complete dataset plus `data_
 
 **Project:** `image-dataset-statistics` (`imgstats`) — generate an automatic EDA
 and statistics report for any ImageFolder dataset.
-**Start:** `cd labs/module_05_statistics && python -m imgstats.cli smoke`
-**Deliverable:** a Python-based statistical analysis and EDA of the image dataset.
+**Start:** `cd labs/module_05_statistics && uv run python -m imgstats.cli smoke`
 
 ### Module 6 — Developing Deep Learning Models Using Python (17 h)
 
@@ -185,8 +154,7 @@ and statistics report for any ImageFolder dataset.
 
 **Project:** `cnn-training-framework` (`cnnlab`) — config-driven training for
 SmallCNN, ResNet-18 and MobileNetV3-Small.
-**Start:** `cd labs/module_06_cnn_transfer_learning && python -m cnnlab.cli smoke`
-**Deliverable:** a trained CNN and a transfer-learning model using Python.
+**Start:** `cd labs/module_06_cnn_transfer_learning && uv run python -m cnnlab.cli smoke`
 
 ### Module 7 — Deep Learning Model Evaluation (5 h)
 
@@ -198,8 +166,7 @@ SmallCNN, ResNet-18 and MobileNetV3-Small.
 
 **Project:** `model-evaluation-toolkit` (`evaltk`) — markdown and HTML reports
 from a `predictions.npz` file.
-**Start:** `cd labs/module_07_evaluation && python -m evaltk.cli smoke`
-**Deliverable:** an evaluation report with metrics, confusion matrices and error analysis.
+**Start:** `cd labs/module_07_evaluation && uv run python -m evaltk.cli smoke`
 
 ### Module 8 — Responsible AI Practices (3 h)
 
@@ -211,8 +178,7 @@ from a `predictions.npz` file.
 
 **Project:** `responsible-ai-toolkit` (`rai`) — audit a run and generate a model
 card from real metadata.
-**Start:** `cd labs/module_08_responsible_ai && python -m rai.cli smoke`
-**Deliverable:** documented limitations, bias, overfitting and ethical considerations.
+**Start:** `cd labs/module_08_responsible_ai && uv run python -m rai.cli smoke`
 
 ### Module 9 — Deep Learning Model Deployment (6 h)
 
@@ -225,8 +191,7 @@ card from real metadata.
 
 **Project:** `image-classifier-api` — a production-style service with Docker,
 upload page and tests.
-**Start:** `cd labs/module_09_deployment && python labs/lab_9_1_save_load/train_for_api.py --smoke && python -m serving.smoke --model-dir outputs/smoke_model`
-**Deliverable:** a functional API that accepts new images and returns predictions.
+**Start:** `cd labs/module_09_deployment && uv run python labs/lab_9_1_save_load/train_for_api.py --smoke && uv run python -m serving.smoke --model-dir outputs/smoke_model`
 
 ### Module 10 — Final Deep Learning Project and Presentation (6 h)
 
@@ -238,28 +203,76 @@ upload page and tests.
 
 **Projects:** `reference_project/` (complete worked example) and
 `student_template/` (the same layout with guided blanks).
-**Start:** `cd labs/module_10_capstone && python scripts/verify_submission.py reference_project`
-**Deliverable:** a complete, reproducible image deep-learning project with source,
-model, API, reports and presentation.
+**Start:** `cd labs/module_10_capstone && uv run python scripts/verify_submission.py reference_project`
 
 The compact lab index is in [`labs/README.md`](labs/README.md). The exact
 lesson-by-lesson map is in [`docs/handbook-map.md`](docs/handbook-map.md).
 
 ---
 
-## How to work through one lesson
+## Notebook index
 
-1. **Read** the handbook lesson and look at its figure.
-2. **Open** the matching lab folder from the roadmap above.
-3. **Read that lab's README** — it lists the purpose, the exact command, the files
-   you should see and three exercises.
-4. **Run the smoke command first**, then the full command when you have time.
-5. **Open the generated figure, CSV or report** named at the end of the README.
-6. **Do the exercises**, then run `make test` to check your change.
-7. **Explain the result aloud in 30 seconds**, using the handbook's "explain it"
-   box. If you cannot, reread the lesson.
+All 30 teaching notebooks are committed with cleared outputs; run them yourself
+to see the results on your machine. Open any module's `labs/lab_X_Y_.../notebooks/`
+folder in JupyterLab, or click a link below (on GitHub):
 
-Every module follows the same commands:
+| Module | Notebooks |
+|---|---|
+| 1 · Python | [basics](labs/module_01_python/labs/lab_1_3_coding_techniques/notebooks/basics.ipynb) · [numpy_pandas](labs/module_01_python/labs/lab_1_3_coding_techniques/notebooks/numpy_pandas.ipynb) · [oop_dataset](labs/module_01_python/labs/lab_1_3_coding_techniques/notebooks/oop_dataset.ipynb) |
+| 2 · DL Fundamentals | [three_ways](labs/module_02_dl_fundamentals/labs/lab_2_1_ai_ml_dl/notebooks/three_ways.ipynb) · [neurons_and_networks](labs/module_02_dl_fundamentals/labs/lab_2_2_neural_network_components/notebooks/neurons_and_networks.ipynb) · [architecture_tour](labs/module_02_dl_fundamentals/labs/lab_2_3_architectures_tour/notebooks/architecture_tour.ipynb) |
+| 3 · DL Workflow | [data_strategy_and_splits](labs/module_03_dl_workflow/labs/lab_3_2_data_strategy/notebooks/data_strategy_and_splits.ipynb) |
+| 4 · Image Data | [image_representation](labs/module_04_image_data/labs/lab_4_1_image_representation/notebooks/image_representation.ipynb) · [label_types](labs/module_04_image_data/labs/lab_4_2_collection_labeling/notebooks/label_types.ipynb) · [deliberate_leak](labs/module_04_image_data/labs/lab_4_3_cleaning_splitting/notebooks/deliberate_leak.ipynb) · [transforms_and_augmentation](labs/module_04_image_data/labs/lab_4_4_transforms_augmentation/notebooks/transforms_and_augmentation.ipynb) · [image_quality_audit](labs/module_04_image_data/labs/lab_4_5_quality_checks/notebooks/image_quality_audit.ipynb) |
+| 5 · Statistics | [descriptive_eda](labs/module_05_statistics/labs/lab_5_1_descriptive_eda/notebooks/descriptive_eda.ipynb) · [distributions_and_clt](labs/module_05_statistics/labs/lab_5_2_probability_distributions/notebooks/distributions_and_clt.ipynb) · [hypothesis_testing_and_bootstrap](labs/module_05_statistics/labs/lab_5_3_inferential_statistics/notebooks/hypothesis_testing_and_bootstrap.ipynb) |
+| 6 · CNNs & Transfer | [tensors_and_gpu_benchmark](labs/module_06_cnn_transfer_learning/labs/lab_6_1_environment_api/notebooks/tensors_and_gpu_benchmark.ipynb) · [architecture_and_training_loop](labs/module_06_cnn_transfer_learning/labs/lab_6_2_architecture_learning_process/notebooks/architecture_and_training_loop.ipynb) · [forward_and_backprop](labs/module_06_cnn_transfer_learning/labs/lab_6_3_forward_backprop/notebooks/forward_and_backprop.ipynb) · [activations_losses_optimizers](labs/module_06_cnn_transfer_learning/labs/lab_6_4_losses_activations_optimizers/notebooks/activations_losses_optimizers.ipynb) · [build_and_train_smallcnn](labs/module_06_cnn_transfer_learning/labs/lab_6_5_build_train_cnn/notebooks/build_and_train_smallcnn.ipynb) · [transfer_learning_comparison](labs/module_06_cnn_transfer_learning/labs/lab_6_6_transfer_learning/notebooks/transfer_learning_comparison.ipynb) · [learning_curve_diagnosis](labs/module_06_cnn_transfer_learning/labs/lab_6_7_training_tuning/notebooks/learning_curve_diagnosis.ipynb) |
+| 7 · Evaluation | [classification_metrics_and_calibration](labs/module_07_evaluation/labs/lab_7_1_metrics/notebooks/classification_metrics_and_calibration.ipynb) · [confusion_matrix_analysis](labs/module_07_evaluation/labs/lab_7_2_confusion_matrix/notebooks/confusion_matrix_analysis.ipynb) · [error_analysis_and_model_comparison](labs/module_07_evaluation/labs/lab_7_3_error_analysis_comparison/notebooks/error_analysis_and_model_comparison.ipynb) |
+| 8 · Responsible AI | [overfitting_regularisation_and_leakage](labs/module_08_responsible_ai/labs/lab_8_1_overfit_leakage/notebooks/overfitting_regularisation_and_leakage.ipynb) · [class_imbalance_and_slice_fairness](labs/module_08_responsible_ai/labs/lab_8_2_imbalance_bias/notebooks/class_imbalance_and_slice_fairness.ipynb) · [human_in_the_loop_thresholds](labs/module_08_responsible_ai/labs/lab_8_3_ethics_model_card/notebooks/human_in_the_loop_thresholds.ipynb) |
+| 9 · Deployment | *(no notebooks — Python scripts and FastAPI services)* |
+| 10 · Capstone | [01_eda](labs/module_10_capstone/reference_project/notebooks/01_eda.ipynb) · [02_experiments](labs/module_10_capstone/reference_project/notebooks/02_experiments.ipynb) |
+
+---
+
+## Running the labs
+
+### Run a notebook
+
+Launch JupyterLab from `labs/` and open any notebook from the index above:
+
+```bash
+cd labs
+uv run jupyter lab
+```
+
+In JupyterLab, confirm the kernel reads **`Python 3 (ai-models-labs)`** (or
+`Python 3` from `.venv`), then run the cells top to bottom. To execute every
+notebook headlessly and write populated copies to each module's
+`outputs/notebooks/`:
+
+```bash
+uv run python scripts/run_notebooks.py                 # all modules
+uv run python scripts/run_notebooks.py --module module_02_dl_fundamentals
+```
+
+### Run a standalone Python script
+
+Scripts and CLIs run the same `src/<package>` implementation as the notebooks:
+
+```bash
+cd labs/module_02_dl_fundamentals
+uv run python labs/lab_2_1_ai_ml_dl/three_ways.py --epochs 5 --device cuda
+uv run python -m dlfund.cli compare --epochs 3 --precision auto
+```
+
+### Run the tests
+
+```bash
+cd labs
+uv run python -m pytest shared/tests -q                 # shared package
+uv run python scripts/run_all.py --target test          # every module
+uv run python -m ruff check .                           # lint
+```
+
+Every module also exposes the same Make targets (or their `python ...`
+equivalents on Windows):
 
 ```bash
 make setup       # uv sync the whole workspace
@@ -270,22 +283,53 @@ make lint        # ruff check and format check
 make run-all     # the full lab sequence for that module
 ```
 
-On Windows without `make`, use the plain `python ...` command from the module
-README, for example `python -m pytest tests -q` instead of `make test`.
-
 ### See your results
 
 Every lab writes figures and tables into its own `outputs/` folder. Build one
 browsable page for all modules:
 
 ```bash
-python labs/scripts/preview_outputs.py --open
+uv run python scripts/preview_outputs.py --open
 ```
 
 The page is written to `labs/outputs.html` and is ignored by git. To reset the
 generated outputs between experiments, run
-`python labs/scripts/clean_outputs.py`. The full convention is documented in
+`uv run python scripts/clean_outputs.py`. The full convention is documented in
 [`docs/OUTPUTS.md`](docs/OUTPUTS.md).
+
+---
+
+## Project structure
+
+```text
+.
+├── README.md                  # this file: course overview and roadmap
+├── docs/                      # setup, 8 GB guide, troubleshooting, handbook map
+├── course-materials/          # your local copy of the handbook (not committed)
+├── labs/                      # every executable project lives here
+│   ├── README.md              # short index of the ten module folders
+│   ├── Makefile               # aggregate install, test, lint, audit targets
+│   ├── pyproject.toml         # uv workspace + ruff + pytest configuration
+│   ├── shared/                # installable labkit helpers used by every module
+│   ├── scripts/               # audit, clean, preview, register_kernel, run_all, run_notebooks
+│   ├── module_01_python/
+│   ├── module_02_dl_fundamentals/
+│   ├── ...
+│   └── module_10_capstone/
+└── .github/                   # CI and issue templates
+```
+
+**Each module is self-contained.** It has its own README, `pyproject.toml`,
+`Makefile`, `configs/`, `src/` package, `labs/` lessons, `tests/`, `docs/DATA.md`,
+and ignored `data/` and `outputs/` folders. You can start at any module.
+
+| Folder | What it is for |
+|---|---|
+| [`labs/`](labs) | All ten module workspaces, plus shared code and tooling. Start here. |
+| [`labs/shared/`](labs/shared) | `labkit`: device choice, seeds, GPU memory, batch back-off, synthetic data, run summaries, plots. Installed by `uv sync --all-packages`. |
+| [`labs/scripts/`](labs/scripts) | `audit_repo.py` checks hygiene; `run_all.py` runs a target across all labs. |
+| [`docs/`](docs) | Installation, the 8 GB hardware contract, troubleshooting, contributing, licence and the full lesson-to-folder map. |
+| `course-materials/` | Local handbook PDF for authors. Excluded from git. |
 
 ---
 
@@ -329,17 +373,18 @@ Tests and smoke runs never download data.
 
 | Check | Status |
 |---|---|
-| Shared package tests | PASS (35 tests) |
-| Module tests | PASS (421 tests across ten modules) |
+| Shared package tests | PASS (48 test functions) |
+| Module tests | PASS (405 test functions across ten modules) |
 | Lint and formatting | PASS (root and every module) |
 | Smoke runs | PASS (all ten under 3 minutes on CPU) |
 | Fresh clone in an isolated environment | PASS |
-| Notebook execution | PASS (Modules 1, 4 and 10) |
+| Notebook execution | PASS (30 notebooks across modules 1–8 and 10) |
 | Repository audit and pre-commit | PASS |
 | 8 GB GPU peak measurement | To be repeated on a real 8 GB card |
 
-`python labs/scripts/audit_repo.py` (or `make audit` from `labs/`) checks large
-files, notebook outputs, leftover TODOs, module structure and relative links. `docs/RELEASE_CHECKLIST.md` lists the remaining
+`uv run python scripts/audit_repo.py` (or `make audit` from `labs/`) checks large
+files, notebook outputs, leftover TODOs, module structure and relative links.
+[`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) lists the remaining
 release steps and known limitations.
 
 ---

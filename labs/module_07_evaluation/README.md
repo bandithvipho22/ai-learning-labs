@@ -124,13 +124,13 @@ module_07_evaluation/
 
 ## 6. Lab index
 
-| Lab | Handbook lesson | Command | Time (GPU / CPU) | Peak memory |
-|---|---|---|---|---|
-| 7.1 Metrics | 7.1 | `uv run python labs/lab_7_1_metrics/metrics_lab.py` | n/a / 5 s | under 0.5 GB RAM |
-| 7.2 Confusion matrix | 7.2 | `uv run python labs/lab_7_2_confusion_matrix/confusion_lab.py` | n/a / 4 s | under 0.5 GB RAM |
-| 7.3 Error analysis and comparison | 7.3 | `uv run python labs/lab_7_3_error_analysis_comparison/error_analysis.py --boot 1000` | n/a / 15 s | under 1 GB RAM |
-| Full report from a model | 7.1–7.3 | `uv run python -m evaltk.cli report --pred outputs/resnet18/predictions.npz --classes cat dog` | n/a / 10 s | under 1 GB RAM |
-| Baseline training (optional) | 6.6, 7.3 | `uv run python -m evaltk.train_baseline --prepare --out outputs/resnet18` | about 2 min / 8 min for 60 images per class | 6.5 GB GPU or CPU RAM |
+| Lab | Format | Handbook lesson | Command / Notebook | Time (GPU / CPU) | Peak memory |
+|---|---|---|---|---|---|
+| 7.1 Metrics | `Hybrid` | 7.1 | `uv run python labs/lab_7_1_metrics/metrics_lab.py` & `labs/lab_7_1_metrics/notebooks/classification_metrics_and_calibration.ipynb` | n/a / 5 s | under 0.5 GB RAM |
+| 7.2 Confusion matrix | `Hybrid` | 7.2 | `uv run python labs/lab_7_2_confusion_matrix/confusion_lab.py` & `labs/lab_7_2_confusion_matrix/notebooks/confusion_matrix_analysis.ipynb` | n/a / 4 s | under 0.5 GB RAM |
+| 7.3 Error analysis and comparison | `Hybrid` | 7.3 | `uv run python labs/lab_7_3_error_analysis_comparison/error_analysis.py --boot 1000` & `labs/lab_7_3_error_analysis_comparison/notebooks/error_analysis_and_model_comparison.ipynb` | n/a / 15 s | under 1 GB RAM |
+| Full report from a model | `.py` | 7.1–7.3 | `uv run python -m evaltk.cli report --pred outputs/resnet18/predictions.npz --classes cat dog` | n/a / 10 s | under 1 GB RAM |
+| Baseline training (optional) | `.py` | 6.6, 7.3 | `uv run python -m evaltk.train_baseline --prepare --out outputs/resnet18` | about 2 min / 8 min for 60 images per class | 6.5 GB GPU or CPU RAM |
 
 Evaluation is CPU-only. The GPU column matters only for the optional baseline
 training path.
@@ -273,6 +273,14 @@ Next: [Module 8 — Responsible AI Practices](../../docs/handbook-map.md#module-
 where the same evidence is used to check leakage, imbalance and model limits.
 
 ---
+
+## Interactive Notebooks & Execution Formats
+
+| Lab | Format | Notebook / Entry Point | Rationale |
+|---|---|---|---|
+| 7.1 Metrics & calibration | **Hybrid** | [`labs/lab_7_1_metrics/notebooks/classification_metrics_and_calibration.ipynb`](labs/lab_7_1_metrics/notebooks/classification_metrics_and_calibration.ipynb) + `metrics_lab.py` | Interactive threshold cost sweeps, ROC/PR & ECE reliability plots |
+| 7.2 Confusion matrix | **Hybrid** | [`labs/lab_7_2_confusion_matrix/notebooks/confusion_matrix_analysis.ipynb`](labs/lab_7_2_confusion_matrix/notebooks/confusion_matrix_analysis.ipynb) + `confusion_lab.py` | Raw vs row-normalised heatmaps & confused class pairs |
+| 7.3 Error analysis & tagger | `error_analysis`: **Hybrid** · `error_tagger`: Script | [`labs/lab_7_3_error_analysis_comparison/notebooks/error_analysis_and_model_comparison.ipynb`](labs/lab_7_3_error_analysis_comparison/notebooks/error_analysis_and_model_comparison.ipynb) + `error_analysis.py`, `error_tagger.py` | Bootstrap CIs, McNemar's test & confident mistakes + CLI CSV tagger |
 
 ## 12. License and credits
 

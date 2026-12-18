@@ -86,18 +86,18 @@ module_08_responsible_ai/
 
 ## 6. Lab index
 
-| Lab | Handbook lesson | Command | Time (CPU) | Peak memory |
-|---|---|---|---|---|
-| 8.1a | 8.1 curves | `uv run python labs/lab_8_1_overfit_leakage/overfit_demo.py` | < 5 s | < 200 MB |
-| 8.1b | 8.1 remedies | `uv run python labs/lab_8_1_overfit_leakage/regularisation_ablation.py --smoke` | ~ 20 s | < 1 GB |
-| 8.1c | 8.1 leakage A/B | `uv run python labs/lab_8_1_overfit_leakage/leakage_experiment.py` | < 5 s | < 300 MB |
-| 8.1d | 8.1 detectors | `uv run python labs/lab_8_1_overfit_leakage/leak_checks.py` | < 5 s | < 300 MB |
-| 8.2a | 8.2 imbalance | `uv run python labs/lab_8_2_imbalance_bias/imbalance_experiment.py --smoke` | ~ 20 s | < 1 GB |
-| 8.2b | 8.2 slices | `uv run python labs/lab_8_2_imbalance_bias/slice_analysis.py --meta data/smoke/meta.csv` | < 3 s | < 300 MB |
-| 8.3a | 8.3 model card | `uv run python labs/lab_8_3_ethics_model_card/make_model_card.py` | < 2 s | < 200 MB |
-| 8.3b | 8.3 review | `uv run python labs/lab_8_3_ethics_model_card/human_in_the_loop.py` | < 3 s | < 300 MB |
-| 8.3c | 8.3 privacy | `uv run python labs/lab_8_3_ethics_model_card/strip_exif.py` | < 3 s | < 300 MB |
-| Audit | all | `uv run python -m rai.cli audit --run outputs/imbalance_demo --meta data/smoke/meta.csv --out reports` | < 3 s | < 400 MB |
+| Lab | Format | Handbook lesson | Command / Notebook | Time (CPU) | Peak memory |
+|---|---|---|---|---|---|
+| 8.1a | `Hybrid` | 8.1 curves | `uv run python labs/lab_8_1_overfit_leakage/overfit_demo.py` & `labs/lab_8_1_overfit_leakage/notebooks/overfitting_regularisation_and_leakage.ipynb` | < 5 s | < 200 MB |
+| 8.1b | `Hybrid` | 8.1 remedies | `uv run python labs/lab_8_1_overfit_leakage/regularisation_ablation.py --smoke` & `labs/lab_8_1_overfit_leakage/notebooks/overfitting_regularisation_and_leakage.ipynb` | ~ 20 s | < 1 GB |
+| 8.1c | `Hybrid` | 8.1 leakage A/B | `uv run python labs/lab_8_1_overfit_leakage/leakage_experiment.py` & `labs/lab_8_1_overfit_leakage/notebooks/overfitting_regularisation_and_leakage.ipynb` | < 5 s | < 300 MB |
+| 8.1d | `.py` | 8.1 detectors | `uv run python labs/lab_8_1_overfit_leakage/leak_checks.py` | < 5 s | < 300 MB |
+| 8.2a | `Hybrid` | 8.2 imbalance | `uv run python labs/lab_8_2_imbalance_bias/imbalance_experiment.py --smoke` & `labs/lab_8_2_imbalance_bias/notebooks/class_imbalance_and_slice_fairness.ipynb` | ~ 20 s | < 1 GB |
+| 8.2b | `Hybrid` | 8.2 slices | `uv run python labs/lab_8_2_imbalance_bias/slice_analysis.py --meta data/smoke/meta.csv` & `labs/lab_8_2_imbalance_bias/notebooks/class_imbalance_and_slice_fairness.ipynb` | < 3 s | < 300 MB |
+| 8.3a | `.py` | 8.3 model card | `uv run python labs/lab_8_3_ethics_model_card/make_model_card.py` | < 2 s | < 200 MB |
+| 8.3b | `Hybrid` | 8.3 review | `uv run python labs/lab_8_3_ethics_model_card/human_in_the_loop.py` & `labs/lab_8_3_ethics_model_card/notebooks/human_in_the_loop_thresholds.ipynb` | < 3 s | < 300 MB |
+| 8.3c | `.py` | 8.3 privacy | `uv run python labs/lab_8_3_ethics_model_card/strip_exif.py` | < 3 s | < 300 MB |
+| Audit | `.py` | all | `uv run python -m rai.cli audit --run outputs/imbalance_demo --meta data/smoke/meta.csv --out reports` | < 3 s | < 400 MB |
 
 Remove `--smoke` for the full ablation (40 images per class, 4 epochs) and the
 full 400/20 imbalance experiment (3 epochs). Both still fit on a CPU.
@@ -313,6 +313,14 @@ folder without changing paths. The CLI also accepts `--gap-threshold` and
 - A model card plus a review threshold plus a privacy check turns good
   intentions into decisions a team can audit. Continue with
   [Module 9 - Deep Learning Model Deployment](../module_09_deployment/README.md).
+
+## Interactive Notebooks & Execution Formats
+
+| Lab | Format | Notebook / Entry Point | Rationale |
+|---|---|---|---|
+| 8.1 Overfitting & leakage | **Hybrid** | [`labs/lab_8_1_overfit_leakage/notebooks/overfitting_regularisation_and_leakage.ipynb`](labs/lab_8_1_overfit_leakage/notebooks/overfitting_regularisation_and_leakage.ipynb) + `overfit_demo.py`, `regularisation_ablation.py`, `leak_checks.py` | Interactive curve comparison, GPU regularisation ablation & leakage A/B |
+| 8.2 Class imbalance & slice bias | **Hybrid** | [`labs/lab_8_2_imbalance_bias/notebooks/class_imbalance_and_slice_fairness.ipynb`](labs/lab_8_2_imbalance_bias/notebooks/class_imbalance_and_slice_fairness.ipynb) + `imbalance_experiment.py`, `slice_analysis.py` | 95/5 imbalance remedies on GPU & subgroup Wilson CIs |
+| 8.3 Model card, HITL & EXIF privacy | `human_in_the_loop`: **Hybrid** · `make_model_card`/`strip_exif`: Script | [`labs/lab_8_3_ethics_model_card/notebooks/human_in_the_loop_thresholds.ipynb`](labs/lab_8_3_ethics_model_card/notebooks/human_in_the_loop_thresholds.ipynb) + `make_model_card.py`, `human_in_the_loop.py`, `strip_exif.py` | Interactive escalation threshold curve + YAML card & EXIF CLI |
 
 ## 12. License and credits
 

@@ -119,12 +119,12 @@ module_05_statistics/
 
 ## 6. Lab index
 
-| Lab | Handbook lesson | Command | Time (GPU / CPU) | Peak memory |
-|---|---|---|---|---|
-| 5.1 Descriptive EDA | 5.1 | `uv run python labs/lab_5_1_descriptive_eda/eda.py --smoke` | n/a / 20 s | under 0.5 GB RAM |
-| 5.2 Probability and distributions | 5.2 | `uv run python labs/lab_5_2_probability_distributions/distributions_lab.py` | n/a / 5 s | under 0.3 GB RAM |
-| 5.3 Inference and comparison | 5.3 | `uv run python labs/lab_5_3_inferential_statistics/inference_lab.py` | n/a / 10 s | under 0.5 GB RAM |
-| Full EDA report | 5.1–5.3 | `uv run python -m imgstats.cli report --data data/pets_mini --out reports` | n/a / 20 s for 120 images | under 1 GB RAM |
+| Lab | Format | Handbook lesson | Command / Notebook | Time (GPU / CPU) | Peak memory |
+|---|---|---|---|---|---|
+| 5.1 Descriptive EDA | `Hybrid` | 5.1 | `uv run python labs/lab_5_1_descriptive_eda/eda.py --smoke` & `labs/lab_5_1_descriptive_eda/notebooks/descriptive_eda.ipynb` | n/a / 20 s | under 0.5 GB RAM |
+| 5.2 Probability and distributions | `Hybrid` | 5.2 | `uv run python labs/lab_5_2_probability_distributions/distributions_lab.py` & `labs/lab_5_2_probability_distributions/notebooks/distributions_and_clt.ipynb` | n/a / 5 s | under 0.3 GB RAM |
+| 5.3 Inference and comparison | `Hybrid` | 5.3 | `uv run python labs/lab_5_3_inferential_statistics/inference_lab.py` & `labs/lab_5_3_inferential_statistics/notebooks/hypothesis_testing_and_bootstrap.ipynb` | n/a / 10 s | under 0.5 GB RAM |
+| Full EDA report | `.py` | 5.1–5.3 | `uv run python -m imgstats.cli report --data data/pets_mini --out reports` | n/a / 20 s for 120 images | under 1 GB RAM |
 
 There is no GPU path in this module. The "GPU" column is marked n/a on purpose.
 
@@ -268,6 +268,18 @@ Next: [Module 6 — Developing Deep Learning Models](../../docs/handbook-map.md#
 where these features and intervals become model dashboards and experiment logs.
 
 ---
+
+## Interactive Notebooks & Execution Formats
+
+All three statistics labs use a **Hybrid (`Notebook + CLI`)** format importing `imgstats`:
+
+| Lab | Format | Notebook | CLI Script |
+|---|---|---|---|
+| 5.1 Descriptive EDA | **Hybrid** | [`labs/lab_5_1_descriptive_eda/notebooks/descriptive_eda.ipynb`](labs/lab_5_1_descriptive_eda/notebooks/descriptive_eda.ipynb) | `labs/lab_5_1_descriptive_eda/eda.py` |
+| 5.2 Distributions & CLT | **Hybrid** | [`labs/lab_5_2_probability_distributions/notebooks/distributions_and_clt.ipynb`](labs/lab_5_2_probability_distributions/notebooks/distributions_and_clt.ipynb) | `labs/lab_5_2_probability_distributions/distributions_lab.py` |
+| 5.3 Inferential statistics | **Hybrid** | [`labs/lab_5_3_inferential_statistics/notebooks/hypothesis_testing_and_bootstrap.ipynb`](labs/lab_5_3_inferential_statistics/notebooks/hypothesis_testing_and_bootstrap.ipynb) | `labs/lab_5_3_inferential_statistics/inference_lab.py` |
+
+Launch JupyterLab from `labs/` (`uv run jupyter lab`) with the **`Python 3 (ai-models-labs)`** kernel.
 
 ## 12. License and credits
 

@@ -44,7 +44,7 @@ lab commands have produced the expected outputs.
 cd module_01_python
 uv run python labs\lab_1_1_environment_setup\check_env.py
 uv run python labs\lab_1_2_project_management\new_project.py --dest "$HOME\Documents\ai-practice\image-classifier"
-uv run python labs\lab_1_3_coding_techniques\run_notebooks.py
+uv run python ..\scripts\run_notebooks.py --module module_01_python
 uv run python -m image_folder_inspector.cli sample --root data\sample --classes cat dog bird --per-class 8
 uv run python -m image_folder_inspector.cli scan --path data\sample --out outputs\summary.csv
 uv run python -m pytest tests -q
@@ -52,7 +52,7 @@ uv run python -m pytest tests -q
 
 Lab 1.3 is notebook-first. The three notebooks are under
 `labs\lab_1_3_coding_techniques\notebooks\`; the runner writes executed copies
-to `outputs\lab_1_3\notebooks\`. Debugging exercises remain under
+to `outputs\notebooks\`. Debugging exercises remain under
 `labs\lab_1_3_coding_techniques\debugging\`.
 
 ---
