@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-
 from rai.model_card import (
     REQUIRED_SECTIONS,
     checklist_markdown,

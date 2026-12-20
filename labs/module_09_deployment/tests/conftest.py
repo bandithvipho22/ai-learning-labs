@@ -3,7 +3,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 from serving.loading import SmallCNN, default_meta, save_model
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,9 +33,8 @@ def model_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.fixture
 def client(model_dir: Path):
     """Return a TestClient with the lifespan running."""
-    from fastapi.testclient import TestClient
-
     from app.main import create_app
+    from fastapi.testclient import TestClient
 
     with TestClient(create_app(model_dir=model_dir)) as test_client:
         yield test_client

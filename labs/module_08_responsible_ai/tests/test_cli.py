@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pandas as pd
 import yaml
-
 from rai.cli import main
 
 MODULE_ROOT = Path(__file__).resolve().parents[1]
