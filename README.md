@@ -1,8 +1,9 @@
-# AI Models with Python — Lab Repository
+# AI Model Learning — Personal AI Lab
 
-Hands-on labs for the **AI Models with Python Lessons Handbook**: 10 modules,
-60 hours. Every module turns deep-learning concepts into runnable notebooks,
-reusable Python packages, and measurable outputs inside `labs/`.
+This is a personal, step-by-step AI learning lab built for fundamentals and
+hands-on learning. Across 10 progressive modules inside `labs/`, each step turns
+core machine-learning and deep-learning ideas into runnable Jupyter notebooks,
+clean Python modules, and experiments you can inspect and measure yourself.
 
 ## Overview
 
