@@ -38,6 +38,21 @@ def verify_kernel_environment() -> list[str]:
     ]
 
 
+def module_root() -> Path:
+    """Return the module folder that owns the calling notebook.
+
+    The Jupyter kernel runs from the notebook's folder, so this walks up from the
+    current directory until it finds a folder with both a ``pyproject.toml`` and a
+    ``labs/`` subfolder (the module layout). If no such folder is found it returns
+    the current directory unchanged.
+    """
+    folder = Path.cwd().resolve()
+    for candidate in (folder, *folder.parents):
+        if (candidate / "pyproject.toml").is_file() and (candidate / "labs").is_dir():
+            return candidate
+    return folder
+
+
 def setup_notebook(
     seed: int = 42,
     device: str | None = None,

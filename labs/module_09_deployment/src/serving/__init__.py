@@ -1,8 +1,4 @@
-"""Serving package: load a PyTorch checkpoint and turn images into predictions.
-
-The package is deliberately independent of FastAPI so it can be imported by
-notebooks, batch scripts and tests without starting a web server.
-"""
+"""Load a serving checkpoint and turn images into predictions."""
 
 from __future__ import annotations
 

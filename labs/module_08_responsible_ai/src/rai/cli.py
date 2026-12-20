@@ -112,8 +112,8 @@ def run_audit(
     predictions_path = run / "predictions.csv"
     if not predictions_path.exists():
         raise FileNotFoundError(
-            f"{predictions_path} not found. Run lab 8.2 first: "
-            "python labs/lab_8_2_imbalance_bias/imbalance_experiment.py --smoke"
+            f"{predictions_path} not found. Run the Lab 8.2 notebook first: "
+            "labs/lab_8_2_imbalance_and_slice_fairness.ipynb"
         )
     predictions = pd.read_csv(predictions_path)
     metrics = _metrics_from_predictions(predictions)

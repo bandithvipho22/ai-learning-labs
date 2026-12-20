@@ -1,25 +1,23 @@
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "image-folder-inspector"
+name = "module-01-python"
 version = "1.0.0"
-description = "Scan an ImageFolder dataset and summarise classes, formats, sizes and problems"
+description = "Introduction to Python: environment, project layout and coding techniques"
 requires-python = ">=3.10"
 dependencies = [
+    "labkit",
     "numpy>=1.26",
     "pandas>=2.1",
     "matplotlib>=3.8",
     "pillow>=10.0",
     "torch>=2.3",
     "PyYAML>=6.0",
-    "labkit",
 ]
 license = { text = "MIT" }
 
+# This module is notebook-first and runs from its own folder; uv only manages
+# the dependencies, not a buildable package.
+[tool.uv]
+package = false
+
 [tool.uv.sources]
 labkit = { workspace = true }
-
-[tool.setuptools.packages.find]
-where = ["src"]

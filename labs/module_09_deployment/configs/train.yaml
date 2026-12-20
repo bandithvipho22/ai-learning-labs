@@ -1,5 +1,6 @@
-# Training settings for labs 9.1 and 9.3. The script reads the section that
-# matches --smoke; explicit command-line flags win over these values.
+# Training settings for `python -m serving.train` and the Module 9 notebooks.
+# The trainer reads the section that matches --smoke; explicit command-line
+# flags win over these values.
 smoke:
   data: data/smoke_dataset
   epochs: 1

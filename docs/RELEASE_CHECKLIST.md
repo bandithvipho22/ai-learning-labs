@@ -27,19 +27,15 @@ No test downloads data or touches the network.
 
 ## Before you push
 
-1. **Set the repository URL.** Replace `your-org` in these files with your
-   GitHub organization or user name:
-   - `README.md`
-   - `docs/CITATION.cff`
-   - `docs/setup-windows.md`
-   - `docs/setup-linux-macos.md`
-   - every `labs/module_*/README.md` that contains a clone command
+1. **Set the repository URL** (done: `https://github.com/bandithvipho22/ai-learning-labs`).
+   The clone commands in `README.md`, `docs/setup-windows.md`,
+   `docs/setup-linux-macos.md` and the module READMEs all point to it, and
+   `docs/CITATION.cff` records the same URL.
 2. **Create the GitHub repository** and add the remote:
 
    ```bash
-   git remote add origin https://github.com/<owner>/ai-models-with-python-labs.git
+   git remote add origin https://github.com/bandithvipho22/ai-learning-labs.git
    git push -u origin main
-   git push origin v1.0.0
    ```
 
 3. **Repository settings**

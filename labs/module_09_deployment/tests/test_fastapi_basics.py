@@ -1,21 +1,12 @@
-import importlib.util
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
 
-MINIMAL_APP = (
-    Path(__file__).resolve().parents[1] / "labs" / "lab_9_2_fastapi_basics" / "minimal_app.py"
-)
+from app.minimal import app
 
 
 @pytest.fixture(scope="module")
 def basic_app():
-    spec = importlib.util.spec_from_file_location("minimal_app", MINIMAL_APP)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    with TestClient(module.app) as client:
+    with TestClient(app) as client:
         yield client
 
 

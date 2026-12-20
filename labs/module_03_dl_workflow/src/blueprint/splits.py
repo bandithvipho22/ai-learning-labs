@@ -83,6 +83,20 @@ def _allocate(count: int, fractions: dict[str, float], minimum: bool = False) ->
     return {"train": n_train, "val": n_val, "test": n_test}
 
 
+def _slice_assign(
+    assignment: pd.Series,
+    indices: list[int],
+    fractions: dict[str, float],
+) -> None:
+    """Assign ordered ``indices`` across train/val/test in place."""
+    counts = _allocate(len(indices), fractions, minimum=True)
+    position = 0
+    for split in ("train", "val", "test"):
+        for index in indices[position : position + counts[split]]:
+            assignment.loc[index] = split
+        position += counts[split]
+
+
 def _assign_stratified(
     frame: pd.DataFrame,
     fractions: dict[str, float],
@@ -94,16 +108,11 @@ def _assign_stratified(
     for label in sorted(frame["label"].unique()):
         indices = frame.index[frame["label"] == label].tolist()
         rng.shuffle(indices)
-        counts = _allocate(len(indices), fractions, minimum=True)
-        position = 0
-        for split in ("train", "val", "test"):
-            for index in indices[position : position + counts[split]]:
-                assignment.loc[index] = split
-            position += counts[split]
+        _slice_assign(assignment, indices, fractions)
     return assignment
 
 
-def _assign_head_tail(
+def _assign_groups(
     frame: pd.DataFrame,
     grouped: list[list[int]],
     fractions: dict[str, float],
@@ -161,13 +170,8 @@ def plan_split(
         rng = random.Random(seed)
         indices = result.index.tolist()
         rng.shuffle(indices)
-        counts = _allocate(len(indices), fractions, minimum=True)
         assignment = pd.Series("train", index=result.index, dtype=object)
-        position = 0
-        for split in ("train", "val", "test"):
-            for index in indices[position : position + counts[split]]:
-                assignment.loc[index] = split
-            position += counts[split]
+        _slice_assign(assignment, indices, fractions)
         result["split"] = assignment
         reason = (
             "Random split: every image was shuffled with a fixed seed. "
@@ -183,10 +187,8 @@ def plan_split(
         if group_column not in result.columns:
             raise ValueError(f"Group strategy needs a '{group_column}' column")
         rng = random.Random(seed)
-        grouped: list[list[int]] = []
-        for _, group in result.groupby(group_column, sort=True):
-            grouped.append(group.index.tolist())
-        result["split"] = _assign_head_tail(result, grouped, fractions, rng)
+        grouped = [group.index.tolist() for _, group in result.groupby(group_column, sort=True)]
+        result["split"] = _assign_groups(result, grouped, fractions, rng)
         reason = (
             f"Group-aware split: all images sharing '{group_column}' stay together, "
             "so the model cannot memorise one object and meet it again in the test set."
@@ -195,13 +197,8 @@ def plan_split(
         if date_column not in result.columns:
             raise ValueError(f"Time strategy needs a '{date_column}' column")
         ordered = result.sort_values([date_column, "file"]).index.tolist()
-        counts = _allocate(len(ordered), fractions, minimum=True)
         assignment = pd.Series("train", index=result.index, dtype=object)
-        position = 0
-        for split in ("train", "val", "test"):
-            for index in ordered[position : position + counts[split]]:
-                assignment.loc[index] = split
-            position += counts[split]
+        _slice_assign(assignment, ordered, fractions)
         result["split"] = assignment
         reason = (
             "Time-based split: the oldest images train and the newest images test. "

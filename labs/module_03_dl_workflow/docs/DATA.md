@@ -20,7 +20,7 @@ a tiny network can learn the task in seconds. That keeps the focus on the
 
 ## Sample annotation data
 
-The lab folder `labs/lab_3_2_data_strategy/data/` contains small CSV files that
+The folder `data/sample/` contains small CSV files and a labelling guideline template that
 are **generated for teaching**, not real invoices:
 
 | File | Contents |

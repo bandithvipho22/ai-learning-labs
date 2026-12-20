@@ -3,7 +3,16 @@
 from __future__ import annotations
 
 import pytest
-from labkit.notebook import setup_notebook, verify_kernel_environment
+from labkit.notebook import module_root, setup_notebook, verify_kernel_environment
+
+
+def test_module_root_finds_module_folder(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    module = tmp_path / "module_01_python"
+    notebooks = module / "labs" / "lab_1_3" / "notebooks"
+    notebooks.mkdir(parents=True)
+    (module / "pyproject.toml").write_text("", encoding="utf-8")
+    monkeypatch.chdir(notebooks)
+    assert module_root() == module
 
 
 def test_verify_kernel_environment_passes_in_workspace() -> None:

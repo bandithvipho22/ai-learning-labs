@@ -1,1 +1,0 @@
-run,timestamp_utc,model,dataset,image_size,batch_size,epochs,lr,val_accuracy,val_loss,test_accuracy,seconds,notes

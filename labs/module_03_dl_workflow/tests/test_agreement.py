@@ -16,7 +16,7 @@ from blueprint.agreement import (
     plot_confusion,
 )
 
-DATA = Path(__file__).resolve().parents[1] / "labs" / "lab_3_2_data_strategy" / "data"
+DATA = Path(__file__).resolve().parents[1] / "data" / "sample"
 
 
 def test_percent_agreement_hand_value() -> None:

@@ -14,7 +14,6 @@ If validation accuracy is below the canvas target the pipeline stops after
 
 from __future__ import annotations
 
-import json
 import logging
 import shutil
 import time
@@ -694,16 +693,62 @@ class Pipeline:
         self.run_dir = Path(run_dir)
         self.run_dir.mkdir(parents=True, exist_ok=True)
 
-    def _resolve_canvas(self) -> dict[str, Any]:
-        """Load the canvas path from the config, resolving module-relative paths."""
+    def _resolve_canvas_path(self) -> Path:
+        """Return the resolved canvas path from config, checking module-relative paths."""
         raw = Path(str(self.config["canvas"]))
         candidates = [raw]
         if not raw.is_absolute():
             candidates.append(Path(__file__).resolve().parents[2] / raw)
         for candidate in candidates:
             if candidate.exists():
-                return load_canvas(candidate)
+                return candidate
         raise FileNotFoundError(f"Canvas not found: {raw}")
+
+    def _run_stage(
+        self,
+        name: str,
+        context: PipelineContext,
+        stages: list[StageResult],
+    ) -> None:
+        """Execute one lifecycle stage, recording failure in the manifest before raising."""
+        started = time.perf_counter()
+        logger.info("Stage %s: start", name)
+        try:
+            detail = STAGE_FUNCTIONS[name](context)
+        except Exception as exc:  # noqa: BLE001 - recorded, then re-raised below
+            stages.append(
+                StageResult(
+                    name=name,
+                    status="failed",
+                    inputs=list(STAGE_INPUTS[name]),
+                    outputs=list(STAGE_OUTPUTS[name]),
+                    seconds=time.perf_counter() - started,
+                    detail={},
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+            )
+            logger.exception("Stage %s failed", name)
+            _render_lifecycle(context, stages, {})
+            manifest = build_manifest(
+                self.run_dir,
+                config=self.config,
+                stages=[stage.as_dict() for stage in stages],
+                metrics=context.state.get("metrics", {}),
+                extra={"status": "failed", "failed_stage": name},
+            )
+            write_manifest(self.run_dir, manifest)
+            raise
+        stages.append(
+            StageResult(
+                name=name,
+                status="done",
+                inputs=list(STAGE_INPUTS[name]),
+                outputs=list(STAGE_OUTPUTS[name]),
+                seconds=time.perf_counter() - started,
+                detail=detail,
+            )
+        )
+        logger.info("Stage %s: done in %.2fs", name, stages[-1].seconds)
 
     def run(self) -> PipelineResult:
         """Execute the lifecycle and write manifest plus lifecycle note.
@@ -711,7 +756,8 @@ class Pipeline:
         Returns:
             A :class:`PipelineResult`.
         """
-        canvas = self._resolve_canvas()
+        canvas_path = self._resolve_canvas_path()
+        canvas = load_canvas(canvas_path)
         target = self.config.get("target_accuracy")
         if target is None:
             target = float((canvas.get("metric") or {}).get("target", 0.0))
@@ -747,46 +793,7 @@ class Pipeline:
                     )
                 )
                 continue
-            started = time.perf_counter()
-            logger.info("Stage %s: start", name)
-            try:
-                detail = STAGE_FUNCTIONS[name](context)
-                status = "done"
-            except Exception as exc:  # noqa: BLE001 - recorded, then re-raised below
-                stages.append(
-                    StageResult(
-                        name=name,
-                        status="failed",
-                        inputs=list(STAGE_INPUTS[name]),
-                        outputs=list(STAGE_OUTPUTS[name]),
-                        seconds=time.perf_counter() - started,
-                        detail={},
-                        error=f"{type(exc).__name__}: {exc}",
-                    )
-                )
-                logger.exception("Stage %s failed", name)
-                _render_lifecycle(context, stages, recommendation)
-                manifest = build_manifest(
-                    self.run_dir,
-                    config=self.config,
-                    stages=[stage.as_dict() for stage in stages],
-                    metrics=context.state.get("metrics", {}),
-                    extra={"status": "failed", "failed_stage": name},
-                )
-                manifest_path = write_manifest(self.run_dir, manifest)
-                raise
-            else:
-                stages.append(
-                    StageResult(
-                        name=name,
-                        status=status,
-                        inputs=list(STAGE_INPUTS[name]),
-                        outputs=list(STAGE_OUTPUTS[name]),
-                        seconds=time.perf_counter() - started,
-                        detail=detail,
-                    )
-                )
-                logger.info("Stage %s: %s in %.2fs", name, status, stages[-1].seconds)
+            self._run_stage(name, context, stages)
 
             if name == "evaluate":
                 metrics = context.state["metrics"]
@@ -817,9 +824,7 @@ class Pipeline:
             config=self.config,
             stages=[stage.as_dict() for stage in stages],
             metrics=metrics,
-            canvas_path=Path(str(self.config["canvas"]))
-            if Path(str(self.config["canvas"])).exists()
-            else None,
+            canvas_path=canvas_path,
             extra={
                 "status": "stopped" if stopped else "complete",
                 "recommendation": recommendation,
@@ -915,19 +920,6 @@ def smoke_config(module_root: str | Path | None = None) -> dict[str, Any]:
     return config
 
 
-def read_recommendation(run_dir: str | Path) -> dict[str, Any]:
-    """Read ``recommendation.json`` from a finished run.
-
-    Args:
-        run_dir: Run folder.
-
-    Returns:
-        Parsed recommendation record.
-    """
-    with (Path(run_dir) / "recommendation.json").open("r", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
 __all__ = [
     "DEFAULT_CONFIG",
     "RECOMMENDATION_TABLE",
@@ -940,7 +932,6 @@ __all__ = [
     "PipelineResult",
     "StageResult",
     "load_config",
-    "read_recommendation",
     "recommend_next_step",
     "run_pipeline",
     "smoke_config",

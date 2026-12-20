@@ -1,9 +1,4 @@
-"""Turn decoded images into JSON-friendly predictions.
-
-The predictor owns one model instance. The FastAPI lifespan creates it once at
-startup and every request reuses it. It returns plain Python numbers, never
-tensors, because JSON cannot encode tensors.
-"""
+"""Run model inference and return JSON ready predictions."""
 
 from __future__ import annotations
 
@@ -12,106 +7,80 @@ import time
 from pathlib import Path
 from typing import Any
 
+import torch
+from labkit import get_device
 from PIL import Image
 
-from serving.loading import checkpoint_sha256, load_model
-from serving.preprocessing import preprocess_image, to_rgb
+from serving.loading import META_NAME, checkpoint_sha256, load_model
+from serving.preprocessing import build_eval_transform, to_rgb
 
 logger = logging.getLogger(__name__)
 
 UNCERTAIN_LABEL = "uncertain"
 
 
+def _resolve_device(device: str | torch.device) -> torch.device:
+    """Resolve automatic device selection."""
+    if isinstance(device, str) and device == "auto":
+        return torch.device(str(get_device()))
+    return torch.device(device)
+
+
 class Predictor:
-    """A loaded model plus its preprocessing and decision policy."""
+    """Loaded model with preprocessing and confidence policy."""
 
     def __init__(
         self,
         model: Any,
         meta: dict[str, Any],
         checkpoint_path: str | Path,
-        device: str = "auto",
+        device: str | torch.device = "auto",
         confidence_threshold: float = 0.6,
     ) -> None:
-        """Store a ready model and its contract.
-
-        Args:
-            model: Model in evaluation mode.
-            meta: Validated model metadata.
-            checkpoint_path: Path used for the checksum in ``/model-info``.
-            device: Device string used for inference.
-            confidence_threshold: Below this top probability the label becomes
-                ``uncertain`` so a person can review it.
-        """
+        """Initialize a predictor from a loaded model."""
         if not 0.0 <= confidence_threshold <= 1.0:
             raise ValueError("confidence_threshold must be between 0 and 1")
-        import torch
-
-        self.model = model
         self.meta = meta
         self.checkpoint_path = Path(checkpoint_path)
-        if device == "auto":
-            from labkit import get_device
-
-            device = str(get_device())
-        self.device = torch.device(device)
+        self.device = _resolve_device(device)
+        self.model = model.to(self.device)
+        self.model.eval()
         self.confidence_threshold = float(confidence_threshold)
         self.classes = list(meta["classes"])
-        self._loaded_at = time.time()
+        self._transform = build_eval_transform(meta["image_size"], meta["mean"], meta["std"])
 
     @classmethod
     def from_model_dir(
         cls,
         model_dir: str | Path,
-        device: str = "auto",
+        device: str | torch.device = "auto",
         confidence_threshold: float = 0.6,
     ) -> Predictor:
-        """Load a model folder and return a predictor.
-
-        Args:
-            model_dir: Folder with ``model.pt`` and ``model_meta.json``.
-            device: ``cpu``, ``cuda`` or ``mps``.
-            confidence_threshold: Review threshold.
-
-        Returns:
-            A predictor ready for calls.
-        """
-        if device == "auto":
-            from labkit import get_device
-
-            device = str(get_device())
-        model, meta, checkpoint = load_model(model_dir, device=device)
+        """Load a checkpoint and return a predictor."""
+        target_device = _resolve_device(device)
+        model, meta, checkpoint = load_model(model_dir, device=target_device)
         return cls(
-            model, meta, checkpoint, device=device, confidence_threshold=confidence_threshold
+            model,
+            meta,
+            checkpoint,
+            device=target_device,
+            confidence_threshold=confidence_threshold,
         )
 
-    def _decide(self, probabilities: Any) -> tuple[int, float, bool]:
-        """Return top class index, confidence and uncertainty flag."""
+    def _decide(self, probabilities: torch.Tensor) -> tuple[int, float, bool]:
+        """Return the top class index, confidence and uncertainty flag."""
         confidence, index = probabilities.max(dim=0)
         score = float(confidence)
         return int(index), score, score < self.confidence_threshold
 
     def predict_batch(self, images: list[Image.Image]) -> list[dict[str, Any]]:
-        """Predict a batch of decoded images.
-
-        Args:
-            images: RGB images from :func:`serving.preprocessing.decode_image_bytes`.
-
-        Returns:
-            One dictionary per image with ``label``, ``top_label``,
-            ``confidence``, ``probabilities``, ``uncertain``, ``threshold``,
-            ``model_version`` and ``latency_ms``.
-        """
-        import torch
-
+        """Predict a batch of decoded images."""
         if not images:
             return []
-        tensors = [preprocess_image(to_rgb(image), self.meta) for image in images]
-        batch = torch.cat(tensors, dim=0).to(self.device)
+        batch = torch.stack([self._transform(to_rgb(image)) for image in images]).to(self.device)
         started = time.perf_counter()
         with torch.inference_mode():
-            logits = self.model(batch)
-            probabilities = torch.softmax(logits, dim=1).cpu()
+            probabilities = torch.softmax(self.model(batch), dim=1).cpu()
         elapsed_ms = (time.perf_counter() - started) * 1000.0
         per_image_ms = round(elapsed_ms / len(images), 3)
 
@@ -119,6 +88,7 @@ class Predictor:
         for row in probabilities:
             index, score, uncertain = self._decide(row)
             top_label = self.classes[index]
+            values = row.tolist()
             results.append(
                 {
                     "label": UNCERTAIN_LABEL if uncertain else top_label,
@@ -126,7 +96,7 @@ class Predictor:
                     "confidence": round(score, 6),
                     "probabilities": {
                         name: round(float(value), 6)
-                        for name, value in zip(self.classes, row.tolist(), strict=True)
+                        for name, value in zip(self.classes, values, strict=True)
                     },
                     "uncertain": uncertain,
                     "threshold": self.confidence_threshold,
@@ -137,16 +107,12 @@ class Predictor:
         return results
 
     def predict_one(self, image: Image.Image) -> dict[str, Any]:
-        """Predict one image and return its result dictionary."""
+        """Predict one image and return its result."""
         return self.predict_batch([image])[0]
 
     def info(self) -> dict[str, Any]:
-        """Return the model facts exposed by ``/model-info``.
-
-        Returns:
-            JSON-friendly metadata, checksums and the review threshold.
-        """
-        meta_path = self.checkpoint_path.with_name("model_meta.json")
+        """Return model facts for the model info endpoint."""
+        meta_path = self.checkpoint_path.with_name(META_NAME)
         return {
             "name": self.meta.get("model_name", "image-classifier"),
             "version": str(self.meta["version"]),

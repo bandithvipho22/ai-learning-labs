@@ -1,9 +1,4 @@
-"""Reusable CNN training tools for Module 6 of AI Models with Python.
-
-The package covers configuration, data loading, model factories, a training
-engine, hyperparameter search and figures. Public entry points are re-exported
-here for convenient lab imports.
-"""
+"""Reusable CNN training tools for Module 6."""
 
 from cnnlab.config import (
     ConfigError,

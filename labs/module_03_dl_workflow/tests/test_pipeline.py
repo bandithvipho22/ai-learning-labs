@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 import pytest
-from blueprint import cli
 from blueprint.manifest import verify_manifest
 from blueprint.pipeline import (
     STAGE_NAMES,
@@ -132,47 +131,3 @@ def test_target_miss_stops_pipeline_with_recommendation(tmp_path: Path) -> None:
     assert "Loop back" in text
     assert (result.run_dir / "recommendation.json").exists()
     assert verify_manifest(result.run_dir)["ok"]
-
-
-def test_cli_smoke_runs(tmp_path: Path) -> None:
-    """The documented `python -m blueprint.cli smoke` path works."""
-    code = cli.main(["smoke", "--out", str(tmp_path)])
-    assert code == 0
-    runs = list(tmp_path.glob("run_*"))
-    assert len(runs) == 1
-    assert (runs[0] / "artifacts.json").exists()
-
-
-def test_cli_canvas_via_main(tmp_path: Path) -> None:
-    """The canvas verb returns 0 for a valid canvas and renders both files."""
-    code = cli.main(
-        [
-            "canvas",
-            "--canvas",
-            str(MODULE_ROOT / "configs" / "canvas_invoice.yaml"),
-            "--out",
-            str(tmp_path),
-        ]
-    )
-    assert code == 0
-    assert (tmp_path / "canvas_invoice.md").exists()
-    assert (tmp_path / "canvas_invoice.png").exists()
-
-
-def test_cli_agreement_via_main(tmp_path: Path) -> None:
-    """The agreement verb writes a report and a plot."""
-    data = MODULE_ROOT / "labs" / "lab_3_2_data_strategy" / "data"
-    code = cli.main(
-        [
-            "agreement",
-            "--a",
-            str(data / "annotator_a.csv"),
-            "--b",
-            str(data / "annotator_b.csv"),
-            "--out",
-            str(tmp_path),
-        ]
-    )
-    assert code == 0
-    assert (tmp_path / "agreement.md").exists()
-    assert (tmp_path / "agreement_confusion.png").exists()

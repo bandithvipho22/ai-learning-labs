@@ -15,7 +15,7 @@ Every lab uses an intentional execution format (**Notebook-first, not notebook-o
 
 | # | Module Folder | Hours | Package | Execution Format | Hardware |
 |---:|---|---:|---|---|---|
-| 1 | [module_01_python](module_01_python) | 5 | `image_folder_inspector` | Scripts (1.1–1.2) + Notebooks (1.3) | CPU |
+| 1 | [module_01_python](module_01_python) | 5 | — | Scripts (1.1–1.2) + Notebooks (1.3) | CPU |
 | 2 | [module_02_dl_fundamentals](module_02_dl_fundamentals) | 2 | `dlfund` | **Hybrid** (Labs 2.1, 2.2, 2.3) | Local GPU (RTX Ada / 6–8 GB) or CPU |
 | 3 | [module_03_dl_workflow](module_03_dl_workflow) | 2 | `blueprint` | Scripts (3.1, 3.3) + **Hybrid** (3.2) | CPU |
 | 4 | [module_04_image_data](module_04_image_data) | 8 | `imgprep` | **Hybrid** (4.1, 4.2, 4.3, 4.4, 4.5) + CLI Scripts | CPU |
@@ -24,7 +24,7 @@ Every lab uses an intentional execution format (**Notebook-first, not notebook-o
 | 7 | [module_07_evaluation](module_07_evaluation) | 5 | `evaltk` | **Hybrid** (7.1, 7.2, 7.3) + CLI Scripts | GPU or CPU |
 | 8 | [module_08_responsible_ai](module_08_responsible_ai) | 3 | `rai` | **Hybrid** (8.1, 8.2, 8.3) + CLI Scripts | Local GPU or CPU |
 | 9 | [module_09_deployment](module_09_deployment) | 6 | `serving`, `app` | **Scripts & FastAPI Services** (9.1–9.4) | CPU (GPU optional) |
-| 10 | [module_10_capstone](module_10_capstone) | 6 | reference + template | **Hybrid** (Notebooks + CLI + FastAPI) | Local GPU or CPU |
+| 10 | [module_10_capstone](module_10_capstone) | 6 | final project + demo API | **Hybrid** (Notebooks + CLI + FastAPI) | Local GPU or CPU |
 
 ---
 
@@ -60,7 +60,7 @@ uv sync --all-packages
 uv run python scripts/register_kernel.py
 ```
 
-This installs all 12 workspace packages in editable mode, preserves **CUDA 12.6 PyTorch** on Windows/Linux, installs **JupyterLab**, and registers the **`Python 3 (ai-models-labs)`** kernel inside `.venv`.
+This installs all the workspace packages in editable mode, preserves **CUDA 12.6 PyTorch** on Windows/Linux, installs **JupyterLab**, and registers the **`Python 3 (ai-models-labs)`** kernel inside `.venv`.
 
 ---
 

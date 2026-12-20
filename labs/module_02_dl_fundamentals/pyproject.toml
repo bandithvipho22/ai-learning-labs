@@ -15,7 +15,6 @@ dependencies = [
     "pillow>=10.0",
     "torch>=2.3",
     "torchvision>=0.18",
-    "PyYAML>=6.0",
     "labkit",
 ]
 license = { text = "MIT" }

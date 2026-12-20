@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 import torch
+
 from serving.loading import (
     REQUIRED_META_KEYS,
     build_model,

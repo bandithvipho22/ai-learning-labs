@@ -1,4 +1,4 @@
-# Presentation guide — 7–8 minutes, then questions
+# Presentation guide: 7-8 minutes, then questions
 
 The handbook's storyline answers the listener's questions in their natural
 order: why does this matter, what did you do, did it work, can I trust it, what
@@ -42,12 +42,12 @@ the detail to your speaker notes.
 
 - **Problem:** "A person sorting pet photos wants a first suggestion, not an
   automatic decision. A mistake costs a few seconds."
-- **Data:** "Eighty synthetic images for the smoke path; four hundred real images
-  for the full run. The test split was opened once."
+- **Data:** "Four hundred real Oxford-IIIT Pet images: 280 train, 60 validation
+  and 60 test. The test split was opened once."
 - **Method:** "The API calls the same transform as evaluation; that is how we
   avoid train-serve skew."
-- **Results:** "Accuracy was 94% with a 95% interval of 89% to 97% on 120 test
-  images. Macro F1 was 92%."
+- **Results:** "Accuracy was 80.0% with a 95% interval of 68.3% to 90.0% on 60
+  test images. Macro F1 was 80.0%."
 - **Limits:** "On the 15 night images, recall fell from 94% to 78%. We do not have
   enough night data to fix that yet."
 - **Demo:** "Here is a clear photo. Here is a dark one; the confidence drops and
@@ -58,8 +58,8 @@ the detail to your speaker notes.
 
 ### Before the session
 
-- [ ] `python -m src.train --smoke` (or the full run) finished; `models/best.pt`
-      and `models/model_meta.json` exist.
+- [ ] `python -m src.train --config configs/resnet18.yaml` finished;
+      `models/best.pt` and `models/model_meta.json` exist.
 - [ ] `make test` passes.
 - [ ] `make report` regenerates the report from saved predictions.
 - [ ] `python -m uvicorn app.main:app --port 8000` starts; `/docs` loads.
@@ -83,7 +83,7 @@ the detail to your speaker notes.
 
 1. **Saved response:** show the screenshot and read the JSON.
 2. **Recorded demo:** play the 30-second recording.
-3. **Offline evidence:** `python -m src.evaluate --smoke --report-only` and open
+3. **Offline evidence:** `python -m src.evaluate --report-only` and open
    `reports/evaluation_report.md`.
 4. **Last resort:** walk through the confusion matrix and the error table; the
    story still works without the live call.
@@ -110,9 +110,9 @@ The baseline is cheap and easy to explain; transfer learning won on validation
 accuracy per minute. I report both, not only the winner."
 
 **4. Is the model biased?**
-"I cannot claim it is not. I did not collect breed, lighting or camera slices for
-the smoke run, so subgroup performance is unmeasured. The full-run plan reports
-per-slice recall, and the model card lists this as a limitation."
+"I cannot claim it is not. I did not collect breed, lighting or camera slices, so
+subgroup performance is unmeasured. The model card lists this as a limitation,
+and the next step is to collect slice labels and report per-slice recall."
 
 **5. What happens with a photo of a person or a car?**
 "It still returns cat or dog with some confidence, because there is no reject
@@ -129,10 +129,10 @@ current data is balanced by construction, so that experiment is still open."
 EXIF and does not store uploads; a production service must strip metadata, avoid
 logging raw images and set a retention limit."
 
-**8. Why is the log loss high when accuracy is perfect?**
+**8. Why is the log loss 0.544 when accuracy is 80%?**
 "Accuracy only checks the top label. Log loss checks the probability assigned to
-the true class. The model is correct but under-confident, which matters if a
-product uses a threshold. Calibration is a next step."
+the true class. Mean confidence is 65.7%, so the model is not well calibrated
+for a strict automatic threshold. Calibration is a next step."
 
 **9. What would you do with two more weeks?**
 "First, collect night and blurry images and report the slice drop. Second, add a
@@ -140,9 +140,9 @@ reject class and calibrate the threshold. Third, run a latency load test. A
 bigger model is last, because the data gaps are larger than the model gap."
 
 **10. What is the one thing you are least sure about?**
-"The real-photo accuracy. The committed report is a 12-image synthetic fixture;
-it proves the pipeline, not field performance. The next run on Oxford-IIIT Pet is
-the number I would quote."
+"The small test sample. The current model reaches 80.0% on 60 real photos, with a
+95% interval of 68.3% to 90.0%. A larger, harder sample is the next number I
+would quote."
 
 ### If you do not know
 
@@ -156,7 +156,7 @@ and follow up after the session.
 |---|---|---|
 | 2 days before | Read the slides aloud with a timer | under 8:30 |
 | 1 day before | Demo with the network off, twice | under 2:00 |
-| Morning of | Full run-through with one peer | 7:30–8:00 |
+| Morning of | Full run-through with one peer | 7:30-8:00 |
 | Before entering | Open the app, the report and the backup screenshot | ready |
 
 ## Common mistakes to avoid
@@ -166,7 +166,7 @@ and follow up after the session.
 - A live demo with no fallback.
 - Defending the model instead of discussing its limits.
 - Ending with "thank you" instead of the one-sentence conclusion.
-- Using the smoke numbers as if they were real-photo performance.
+- Quoting a validation score as if it were the held-out test score.
 
 ## Feedback form for peers
 

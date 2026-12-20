@@ -3,8 +3,8 @@
 
 Usage (from the module folder)::
 
-    python scripts/verify_submission.py reference_project
-    python scripts/verify_submission.py student_template --run-tests
+    python scripts/verify_submission.py final_project
+    python scripts/verify_submission.py final_project --run-tests
     python scripts/verify_submission.py path/to/project --min-score 80
 
 The script checks six areas with the same weights as ``docs/RUBRIC.md``:
@@ -39,7 +39,8 @@ REQUIRED_FILES = [
     "README.md",
     "pyproject.toml",
     "Makefile",
-    "configs/smoke.yaml",
+    "configs/smallcnn.yaml",
+    "configs/resnet18.yaml",
     "data/.gitkeep",
     "notebooks/01_eda.ipynb",
     "notebooks/02_experiments.ipynb",
@@ -61,7 +62,7 @@ REQUIRED_FILES = [
     "reports/figures/.gitkeep",
     "docs/LIMITATIONS.md",
     "docs/RUBRIC.md",
-    "slides/presentation.md",
+    "docs/presentation.md",
 ]
 
 README_SECTIONS = [
@@ -452,7 +453,7 @@ def check_responsible(project: Path) -> CheckResult:
         limitations = _section(text, "limitations")
         bullets = len(re.findall(r"(?m)^\s*[-*]\s+", limitations))
         specific = bullets >= 3 and bool(
-            re.search(r"\d|%|untested|measured|synthetic", limitations, re.I)
+            re.search(r"\d|%|untested|measured|failure", limitations, re.I)
         )
         share = (present / len(required)) * 0.7 + (0.3 if specific else 0.0)
         earned += half * min(1.0, share)
@@ -513,15 +514,15 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
-            "  python scripts/verify_submission.py reference_project\n"
-            "  python scripts/verify_submission.py student_template --run-tests\n"
+            "  python scripts/verify_submission.py final_project\n"
+            "  python scripts/verify_submission.py final_project --run-tests\n"
         ),
     )
     parser.add_argument(
         "project",
         nargs="?",
         default=None,
-        help="Project folder (default: reference_project).",
+        help="Project folder (default: final_project).",
     )
     parser.add_argument(
         "--run-tests",
@@ -543,7 +544,7 @@ def main(argv: list[str] | None = None) -> int:
             fallback = (MODULE_ROOT / project).resolve()
             project = candidate if candidate.exists() else fallback
     else:
-        project = (MODULE_ROOT / "reference_project").resolve()
+        project = (MODULE_ROOT / "final_project").resolve()
 
     if not project.exists() or not project.is_dir():
         print(f"ERROR: project folder not found: {project}", file=sys.stderr)

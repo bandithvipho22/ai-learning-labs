@@ -1,6 +1,6 @@
 # Data used by Module 2
 
-Module 2 uses one five-class image task. Tests and `--smoke` runs generate
+Module 2 uses one five-class image task. Tests and smoke runs (`smoke=True`) generate
 synthetic images locally; the full comparison may download CIFAR-10 once. No
 dataset, weight or secret is committed to the repository.
 
@@ -22,7 +22,7 @@ and 250 per class for validation) so the full comparison stays within the 8 GB
 budget and finishes in minutes on a GPU. `labkit.prepare_cifar10` performs the
 download, resize and subset selection.
 
-To keep a run offline, use `--smoke` (synthetic) or pass `--no-download`; full
+To keep a run offline, set `smoke=True` (synthetic) or `download=False` in the notebook `CONFIG`; full
 mode then fails with a clear message if the files are missing.
 
 ## Synthetic images (smoke and tests)

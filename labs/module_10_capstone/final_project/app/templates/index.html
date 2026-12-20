@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Upload a cat or dog photo and inspect a real Oxford-IIIT Pet model prediction.">
+  <title>Pet Species Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="/demo" aria-label="Pet Species Classifier home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="presentation">
+            <circle cx="10" cy="11" r="3.2"></circle>
+            <circle cx="22" cy="11" r="3.2"></circle>
+            <circle cx="6.8" cy="18" r="2.7"></circle>
+            <circle cx="25.2" cy="18" r="2.7"></circle>
+            <path d="M16 15.2c-4.1 0-7.1 3.1-7.1 6.6 0 2.3 1.8 3.8 4.1 3.8 1.3 0 2.1-.5 3-.5s1.7.5 3 .5c2.3 0 4.1-1.5 4.1-3.8 0-3.5-3-6.6-7.1-6.6Z"></path>
+          </svg>
+        </span>
+        <span class="brand-text">Pet Species <em>Classifier</em></span>
+      </a>
+      <nav class="top-nav" aria-label="Service links">
+        <a href="/docs">API</a>
+        <a href="/model-info">Model</a>
+        <a href="/health">Health</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Oxford-IIIT Pet model</p>
+          <h1 id="page-title">Cat or dog?</h1>
+          <p class="lede">Upload a photo to see the prediction and where the model looked.</p>
+        </div>
+        <div class="model-status" id="model-status" data-state="loading">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div class="status-copy">
+            <span class="status-label">Model</span>
+            <strong id="status-text">Checking…</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Pet photo classifier" data-predict-endpoint="/predict">
+        <article class="panel upload-panel">
+          <div class="panel-heading">
+            <h2>Photo</h2>
+            <span class="format-note">JPG · PNG · WebP · 5 MB</span>
+          </div>
+
+          <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-controls="file-input" aria-describedby="upload-help">
+            <input id="file-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp">
+            <div class="drop-empty" id="drop-empty">
+              <span class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" role="presentation">
+                  <rect x="6" y="9" width="36" height="30" rx="7"></rect>
+                  <circle cx="18" cy="21" r="3.5"></circle>
+                  <path d="m11 34 10-9 6 5 4-3 7 7"></path>
+                  <path d="M24 4v9m0 0-3.5-3.5M24 13l3.5-3.5"></path>
+                </svg>
+              </span>
+              <p class="drop-title">Drop a photo or <span>browse</span></p>
+              <p class="drop-hint" id="upload-help">One cat or dog works best.</p>
+            </div>
+            <div class="preview-wrap" id="preview-wrap" hidden>
+              <div class="image-stage" id="image-stage">
+                <img id="preview" alt="Selected pet photo preview">
+                <div class="bbox" id="bbox" hidden aria-hidden="true">
+                  <span class="bbox-label" id="bbox-label">focus</span>
+                </div>
+              </div>
+              <div class="preview-meta">
+                <span id="file-name"></span>
+                <span id="file-size"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-actions">
+            <button id="clear-button" class="button button-ghost" type="button" disabled>Clear</button>
+            <button id="predict-button" class="button button-primary" type="button" disabled>
+              <span class="button-label">Classify</span>
+              <span class="button-spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="field-error" id="field-error" role="alert" hidden></p>
+        </article>
+
+        <article class="panel result-panel" aria-live="polite">
+          <div class="panel-heading">
+            <h2>Result</h2>
+            <span class="result-status" id="result-status">Waiting</span>
+          </div>
+
+          <div class="result-empty" id="result-empty">
+            <div class="empty-orb" aria-hidden="true">
+              <svg viewBox="0 0 48 48" role="presentation">
+                <circle cx="24" cy="24" r="17"></circle>
+                <path d="M17 27c2 3.5 5 5 7 5s5-1.5 7-5"></path>
+                <circle cx="18.5" cy="20" r="1.6"></circle>
+                <circle cx="29.5" cy="20" r="1.6"></circle>
+              </svg>
+            </div>
+            <p>Upload a photo to see the result.</p>
+          </div>
+
+          <div class="result-content" id="result-content" hidden>
+            <div class="verdict-row">
+              <div>
+                <p class="verdict-label">Prediction</p>
+                <p class="verdict" id="prediction-label">—</p>
+              </div>
+              <div class="confidence-badge" id="confidence-badge">
+                <span id="confidence-value">—</span>
+                <small>confidence</small>
+              </div>
+            </div>
+            <div class="confidence-track" aria-hidden="true">
+              <div class="confidence-fill" id="confidence-fill"></div>
+            </div>
+            <div class="probability-list" id="probability-list"></div>
+            <div class="review-callout" id="review-callout" hidden>Low confidence — check this photo.</div>
+            <div class="result-meta">
+              <span id="model-name">Model: —</span>
+              <span class="focus-note" id="focus-note" title="Box shows the detected cat or dog from a pretrained COCO detector, or Grad-CAM focus if no pet is detected.">Box: —</span>
+            </div>
+          </div>
+
+          <div class="result-error" id="result-error" role="alert" hidden></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">Module 10 · Oxford-IIIT Pet</footer>
+  </div>
+</body>
+</html>

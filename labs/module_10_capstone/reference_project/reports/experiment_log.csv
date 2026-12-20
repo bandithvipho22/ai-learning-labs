@@ -1,6 +1,0 @@
-run,timestamp_utc,model,dataset,image_size,batch_size,epochs,lr,val_accuracy,val_loss,test_accuracy,seconds,notes
-smoke,2026-12-17T09:02:04Z,smallcnn,synthetic,64,16,3,0.001,1,0.11495,1.0,3.31048,training run
-tune_01,2026-12-17T09:02:26Z,smallcnn,synthetic,48,16,2,0.003,1,0.0122013,,2.20402,random-search tuning trial
-tune_02,2026-12-17T09:02:28Z,smallcnn,synthetic,48,8,2,0.003,1,0.013382,,0.789943,random-search tuning trial
-tune_03,2026-12-17T09:02:31Z,smallcnn,synthetic,64,8,2,0.0005,1,0.25708,,0.865881,random-search tuning trial
-tune_04,2026-12-17T09:02:33Z,smallcnn,synthetic,48,8,2,0.003,1,0.0136871,,0.805,random-search tuning trial

@@ -6,9 +6,9 @@ import logging
 import time
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
-from serving.preprocessing import ImageDecodeError, ImageTooLargeError, decode_image_bytes
 
 from app.schemas import BatchPredictionResponse, PredictionResponse
+from serving.preprocessing import ImageDecodeError, ImageTooLargeError, decode_image_bytes
 
 logger = logging.getLogger("app.predict")
 

@@ -6,8 +6,9 @@ by torchvision into `data/`.
 
 ## Smoke path (default in tests and `make smoke`)
 
-`labs/lab_9_1_save_load/train_for_api.py --smoke` calls
-`labkit.make_synthetic_imagefolder` and writes:
+`python -m serving.train --smoke` (or Lab 9.1 in
+`labs/lab_9_1_save_load.ipynb`) calls `labkit.make_synthetic_imagefolder` and
+writes:
 
 ```text
 data/smoke_dataset/
@@ -24,11 +25,11 @@ data/smoke_dataset/
 ## Full path
 
 ```bash
-python labs/lab_9_1_save_load/train_for_api.py --download
+python -m serving.train --download
 ```
 
 This builds `data/pets_mini` with `labkit.prepare_pets_mini` (200 images per
-class by default). The script copies images into an ImageFolder layout; the
+class by default). The trainer copies images into an ImageFolder layout; the
 original download stays under `data/`.
 
 | Item | Value |
@@ -60,8 +61,8 @@ data/my_dataset/
 Then:
 
 ```bash
-python labs/lab_9_1_save_load/train_for_api.py --data data/my_dataset --out outputs/my_model
-MODEL_DIR=outputs/my_model python -m serving.smoke --model-dir outputs/my_model
+python -m serving.train --data data/my_dataset --out outputs/my_model
+python -m serving.smoke --model-dir outputs/my_model
 ```
 
 Class names are taken from the training folder in sorted order. Keep that order

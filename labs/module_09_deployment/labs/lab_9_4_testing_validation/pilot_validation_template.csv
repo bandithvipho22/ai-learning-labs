@@ -1,4 +1,0 @@
-image_id,split,source,label_true,label_pred,confidence,correct,reviewer,notes
-pilot_0001,pilot,phone_camera,cat,cat,0.93,true,A. Reviewer,clear indoor photo
-pilot_0002,pilot,phone_camera,dog,cat,0.58,false,A. Reviewer,low light; sent to review
-pilot_0003,pilot,scanner,dog,dog,0.88,true,B. Reviewer,paper print; slight blur

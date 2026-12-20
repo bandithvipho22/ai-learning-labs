@@ -18,6 +18,8 @@ module_10_capstone/*/outputs/*
 # Downloaded & synthetic datasets (preserve .gitkeep & committed fixtures)
 module_*/data/*
 !module_*/data/.gitkeep
+!module_03_dl_workflow/data/sample/
+!module_03_dl_workflow/data/sample/*
 !module_05_statistics/data/sample_predictions.csv
 module_10_capstone/*/data/*
 !module_10_capstone/*/data/.gitkeep

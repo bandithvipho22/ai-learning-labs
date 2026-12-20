@@ -34,13 +34,15 @@ The repository never commits the images. They are downloaded into
 
 ### How to download
 
-```bash
-python labs/lab_4_2_collection_labeling/build_dataset.py --per-class 200
-python -m imgprep.cli prepare-data --config configs/pets_binary.yaml
+You can download Oxford-IIIT Pet on demand via `imgprep.build.build_pets`:
+
+```python
+from imgprep.build import build_pets
+
+build_pets("data/pets_binary", download_root="data/downloads", per_class=200, download=True)
 ```
 
-Both commands need the network once. If the download fails, continue with
-`python -m imgprep.cli smoke`, which uses synthetic images only.
+This needs network access once. If offline, all notebooks and tests use `build_synthetic`, which requires no download.
 
 ## Synthetic images (tests, smoke, labs)
 
@@ -52,10 +54,10 @@ Both commands need the network once. If the download fails, continue with
 | Size | 40-200 PNGs at 64-96 px, a few megabytes |
 | Citation | Not applicable; cite this repository |
 
-Every test and the `imgprep.cli smoke` command use this source. It needs no
-network, finishes in seconds and can be faulty on purpose: the smoke run injects
-a corrupt file, an exact duplicate, a near-duplicate, a tiny image, a dark image
-and a blurry image. That is how the cleaning and quality paths are exercised.
+Every test and notebook uses this source by default. It needs no network,
+finishes in seconds, and can inject deliberate faults (`corrupt`, exact
+duplicate, near-duplicate, tiny, dark, and blurry) to exercise cleaning and
+quality checks.
 
 ## Labels file
 

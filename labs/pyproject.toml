@@ -5,7 +5,6 @@ description = "uv workspace root for the AI Models with Python lab repository"
 requires-python = ">=3.10"
 dependencies = [
     "labkit",
-    "image-folder-inspector",
     "dl-fundamentals-lab",
     "blueprint",
     "imgprep",
@@ -41,7 +40,6 @@ explicit = true
 
 [tool.uv.sources]
 labkit = { workspace = true }
-image-folder-inspector = { workspace = true }
 dl-fundamentals-lab = { workspace = true }
 blueprint = { workspace = true }
 imgprep = { workspace = true }
@@ -71,14 +69,13 @@ members = [
     "module_07_evaluation",
     "module_08_responsible_ai",
     "module_09_deployment",
-    "module_10_capstone/reference_project",
-    "module_10_capstone/student_template",
+    "module_10_capstone/final_project",
 ]
 
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-extend-exclude = ["course-materials", ".venv", "student_template", "**/outputs/**", "**/data/**"]
+extend-exclude = ["course-materials", ".venv", "**/outputs/**", "**/data/**"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
@@ -88,7 +85,6 @@ ignore = ["E501"]
 "**/labs/**" = ["E402"]
 "**/notebooks/**" = ["E402"]
 "**/debugging/broken/**" = ["F821", "F841", "E722"]
-"**/student_template/**" = ["F821", "F401"]
 
 [tool.ruff.format]
 quote-style = "double"

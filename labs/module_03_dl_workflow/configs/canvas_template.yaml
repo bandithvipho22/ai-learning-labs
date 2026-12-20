@@ -1,6 +1,5 @@
 # Empty problem canvas.
-# Fill every box, then run:
-#   python -m blueprint.cli canvas --canvas configs/canvas_template.yaml
+# Fill every box, then validate it in labs/lab_3_1_problem_definition.ipynb.
 # The validator names what is still missing. The template is expected to FAIL.
 
 project: ""

@@ -177,6 +177,45 @@ def find_near_duplicates(
     return duplicates
 
 
+def _inspect_file(
+    path: Path,
+    min_side: int,
+    near_threshold: int,
+    seen_exact: dict[str, Path],
+    accepted_hashes: list[tuple[Path, int]],
+) -> tuple[str, str, tuple[int, int] | None]:
+    """Check decode, size, exact hash, and dHash for one file.
+
+    Returns ``(reason, detail, dimensions)`` where ``reason == ""`` means keep.
+    """
+    ok, error = verify_image(path)
+    if not ok:
+        return "corrupt", error or "cannot decode", None
+
+    with Image.open(path) as image:
+        dimensions = image.size
+    if min(dimensions) < min_side:
+        return "too_small", f"{dimensions[0]}x{dimensions[1]} < {min_side}px", dimensions
+
+    digest = sha256(path)
+    if digest in seen_exact:
+        return "exact_duplicate", f"same bytes as {seen_exact[digest].name}", dimensions
+
+    hash_value = dhash(path)
+    for original_path, original_hash in accepted_hashes:
+        distance = dhash_distance(hash_value, original_hash)
+        if distance <= near_threshold:
+            return (
+                "near_duplicate",
+                f"dHash distance {distance} from {original_path.name}",
+                dimensions,
+            )
+
+    seen_exact[digest] = path
+    accepted_hashes.append((path, hash_value))
+    return "", "", dimensions
+
+
 def clean_dataset(
     raw_root: str | Path,
     dest: str | Path,
@@ -239,40 +278,9 @@ def clean_dataset(
         relative = (
             path.relative_to(destination).as_posix() if destination in path.parents else path.name
         )
-        ok, error = verify_image(path)
-        reason = ""
-        detail = ""
-        dimensions: tuple[int, int] | None = None
-        digest = ""
-        if not ok:
-            reason = "corrupt"
-            detail = error or "cannot decode"
-        else:
-            with Image.open(path) as image:
-                dimensions = image.size
-            if min(dimensions) < min_side:
-                reason = "too_small"
-                detail = f"{dimensions[0]}x{dimensions[1]} < {min_side}px"
-            else:
-                digest = sha256(path)
-                if digest in seen_exact:
-                    reason = "exact_duplicate"
-                    detail = f"same bytes as {seen_exact[digest].name}"
-                else:
-                    hash_value = dhash(path)
-                    match: tuple[Path, int] | None = None
-                    for original_path, original_hash in accepted_hashes:
-                        distance = dhash_distance(hash_value, original_hash)
-                        if distance <= near_threshold:
-                            match = (original_path, distance)
-                            break
-                    if match is not None:
-                        reason = "near_duplicate"
-                        detail = f"dHash distance {match[1]} from {match[0].name}"
-                    else:
-                        seen_exact[digest] = path
-                        accepted_hashes.append((path, hash_value))
-
+        reason, detail, dimensions = _inspect_file(
+            path, min_side, near_threshold, seen_exact, accepted_hashes
+        )
         if reason:
             reasons[reason] = reasons.get(reason, 0) + 1
             log.append(

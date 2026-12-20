@@ -36,8 +36,8 @@ cd labs
 uv sync --all-packages
 ```
 
-This creates `labs\.venv`, installs the shared `labkit` package, all ten module
-packages and the development tools. The first sync downloads the CUDA PyTorch
+This creates `labs\.venv`, installs the shared `labkit` package, the module and
+capstone packages, and the development tools. The first sync downloads the CUDA PyTorch
 wheel (about 2.4 GB) once, plus pytest, ruff, nbclient and ipykernel.
 
 Then run any lab from its module folder:
@@ -58,14 +58,14 @@ cd labs
 
 ```powershell
 cd labs
-uv sync --package image-folder-inspector
+uv sync --package dl-fundamentals-lab
 ```
 
 Package names:
 
 | Module | uv package |
 |---|---|
-| 1 | `image-folder-inspector` |
+| 1 | — (notebook-first, no package) |
 | 2 | `dl-fundamentals-lab` |
 | 3 | `blueprint` |
 | 4 | `imgprep` |

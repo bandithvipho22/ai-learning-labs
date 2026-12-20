@@ -304,30 +304,12 @@ def se_demo(
     Raises:
         ValueError: If an argument is invalid.
     """
-    sizes = [int(size) for size in sample_sizes]
-    if any(size < 1 for size in sizes):
-        raise ValueError("sample sizes must be positive")
     if repetitions < 2:
         raise ValueError("repetitions must be at least two")
-    generator = _generator(seed)
-    rows = []
-    for size in sizes:
-        if distribution == "exponential":
-            draws = generator.exponential(scale=1.0, size=(repetitions, size))
-            population_std = 1.0
-        elif distribution == "normal":
-            draws = generator.normal(loc=0.0, scale=1.0, size=(repetitions, size))
-            population_std = 1.0
-        else:
-            raise ValueError("distribution must be 'exponential' or 'normal'")
-        observed = float(draws.mean(axis=1).std(ddof=1))
-        theory = population_std / np.sqrt(size)
-        rows.append(
-            {
-                "sample_size": size,
-                "sd_of_means": observed,
-                "standard_error": theory,
-                "ratio": observed / theory,
-            }
-        )
-    return pd.DataFrame(rows)
+    means_by_size = clt_experiment(
+        distribution=distribution,
+        sample_sizes=sample_sizes,
+        n_samples=repetitions,
+        seed=seed,
+    )
+    return clt_summary(means_by_size, population_std=1.0)

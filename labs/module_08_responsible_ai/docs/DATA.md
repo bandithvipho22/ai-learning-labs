@@ -8,12 +8,10 @@ laptop.
 
 | Folder | Created by | Contents | Licence |
 |---|---|---|---|
-| `data/regularisation/` | `labs/lab_8_1_overfit_leakage/regularisation_ablation.py` | 2 classes x 40 images, train/val/test, 64 px PNG | repository code |
-| `data/regularisation_smoke/` | same lab with `--smoke` | 2 classes x 12 images, 48 px | repository code |
-| `data/leaky_demo/` | `labs/lab_8_1_overfit_leakage/leak_checks.py` | 36 images with planted duplicates, shared groups and label names in file names, plus `meta.csv` | repository code |
-| `data/` (train/val/test) | `labs/lab_8_2_imbalance_bias/imbalance_experiment.py` | 95/5 image folders and `meta.csv` with camera and lighting slices | repository code |
-| `data/smoke/` | the same lab with `--smoke` | smaller 95/5 dataset and `meta.csv` | repository code |
-| `data/privacy_demo/photo_with_gps.jpg` | `labs/lab_8_3_ethics_model_card/strip_exif.py` | demo JPEG with camera, author, timestamp and GPS EXIF | repository code |
+| `outputs/lab_8_1/reg_data/` | Lab 8.1 notebook | 2 classes x 24 images, train/val/test, 48 px PNG | repository code |
+| `outputs/lab_8_1/leaky_demo/` | Lab 8.1 notebook | 36 images with planted duplicates, shared groups and label names in file names, plus `meta.csv` | repository code |
+| `outputs/lab_8_2/imbalance_data/` | Lab 8.2 notebook | 95/5 image folders and `meta.csv` with camera and lighting slices | repository code |
+| `outputs/lab_8_3/privacy_demo/photo_with_gps.jpg` | Lab 8.3 notebook | demo JPEG with camera, author, timestamp and GPS EXIF | repository code |
 
 The synthetic images come from `labkit.make_synthetic_imagefolder` and
 `labkit.make_synthetic_image`. Each class has a different colour and shape, so

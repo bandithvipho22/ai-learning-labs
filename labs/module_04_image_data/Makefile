@@ -1,16 +1,14 @@
 PY ?= uv run python
-.PHONY: setup setup-ci check-env smoke test lint run-all clean
+.PHONY: setup check-env smoke test lint notebooks clean
 
 setup:
 	uv sync --all-packages
-	$(PY) -m pip install -e .
-
-setup-ci:
-	uv sync --all-packages
-	$(PY) -m pip install -e .
 
 check-env:
-	$(PY) -c "import torch; from labkit import describe_hardware; print(describe_hardware())"
+	$(PY) -c "from labkit import format_hardware; print(format_hardware())"
+
+smoke:
+	$(PY) -m pytest tests -q
 
 test:
 	$(PY) -m pytest tests -q
@@ -19,16 +17,8 @@ lint:
 	$(PY) -m ruff check .
 	$(PY) -m ruff format --check .
 
-smoke:
-	$(PY) -m imgprep.cli smoke
-
-run-all:
-	$(PY) labs/lab_4_1_image_representation/pixel_lab.py
-	$(PY) labs/lab_4_2_collection_labeling/build_dataset.py --smoke
-	$(PY) labs/lab_4_3_cleaning_splitting/clean_demo.py
-	$(PY) labs/lab_4_3_cleaning_splitting/split_demo.py
-	$(PY) labs/lab_4_4_transforms_augmentation/transforms_lab.py
-	$(PY) labs/lab_4_5_quality_checks/quality_demo.py
+notebooks:
+	$(PY) -m pytest tests/test_notebooks.py -q
 
 clean:
-	$(PY) -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('outputs', '.pytest_cache', '.ruff_cache')]"
+	$(PY) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('.pytest_cache', '.ruff_cache')]; [shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink() for p in pathlib.Path('outputs').glob('*') if p.name != '.gitkeep']"

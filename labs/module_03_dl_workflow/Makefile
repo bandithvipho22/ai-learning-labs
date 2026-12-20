@@ -1,16 +1,14 @@
 PY ?= uv run python
-.PHONY: setup setup-ci check-env smoke test lint run-all clean
+.PHONY: setup check-env smoke test lint notebooks clean
 
 setup:
 	uv sync --all-packages
-	$(PY) -m pip install -e .
-
-setup-ci:
-	uv sync --all-packages
-	$(PY) -m pip install -e .
 
 check-env:
-	$(PY) -c "import torch; from labkit import describe_hardware; print(describe_hardware())"
+	$(PY) -c "from labkit import format_hardware; print(format_hardware())"
+
+smoke:
+	$(PY) -m pytest tests -q
 
 test:
 	$(PY) -m pytest tests -q
@@ -19,14 +17,8 @@ lint:
 	$(PY) -m ruff check .
 	$(PY) -m ruff format --check .
 
-smoke:
-	$(PY) -m blueprint.cli smoke
-
-run-all:
-	$(PY) labs/lab_3_1_problem_definition/render_canvas.py
-	$(PY) labs/lab_3_2_data_strategy/agreement_report.py
-	$(PY) labs/lab_3_2_data_strategy/split_plan.py
-	$(PY) labs/lab_3_3_lifecycle/run_pipeline.py
+notebooks:
+	$(PY) -m pytest tests/test_notebooks.py -q
 
 clean:
-	$(PY) -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('outputs', '.pytest_cache', '.ruff_cache')]"
+	$(PY) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('.pytest_cache', '.ruff_cache')]; [shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink() for p in pathlib.Path('outputs').glob('*') if p.name != '.gitkeep']"

@@ -1,10 +1,4 @@
-"""High-level training pipeline used by the CLI and the lab scripts.
-
-``run_training`` ties together config, data, model, optimiser, batch-size
-probing, gradient accumulation, the reusable engine, test evaluation, figures
-and the standard ``run_summary.json``. Nothing here downloads unless the config
-explicitly asks for it.
-"""
+"""End to end training pipeline tying config, data, model, engine, and reporting."""
 
 from __future__ import annotations
 
@@ -34,15 +28,7 @@ logger = logging.getLogger(__name__)
 
 
 def build_model_for(config: RunConfig, bundle: data_module.DatasetBundle) -> nn.Module:
-    """Build the configured model for a dataset bundle.
-
-    Args:
-        config: Run configuration.
-        bundle: Dataset bundle with class names.
-
-    Returns:
-        A model on the CPU.
-    """
+    """Build the configured model sized to the dataset bundle."""
     return models.build_model(
         config.model,
         num_classes=bundle.num_classes,
@@ -57,7 +43,6 @@ def _probe_or_keep_batch(
     criterion: nn.Module,
     device: torch.device,
 ) -> int:
-    """Probe the requested batch size and return the largest that fits."""
     start = config.train.batch_size
     workers = data_module.resolve_num_workers(config.data)
     pin = device.type == "cuda"
@@ -71,19 +56,11 @@ def _probe_or_keep_batch(
             pin_memory=pin,
             seed=config.train.seed,
         )
-        return engine.trial_step(
-            model,
-            loader,
-            criterion,
-            device,
-            use_amp=config.train.amp,
-        )
+        return engine.trial_step(model, loader, criterion, device, use_amp=config.train.amp)
 
     batch, result = engine.probe_batch_size(trial, start=start, min_batch=1)
     if result is None:
-        raise RuntimeError(
-            "Even a batch size of 1 ran out of memory. Lower the image size or use a smaller model."
-        )
+        raise RuntimeError("Even batch size 1 ran out of memory; reduce image_size or model size.")
     if batch < start:
         logger.warning("Batch size reduced from %d to %d to fit in memory", start, batch)
     return batch
@@ -98,21 +75,7 @@ def run_training(
     write_plots: bool = True,
     write_summary: bool = True,
 ) -> dict[str, Any]:
-    """Train one configuration end to end.
-
-    Args:
-        config: Validated run configuration.
-        device: Optional device override (``cpu``, ``cuda``).
-        simulate_8gb: Cap CUDA memory as if the card had 8 GB.
-        init_checkpoint: Optional checkpoint loaded before training. This is how
-            Lab 6.6 continues a frozen feature-extraction stage with a
-            fine-tuning stage.
-        write_plots: Write learning-curve and confusion-matrix figures.
-        write_summary: Write ``run_summary.json`` and ``history.csv``.
-
-    Returns:
-        Dictionary with the summary, run folder, history and final metrics.
-    """
+    """Run training and test evaluation for a validated RunConfig."""
     started = time.perf_counter()
     set_seed(config.train.seed)
     chosen = get_device(device)
@@ -130,7 +93,8 @@ def run_training(
     model = build_model_for(config, bundle)
     if init_checkpoint is not None:
         engine.load_checkpoint(init_checkpoint, model)
-        logger.info("Initialised weights from %s", init_checkpoint)
+        logger.info("Initialized weights from %s", init_checkpoint)
+
     criterion = nn.CrossEntropyLoss(label_smoothing=config.train.label_smoothing)
     optimizer = models.build_optimizer(
         model,
@@ -146,21 +110,18 @@ def run_training(
         epochs=config.train.epochs,
         patience=config.train.scheduler_patience,
     )
-    # The batch-size probe performs a real forward/backward pass, so the model
-    # must already be on the target device. fit() also calls .to(device), which
-    # is harmless for an already-placed module.
+    # Move before probing so activation memory is measured on the target device.
     model.to(chosen)
 
-    micro_batch = config.train.batch_size
-    if config.train.auto_batch:
-        micro_batch = _probe_or_keep_batch(config, bundle, model, criterion, chosen)
+    micro_batch = (
+        _probe_or_keep_batch(config, bundle, model, criterion, chosen)
+        if config.train.auto_batch
+        else config.train.batch_size
+    )
     accumulation = gradient_accumulation_steps(config.train.batch_size, micro_batch)
     if accumulation > 1:
         logger.info(
-            "Effective batch %d = micro-batch %d x %d accumulation steps",
-            config.train.batch_size,
-            micro_batch,
-            accumulation,
+            "Effective batch %d = %d x %d", config.train.batch_size, micro_batch, accumulation
         )
 
     loaders = data_module.make_loaders(
@@ -190,16 +151,11 @@ def run_training(
     )
 
     test_metrics, predictions, targets = engine.evaluate(
-        model,
-        loaders["test"],
-        criterion,
-        chosen,
-        use_amp=config.train.amp,
-        return_predictions=True,
+        model, loaders["test"], criterion, chosen, use_amp=config.train.amp, return_predictions=True
     )
     assert predictions is not None and targets is not None
     peak = peak_memory_gb()
-    seconds = time.perf_counter() - started
+    seconds = round(time.perf_counter() - started, 3)
     metrics = {
         "best_val_loss": round(fit_result.best_val_loss, 6),
         "best_val_accuracy": round(fit_result.best_val_accuracy, 6),
@@ -207,22 +163,33 @@ def run_training(
         "test_accuracy": round(test_metrics.accuracy, 6),
         "best_epoch": fit_result.best_epoch,
     }
-    summary: dict[str, Any] = {
+    trainable_params = models.count_trainable_parameters(model)
+    total_params = models.count_parameters(model)
+    extra = {
         "run_name": config.run_name,
         "source": bundle.source,
         "class_names": bundle.class_names,
         "train_images": len(bundle.train),
         "val_images": len(bundle.val),
         "test_images": len(bundle.test),
-        "trainable_parameters": models.count_trainable_parameters(model),
-        "total_parameters": models.count_parameters(model),
         "micro_batch_size": micro_batch,
         "accumulation_steps": accumulation,
+        "trainable_parameters": trainable_params,
+        "total_parameters": total_params,
+        "best_epoch": fit_result.best_epoch,
         "stopped_early": fit_result.stopped_early,
+    }
+    summary: dict[str, Any] = {
+        **extra,
         "metrics": metrics,
         "history": fit_result.history,
+        "run_dir": str(run_dir),
+        "seconds": seconds,
+        "peak_memory_gb": peak,
+        "device": str(chosen),
+        "test_accuracy": metrics["test_accuracy"],
+        "best_val_accuracy": metrics["best_val_accuracy"],
     }
-    summary_path: Path | None = None
     if write_summary:
         summary_path = write_run_summary(
             run_dir,
@@ -232,23 +199,10 @@ def run_training(
             batch_size=config.train.batch_size,
             image_size=config.data.image_size,
             epochs=len(fit_result.history),
-            seconds=round(seconds, 3),
+            seconds=seconds,
             metrics=metrics,
             config=config.to_dict(),
-            extra={
-                "run_name": config.run_name,
-                "source": bundle.source,
-                "class_names": bundle.class_names,
-                "train_images": len(bundle.train),
-                "val_images": len(bundle.val),
-                "test_images": len(bundle.test),
-                "micro_batch_size": micro_batch,
-                "accumulation_steps": accumulation,
-                "trainable_parameters": models.count_trainable_parameters(model),
-                "total_parameters": models.count_parameters(model),
-                "best_epoch": fit_result.best_epoch,
-                "stopped_early": fit_result.stopped_early,
-            },
+            extra=extra,
         )
         summary["summary_path"] = str(summary_path)
         logger.info("Wrote run summary to %s", summary_path)
@@ -259,17 +213,10 @@ def run_training(
             matrix = viz.plot_confusion_matrix(
                 predictions, targets, bundle.class_names, run_dir / "confusion_matrix.png"
             )
-            logger.info("Figures: %s | %s", curves, matrix)
             summary["figures"] = [str(curves), str(matrix)]
 
-    summary["run_dir"] = str(run_dir)
-    summary["seconds"] = round(seconds, 3)
-    summary["peak_memory_gb"] = peak
-    summary["device"] = str(chosen)
-    summary["test_accuracy"] = metrics["test_accuracy"]
-    summary["best_val_accuracy"] = metrics["best_val_accuracy"]
     logger.info(
-        "Finished in %.1fs | test accuracy %.3f | peak memory %s GB",
+        "Finished in %.1fs | test acc %.3f | peak mem %s GB",
         seconds,
         metrics["test_accuracy"],
         peak,
@@ -289,22 +236,7 @@ def load_and_train(
     run_name: str | None = None,
     output_dir: str | None = None,
 ) -> dict[str, Any]:
-    """Load a YAML file, apply optional overrides and train.
-
-    Args:
-        config_path: YAML path.
-        smoke: Shrink the config to a synthetic CPU run.
-        device: Optional device override.
-        simulate_8gb: Cap CUDA memory to an 8 GB card.
-        epochs: Optional epoch override.
-        batch_size: Optional effective batch override.
-        image_size: Optional image-size override.
-        run_name: Optional run folder name.
-        output_dir: Optional output parent folder.
-
-    Returns:
-        The :func:`run_training` result dictionary.
-    """
+    """Load a YAML config, apply overrides, and execute run_training."""
     config = load_config(config_path)
     if smoke:
         config = smoke_override(config)

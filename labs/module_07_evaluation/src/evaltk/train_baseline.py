@@ -1,19 +1,4 @@
-"""Train a small baseline and write ``predictions.npz`` for the report.
-
-Two modes:
-
-``--smoke``
-    No dataset and no training. It writes deterministic synthetic predictions so
-    you can check the evaluation pipeline in seconds.
-Full mode
-    Trains a SmallCNN or a ResNet-18 head on ``data/pets_mini`` (CPU or GPU),
-    measures test accuracy, inference time and model size, then writes the
-    prediction archive and ``run_summary.json``.
-
-The full path is designed for one 8 GB GPU: mixed precision on CUDA, batch 32
-with automatic out-of-memory back-off, image size 160 and ``num_workers=0`` on
-Windows.
-"""
+"""Baseline trainer and synthetic prediction smoke exporter for Module 7."""
 
 from __future__ import annotations
 
@@ -43,7 +28,7 @@ DEFAULT_OUT = MODULE_ROOT / "outputs" / "resnet18"
 
 
 class SmallCNN:
-    """Small convolutional baseline; defined without importing torch at module load."""
+    """Lightweight convolutional baseline constructed with deferred torch import."""
 
     def __new__(cls, num_classes: int) -> Any:
         import torch.nn as nn
@@ -72,11 +57,16 @@ class SmallCNN:
         return _SmallCNN()
 
 
+def nn_linear(in_features: int, out_features: int) -> Any:
+    """Create a linear layer while keeping module level torch import optional."""
+    import torch.nn as nn
+
+    return nn.Linear(in_features, out_features)
+
+
 def _build_model(architecture: str, num_classes: int, pretrained: bool) -> Any:
-    """Create the requested model with a fresh classifier head."""
     if architecture == "smallcnn":
         return SmallCNN(num_classes)
-
     from torchvision import models
 
     weights = models.ResNet18_Weights.DEFAULT if pretrained else None
@@ -87,29 +77,34 @@ def _build_model(architecture: str, num_classes: int, pretrained: bool) -> Any:
     return model
 
 
-def nn_linear(in_features: int, out_features: int) -> Any:
-    """Create a linear layer without importing torch at module import time."""
-    import torch.nn as nn
-
-    return nn.Linear(in_features, out_features)
-
-
 def _loaders(data: Path, image_size: int, batch_size: int) -> tuple[Any, Any, Any]:
-    """Build train, validation and test loaders with safe Windows defaults."""
     from torch.utils.data import DataLoader
     from torchvision import datasets, transforms
 
     normalize = transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-    transform = transforms.Compose(
+    tf = transforms.Compose(
         [transforms.Resize((image_size, image_size)), transforms.ToTensor(), normalize]
     )
-    train_dataset = datasets.ImageFolder(data / "train", transform=transform)
-    val_dataset = datasets.ImageFolder(data / "val", transform=transform)
-    test_dataset = datasets.ImageFolder(data / "test", transform=transform)
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
-    test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
-    return train_loader, val_loader, test_loader
+    return (
+        DataLoader(
+            datasets.ImageFolder(data / "train", transform=tf),
+            batch_size=batch_size,
+            shuffle=True,
+            num_workers=0,
+        ),
+        DataLoader(
+            datasets.ImageFolder(data / "val", transform=tf),
+            batch_size=batch_size,
+            shuffle=False,
+            num_workers=0,
+        ),
+        DataLoader(
+            datasets.ImageFolder(data / "test", transform=tf),
+            batch_size=batch_size,
+            shuffle=False,
+            num_workers=0,
+        ),
+    )
 
 
 def _probe_batch(
@@ -121,15 +116,12 @@ def _probe_batch(
     criterion: Any,
     precision: Any,
 ) -> float:
-    """Run one forward and backward pass to test whether a batch fits."""
     from torch.utils.data import DataLoader
 
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=0)
     images, targets = next(iter(loader))
-    images = images.to(device)
-    targets = targets.to(device)
+    images, targets = images.to(device), targets.to(device)
     optimizer.zero_grad(set_to_none=True)
-
     with precision.autocast():
         loss = criterion(model(images), targets)
     loss.backward()
@@ -146,14 +138,11 @@ def _train_epoch(
     scaler: Any,
     precision: Any,
 ) -> float:
-    """Train for one epoch and return the mean loss."""
-
     model.train()
     total_loss = 0.0
     total_rows = 0
     for images, targets in loader:
-        images = images.to(device)
-        targets = targets.to(device)
+        images, targets = images.to(device), targets.to(device)
         optimizer.zero_grad(set_to_none=True)
         with precision.autocast():
             loss = criterion(model(images), targets)
@@ -165,48 +154,37 @@ def _train_epoch(
     return total_loss / max(total_rows, 1)
 
 
-def _predict(
-    model: Any,
-    loader: Any,
-    device: Any,
-) -> tuple[np.ndarray, np.ndarray, float]:
-    """Return probabilities, integer labels and milliseconds per image."""
+def _predict(model: Any, loader: Any, device: Any) -> tuple[np.ndarray, np.ndarray, float]:
     import torch
 
     model.eval()
-    probability_batches = []
-    label_batches = []
+    prob_batches, label_batches = [], []
     rows = 0
     started = time.perf_counter()
     with torch.no_grad():
         for images, targets in loader:
-            images = images.to(device)
-            logits = model(images)
-            probability_batches.append(torch.softmax(logits, dim=1).cpu().numpy())
+            logits = model(images.to(device))
+            prob_batches.append(torch.softmax(logits, dim=1).cpu().numpy())
             label_batches.append(targets.numpy())
             rows += len(targets)
     elapsed = time.perf_counter() - started
-    probabilities = np.concatenate(probability_batches, axis=0)
-    labels = np.concatenate(label_batches, axis=0)
-    milliseconds = elapsed / max(rows, 1) * 1000.0
-    return probabilities, labels, milliseconds
+    return (
+        np.concatenate(prob_batches, axis=0),
+        np.concatenate(label_batches, axis=0),
+        elapsed / max(rows, 1) * 1000.0,
+    )
 
 
 def _accuracy(labels: np.ndarray, probabilities: np.ndarray) -> float:
-    """Accuracy from integer labels and a probability matrix."""
     return float(np.mean(np.argmax(probabilities, axis=1) == labels))
 
 
 def _model_size_mb(model: Any) -> float:
-    """Sum the bytes of parameters and buffers."""
-    total = 0
-    for tensor in list(model.parameters()) + list(model.buffers()):
-        total += tensor.numel() * tensor.element_size()
+    total = sum(t.numel() * t.element_size() for t in [*model.parameters(), *model.buffers()])
     return round(total / (1024 * 1024), 3)
 
 
 def _run_smoke(args: argparse.Namespace) -> int:
-    """Write synthetic predictions without touching a dataset."""
     out = args.out
     predictions = make_synthetic_predictions(n_per_class=40, classes=("cat", "dog"), seed=args.seed)
     path = save_predictions(
@@ -233,15 +211,14 @@ def _run_smoke(args: argparse.Namespace) -> int:
 
 
 def _run_full(args: argparse.Namespace) -> int:
-    """Train a baseline on mini pets and evaluate it once."""
     import torch
     import torch.nn as nn
+    from labkit import resolve_precision
 
     data = args.data
     if args.prepare:
         from labkit import prepare_pets_mini
 
-        logger.info("Preparing mini pets in %s (network required)", data)
         prepare_pets_mini(
             dest=data,
             download_root=data.parent,
@@ -252,57 +229,41 @@ def _run_full(args: argparse.Namespace) -> int:
         )
     for split in ("train", "val", "test"):
         if not (data / split).is_dir():
-            logger.error(
-                "Missing %s. Run with --prepare once (network), or prepare it with "
-                "python -m evaltk.train_baseline --prepare.",
-                data / split,
-            )
+            logger.error("Missing %s; pass --prepare first.", data / split)
             return 2
 
     set_seed(args.seed)
     device = get_device()
-    logger.info("Device: %s", device)
     started = time.perf_counter()
 
     scratch_train, _, _ = _loaders(data, args.image_size, args.batch_size)
     classes = list(scratch_train.dataset.classes)
     model = _build_model(args.arch, len(classes), args.pretrained).to(device)
-
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
-    from labkit import resolve_precision
-
     precision = resolve_precision("auto", device)
     scaler = precision.grad_scaler()
 
-    probe_dataset = scratch_train.dataset
     batch_size, result = auto_batch_size(
         lambda size: _probe_batch(
-            model,
-            probe_dataset,
-            device,
-            size,
-            optimizer,
-            criterion,
-            precision,
+            model, scratch_train.dataset, device, size, optimizer, criterion, precision
         ),
         start=args.batch_size,
     )
     if result is None:
-        logger.error("Could not run even a batch size of 1; check memory.")
+        logger.error("Could not run even batch size 1; check memory.")
         return 2
-    logger.info("Using batch size %d", batch_size)
 
     train_loader, val_loader, test_loader = _loaders(data, args.image_size, batch_size)
     for epoch in range(1, args.epochs + 1):
         loss = _train_epoch(model, train_loader, device, optimizer, criterion, scaler, precision)
-        val_probabilities, val_labels, _ = _predict(model, val_loader, device)
+        val_probs, val_labels, _ = _predict(model, val_loader, device)
         logger.info(
-            "Epoch %d/%d: loss %.4f, validation accuracy %.4f",
+            "Epoch %d/%d: loss %.4f, val_acc %.4f",
             epoch,
             args.epochs,
             loss,
-            _accuracy(val_labels, val_probabilities),
+            _accuracy(val_labels, val_probs),
         )
 
     probabilities, labels, milliseconds = _predict(model, test_loader, device)
@@ -312,7 +273,7 @@ def _run_full(args: argparse.Namespace) -> int:
     meta = {
         "model": f"{args.arch} baseline",
         "architecture": args.arch,
-        "parameters": int(sum(parameter.numel() for parameter in model.parameters())),
+        "parameters": int(sum(p.numel() for p in model.parameters())),
         "ms_per_image": round(milliseconds, 3),
         "size_mb": _model_size_mb(model),
         "source": str(data),
@@ -321,11 +282,10 @@ def _run_full(args: argparse.Namespace) -> int:
         "seed": args.seed,
         "pretrained": bool(args.pretrained),
     }
-    out = args.out
     prediction_path = save_predictions(
-        out / "predictions.npz",
-        y_true=np.asarray([classes[index] for index in labels]),
-        y_pred=np.asarray([classes[index] for index in predicted]),
+        args.out / "predictions.npz",
+        y_true=np.asarray([classes[i] for i in labels]),
+        y_pred=np.asarray([classes[i] for i in predicted]),
         probs=probabilities,
         classes=classes,
         files=files,
@@ -333,7 +293,7 @@ def _run_full(args: argparse.Namespace) -> int:
     )
     seconds = round(time.perf_counter() - started, 2)
     write_run_summary(
-        out,
+        args.out,
         device=str(device),
         gpu_name=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
         peak_memory_gb=peak_memory_gb(),
@@ -345,19 +305,13 @@ def _run_full(args: argparse.Namespace) -> int:
         config=vars(args),
         extra={"predictions": str(prediction_path), "classes": classes},
     )
-    logger.info("Test accuracy %.4f in %.1f s", test_accuracy, seconds)
-    logger.info("Predictions: %s", prediction_path)
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Create the parser for the baseline trainer."""
+    """Create CLI parser for training or exporting smoke predictions."""
     parser = argparse.ArgumentParser(
-        prog="python -m evaltk.train_baseline",
-        description=(
-            "Train a SmallCNN or ResNet-18 head on mini pets and write predictions.npz, "
-            "or use --smoke for synthetic predictions without a dataset."
-        ),
+        prog="python -m evaltk.train_baseline", description="Baseline trainer."
     )
     parser.add_argument("--data", type=Path, default=MODULE_ROOT / "data" / "pets_mini")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -367,34 +321,22 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--image-size", type=int, default=160)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument(
-        "--pretrained",
-        action="store_true",
-        help="Start ResNet-18 from ImageNet weights (downloads weights).",
-    )
-    parser.add_argument("--prepare", action="store_true", help="Download and build mini pets.")
-    parser.add_argument(
-        "--per-class", type=int, default=60, help="Images per class when preparing."
-    )
-    parser.add_argument("--smoke", action="store_true", help="Synthetic predictions, no training.")
-    parser.add_argument(
-        "--simulate-8gb",
-        action="store_true",
-        help="Cap CUDA memory as if the GPU had 8 GB (for authors testing the budget).",
-    )
+    parser.add_argument("--pretrained", action="store_true", help="Load ImageNet weights.")
+    parser.add_argument("--prepare", action="store_true", help="Download and split mini pets.")
+    parser.add_argument("--per-class", type=int, default=60, help="Images per class.")
+    parser.add_argument("--smoke", action="store_true", help="Write synthetic predictions only.")
+    parser.add_argument("--simulate-8gb", action="store_true", help="Cap CUDA memory to 8 GB.")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the baseline trainer or the synthetic smoke path."""
+    """Parse arguments and run baseline training or synthetic smoke export."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     args = build_parser().parse_args(argv)
     if args.simulate_8gb:
         simulate_memory_limit(8.0)
     args.out.mkdir(parents=True, exist_ok=True)
-    if args.smoke:
-        return _run_smoke(args)
-    return _run_full(args)
+    return _run_smoke(args) if args.smoke else _run_full(args)
 
 
 if __name__ == "__main__":

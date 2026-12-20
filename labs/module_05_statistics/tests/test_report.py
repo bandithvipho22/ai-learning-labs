@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-from imgstats.cli import main
 from imgstats.report import build_report
 
 
@@ -46,19 +45,3 @@ def test_report_limit_reduces_rows(synthetic_dataset: Path, tmp_path: Path) -> N
 def test_report_rejects_missing_dataset(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         build_report(tmp_path / "missing", tmp_path / "reports")
-
-
-def test_cli_smoke_runs_end_to_end(tmp_path: Path) -> None:
-    assert main(["smoke", "--out", str(tmp_path / "smoke"), "--per-class", "6"]) == 0
-    report = tmp_path / "smoke" / "eda_report.md"
-    assert report.is_file()
-    text = report.read_text(encoding="utf-8")
-    assert "Exploratory data analysis" in text
-    assert "synthetic images" in text
-    assert len(list((tmp_path / "smoke" / "figures").glob("*.png"))) == 5
-
-
-def test_cli_report_smoke_creates_data(tmp_path: Path) -> None:
-    out = tmp_path / "report"
-    assert main(["report", "--smoke", "--out", str(out), "--data", str(out / "absent")]) == 0
-    assert (out / "eda_report.md").is_file()

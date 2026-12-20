@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-import logging
 from typing import Any
 
 import torch
 from torch import nn
-
-logger = logging.getLogger(__name__)
 
 
 def trace_shapes(
@@ -151,38 +148,3 @@ def format_parameter_table(rows: list[dict[str, Any]], title: str = "") -> str:
     lines.extend(render(line) for line in body)
     lines.append(f"Total parameters: {sum(int(row['parameters']) for row in rows):,}")
     return "\n".join(lines)
-
-
-def model_summary(
-    model: nn.Module,
-    input_size: tuple[int, int, int, int] = (1, 3, 32, 32),
-) -> str:
-    """Return a torchinfo summary, or a parameter table when it is missing.
-
-    ``torchinfo`` is an optional developer convenience and is deliberately not
-    a project dependency. The lab always works without it.
-
-    Args:
-        model: Model to describe.
-        input_size: Example input shape, including the batch dimension.
-
-    Returns:
-        Human-readable summary text.
-    """
-    try:
-        from torchinfo import summary
-    except ImportError:
-        logger.info("torchinfo is not installed; using the built-in parameter table.")
-        return format_parameter_table(parameter_table(model), title=type(model).__name__)
-
-    try:
-        stats = summary(
-            model,
-            input_size=input_size,
-            col_names=("input_size", "output_size", "num_params", "trainable"),
-            verbose=0,
-        )
-        return str(stats)
-    except Exception as exc:  # pragma: no cover - depends on the optional package
-        logger.warning("torchinfo failed (%s); using the built-in table.", exc)
-        return format_parameter_table(parameter_table(model), title=type(model).__name__)

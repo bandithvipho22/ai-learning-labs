@@ -235,18 +235,19 @@ def compare_annotators(
         if (frame["label"].astype(str).str.strip() == "").any():
             raise ValueError(f"Annotator {name} contains an empty label")
     labels_a, labels_b = align_annotations(annotator_a, annotator_b)
+    observed = percent_agreement(labels_a, labels_b)
     kappa = cohen_kappa(labels_a, labels_b)
     band, action = interpret_kappa(kappa)
     logger.info(
         "Compared %d items: agreement %.2f, kappa %.3f (%s)",
         len(labels_a),
-        percent_agreement(labels_a, labels_b),
+        observed,
         kappa,
         band,
     )
     return AgreementResult(
         n_items=len(labels_a),
-        percent_agreement=percent_agreement(labels_a, labels_b),
+        percent_agreement=observed,
         kappa=kappa,
         interpretation=band,
         action=action,

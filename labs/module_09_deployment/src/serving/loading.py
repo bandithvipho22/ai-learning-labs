@@ -1,19 +1,11 @@
-"""Save and rebuild a PyTorch model from ``state_dict`` plus metadata.
-
-A checkpoint is not enough. The class order, input size and normalisation
-values are part of the model contract. This module stores them in
-``model_meta.json`` next to ``model.pt`` and refuses to load an incomplete
-metadata file.
-
-The loader uses ``torch.load(..., weights_only=True)``. That option refuses
-pickled Python objects, which makes loading an untrusted file much safer. Only
-load checkpoints from sources you trust anyway.
-"""
+"""Load and save serving checkpoints with validated metadata."""
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Sequence
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -38,20 +30,10 @@ REQUIRED_META_KEYS = (
 
 
 class SmallCNN(nn.Module):
-    """Three convolution blocks and a linear classifier.
-
-    The model is small enough for a CPU test and still learns the synthetic
-    images used in the labs. Input shape is ``(N, 3, H, W)`` with any ``H`` and
-    ``W`` of at least 8 pixels; adaptive pooling fixes the classifier input.
-    """
+    """Small convolutional classifier for CPU friendly labs."""
 
     def __init__(self, num_classes: int = 2, dropout: float = 0.1) -> None:
-        """Build the layers.
-
-        Args:
-            num_classes: Number of output logits.
-            dropout: Dropout probability before the linear layer.
-        """
+        """Build the convolution and classifier layers."""
         super().__init__()
         if num_classes < 1:
             raise ValueError("num_classes must be positive")
@@ -81,18 +63,7 @@ class SmallCNN(nn.Module):
 
 
 def build_model(architecture: str, num_classes: int) -> nn.Module:
-    """Rebuild the architecture named in the metadata.
-
-    Args:
-        architecture: ``small_cnn`` or ``resnet18``.
-        num_classes: Number of output classes.
-
-    Returns:
-        A randomly initialised model. Load a ``state_dict`` into it next.
-
-    Raises:
-        ValueError: If the architecture is not supported.
-    """
+    """Build a model from the architecture name."""
     if num_classes < 1:
         raise ValueError("num_classes must be positive")
     if architecture == "small_cnn":
@@ -109,19 +80,7 @@ def build_model(architecture: str, num_classes: int) -> nn.Module:
 
 
 def validate_meta(meta: dict[str, Any]) -> dict[str, Any]:
-    """Validate the model metadata contract.
-
-    Args:
-        meta: Parsed ``model_meta.json``.
-
-    Returns:
-        The same dictionary.
-
-    Raises:
-        ValueError: If a required key is missing, classes are empty or
-            duplicated, the image size is invalid, or mean/std do not have
-            three numeric values.
-    """
+    """Validate and return model metadata."""
     if not isinstance(meta, dict):
         raise ValueError("model metadata must be a mapping")
     missing = [key for key in REQUIRED_META_KEYS if key not in meta]
@@ -135,13 +94,13 @@ def validate_meta(meta: dict[str, Any]) -> dict[str, Any]:
     if len(set(classes)) != len(classes):
         raise ValueError("class names must be unique")
     image_size = meta["image_size"]
-    if not isinstance(image_size, int) or image_size < 8:
+    if isinstance(image_size, bool) or not isinstance(image_size, int) or image_size < 8:
         raise ValueError("image_size must be an integer of at least 8")
     for key in ("mean", "std"):
         values = meta[key]
         if not isinstance(values, list) or len(values) != 3:
             raise ValueError(f"{key} must be a list of three numbers")
-        if any(not isinstance(value, (int, float)) for value in values):
+        if any(isinstance(value, bool) or not isinstance(value, (int, float)) for value in values):
             raise ValueError(f"{key} must contain numbers")
         if key == "std" and any(float(value) <= 0 for value in values):
             raise ValueError("std values must be positive")
@@ -155,14 +114,11 @@ def validate_meta(meta: dict[str, Any]) -> dict[str, Any]:
 
 
 def load_meta(model_dir: str | Path) -> dict[str, Any]:
-    """Read and validate ``model_meta.json`` from a model folder."""
-    import json
-
+    """Read and validate model metadata from a model folder."""
     path = Path(model_dir) / META_NAME
     if not path.exists():
         raise FileNotFoundError(f"model metadata not found: {path}")
-    with path.open("r", encoding="utf-8") as handle:
-        meta = json.load(handle)
+    meta = json.loads(path.read_text(encoding="utf-8"))
     return validate_meta(meta)
 
 
@@ -172,17 +128,7 @@ def save_model(
     meta: dict[str, Any],
     checkpoint_name: str = CHECKPOINT_NAME,
 ) -> dict[str, Path]:
-    """Write ``state_dict`` and metadata into a model folder.
-
-    Args:
-        model: Trained model. Weights are copied to CPU before saving.
-        model_dir: Destination folder, created when missing.
-        meta: Metadata mapping; validated before writing.
-        checkpoint_name: Checkpoint file name.
-
-    Returns:
-        Dictionary with ``checkpoint`` and ``meta`` paths.
-    """
+    """Write model weights and metadata to a model folder."""
     validate_meta(meta)
     destination = Path(model_dir)
     destination.mkdir(parents=True, exist_ok=True)
@@ -204,21 +150,7 @@ def load_model(
     device: str | torch.device = "cpu",
     checkpoint_name: str = CHECKPOINT_NAME,
 ) -> tuple[nn.Module, dict[str, Any], Path]:
-    """Rebuild a model and load its weights safely.
-
-    Args:
-        model_dir: Folder containing the checkpoint and metadata.
-        device: Target device string or ``torch.device``.
-        checkpoint_name: Checkpoint file name.
-
-    Returns:
-        Tuple ``(model, meta, checkpoint_path)``. The model is in evaluation
-        mode and ready for inference.
-
-    Raises:
-        FileNotFoundError: If either file is missing.
-        RuntimeError: If the state dict does not match the architecture.
-    """
+    """Rebuild a model and load its weights safely."""
     folder = Path(model_dir)
     meta = load_meta(folder)
     checkpoint_path = folder / checkpoint_name
@@ -233,13 +165,14 @@ def load_model(
         raise RuntimeError(
             f"checkpoint does not match architecture {meta['architecture']!r}: {error}"
         ) from error
-    model.to(torch.device(device))
+    target_device = torch.device(device)
+    model.to(target_device)
     model.eval()
     logger.info(
         "Loaded %s from %s (%s, %d classes)",
         meta["architecture"],
         checkpoint_path,
-        device,
+        target_device,
         len(meta["classes"]),
     )
     return model, meta, checkpoint_path
@@ -255,23 +188,7 @@ def default_meta(
     model_name: str = "image-classifier",
     training_date: str | None = None,
 ) -> dict[str, Any]:
-    """Build a complete metadata mapping with sensible defaults.
-
-    Args:
-        classes: Ordered class names. The order is the model's output order.
-        image_size: Square input side length.
-        architecture: ``small_cnn`` or ``resnet18``.
-        version: Model version string.
-        mean: Per-channel normalisation mean.
-        std: Per-channel normalisation standard deviation.
-        model_name: Human-readable name.
-        training_date: ISO date; defaults to today in UTC.
-
-    Returns:
-        Metadata dictionary ready for :func:`validate_meta`.
-    """
-    from datetime import datetime, timezone
-
+    """Build and validate metadata with sensible defaults."""
     created = training_date or datetime.now(timezone.utc).date().isoformat()
     return validate_meta(
         {
@@ -290,5 +207,5 @@ def default_meta(
 
 
 def checkpoint_sha256(path: str | Path) -> str:
-    """Return the SHA-256 digest of a checkpoint or metadata file."""
+    """Return the SHA256 digest of a file."""
     return sha256_file(path)

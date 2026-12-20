@@ -1,23 +1,4 @@
-"""Prediction storage and deterministic synthetic predictions.
-
-A prediction file is a compressed ``.npz`` archive with these arrays:
-
-``y_true``
-    True class name per row.
-``y_pred``
-    Predicted class name per row (optional; the argmax of ``probs`` is used).
-``probs``
-    Array of shape ``(n, k)`` with one probability per class and row.
-``classes``
-    Class names in probability-column order.
-``files``
-    Optional image paths used by the error gallery.
-``meta_json``
-    Optional JSON object with model name, parameter count, timing and size.
-
-Keeping one small reader and writer here makes every lab and test use the same
-format.
-"""
+"""Prediction archive serialization and synthetic test prediction generators."""
 
 from __future__ import annotations
 
@@ -33,24 +14,12 @@ logger = logging.getLogger(__name__)
 
 
 def _string_array(values: list[str]) -> np.ndarray:
-    """Create a fixed-width Unicode array; ``np.savez`` rejects object arrays."""
     return np.asarray([str(value) for value in values], dtype=str)
 
 
 @dataclass
 class PredictionSet:
-    """Predictions for one model on one test set.
-
-    Attributes:
-        y_true: True class names.
-        y_pred: Predicted class names.
-        probs: Probability matrix with shape ``(n, len(classes))``.
-        classes: Class names in probability-column order.
-        files: Image paths, one per row. Synthetic runs use descriptive names
-            that do not exist on disk; the error gallery then draws a placeholder.
-        meta: Model metadata such as parameters, milliseconds per image and
-            size in megabytes.
-    """
+    """Validated predictions, class probabilities, file paths, and model metadata."""
 
     y_true: np.ndarray
     y_pred: np.ndarray
@@ -76,8 +45,7 @@ class PredictionSet:
             raise ValueError("probs has a different number of columns than classes")
         if len(set(self.classes)) != len(self.classes):
             raise ValueError("class names must be unique")
-        unknown = set(self.y_true) | set(self.y_pred)
-        unknown -= set(self.classes)
+        unknown = (set(self.y_true) | set(self.y_pred)) - set(self.classes)
         if unknown:
             raise ValueError(f"labels not present in classes: {sorted(unknown)}")
         if not self.files:
@@ -90,34 +58,34 @@ class PredictionSet:
             raise ValueError("probs must lie between 0 and 1")
 
     def __len__(self) -> int:
-        """Return the number of rows."""
+        """Return total number of evaluated samples."""
         return int(len(self.y_true))
 
     @property
     def class_to_index(self) -> dict[str, int]:
-        """Map class name to probability-column index."""
+        """Map class names to column indices in probs."""
         return {name: index for index, name in enumerate(self.classes)}
 
     def true_indices(self) -> np.ndarray:
-        """Return integer class ids for the true labels."""
+        """Return integer class indices matching y_true."""
         mapping = self.class_to_index
         return np.asarray([mapping[name] for name in self.y_true], dtype=int)
 
     def pred_indices(self) -> np.ndarray:
-        """Return integer class ids for the predicted labels."""
+        """Return integer class indices matching y_pred."""
         mapping = self.class_to_index
         return np.asarray([mapping[name] for name in self.y_pred], dtype=int)
 
     def correct(self) -> np.ndarray:
-        """Return 0/1 correctness flags."""
+        """Return binary correctness indicators matching y_true and y_pred."""
         return (self.y_true == self.y_pred).astype(int)
 
     def confidence(self) -> np.ndarray:
-        """Return the probability assigned to the predicted class."""
+        """Return predicted probability assigned to the winning class per sample."""
         return np.asarray(self.probs[np.arange(len(self)), self.pred_indices()], dtype=float)
 
     def true_probability(self) -> np.ndarray:
-        """Return the probability assigned to the true class."""
+        """Return predicted probability assigned to the true class per sample."""
         return np.asarray(self.probs[np.arange(len(self)), self.true_indices()], dtype=float)
 
 
@@ -131,48 +99,24 @@ def save_predictions(
     files: list[str] | None = None,
     meta: dict[str, Any] | None = None,
 ) -> Path:
-    """Write a prediction archive.
-
-    Args:
-        path: Destination ``.npz`` path.
-        y_true: True class names.
-        y_pred: Predicted class names.
-        probs: Probability matrix with shape ``(n, k)``.
-        classes: Class names in column order.
-        files: Optional image paths.
-        meta: Optional JSON-serialisable model metadata.
-
-    Returns:
-        The written path.
-    """
+    """Save predictions and metadata to a compressed npz archive."""
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     rows = len(np.asarray(y_true))
-    payload: dict[str, Any] = {
-        "y_true": _string_array(list(y_true)),
-        "y_pred": _string_array(list(y_pred)),
-        "probs": np.asarray(probs, dtype=float),
-        "classes": _string_array(classes),
-        "files": _string_array(files or [f"row_{i:05d}.png" for i in range(rows)]),
-        "meta_json": np.asarray(json.dumps(meta or {})),
-    }
-    np.savez_compressed(destination, **payload)
+    np.savez_compressed(
+        destination,
+        y_true=_string_array(list(y_true)),
+        y_pred=_string_array(list(y_pred)),
+        probs=np.asarray(probs, dtype=float),
+        classes=_string_array(classes),
+        files=_string_array(files or [f"row_{i:05d}.png" for i in range(rows)]),
+        meta_json=np.asarray(json.dumps(meta or {})),
+    )
     return destination
 
 
 def load_predictions(path: str | Path) -> PredictionSet:
-    """Read a prediction archive written by :func:`save_predictions`.
-
-    Args:
-        path: ``.npz`` path.
-
-    Returns:
-        A validated :class:`PredictionSet`.
-
-    Raises:
-        FileNotFoundError: If the file does not exist.
-        ValueError: If required arrays are missing or inconsistent.
-    """
+    """Read and validate a prediction archive from disk."""
     source = Path(path)
     if not source.is_file():
         raise FileNotFoundError(f"prediction file not found: {source}")
@@ -180,29 +124,26 @@ def load_predictions(path: str | Path) -> PredictionSet:
         if "probs" not in archive or "y_true" not in archive:
             raise ValueError("prediction archive needs at least y_true and probs")
         probs = np.asarray(archive["probs"], dtype=float)
-        y_true = [str(value) for value in archive["y_true"].tolist()]
+        y_true = [str(v) for v in archive["y_true"].tolist()]
         classes = (
-            [str(value) for value in archive["classes"].tolist()]
+            [str(v) for v in archive["classes"].tolist()]
             if "classes" in archive
             else sorted(set(y_true))
         )
-        if "y_pred" in archive:
-            y_pred = [str(value) for value in archive["y_pred"].tolist()]
-        else:
-            indices = np.argmax(probs, axis=1)
-            y_pred = [classes[int(index)] for index in indices]
-        files = [str(value) for value in archive["files"].tolist()] if "files" in archive else []
+        y_pred = (
+            [str(v) for v in archive["y_pred"].tolist()]
+            if "y_pred" in archive
+            else [classes[int(i)] for i in np.argmax(probs, axis=1)]
+        )
+        files = [str(v) for v in archive["files"].tolist()] if "files" in archive else []
         meta: dict[str, Any] = {}
-        if "meta_json" in archive:
-            raw = archive["meta_json"]
-            text = str(raw.item()) if raw.size == 1 else "{}"
+        if "meta_json" in archive and archive["meta_json"].size == 1:
             try:
-                loaded = json.loads(text)
+                loaded = json.loads(str(archive["meta_json"].item()))
+                if isinstance(loaded, dict):
+                    meta = loaded
             except json.JSONDecodeError:
                 logger.warning("Ignoring unreadable meta_json in %s", source)
-                loaded = {}
-            if isinstance(loaded, dict):
-                meta = loaded
 
     return PredictionSet(
         y_true=np.asarray(y_true),
@@ -214,32 +155,27 @@ def load_predictions(path: str | Path) -> PredictionSet:
     )
 
 
+def _confidence_row(
+    num_classes: int,
+    chosen_index: int,
+    confidence: float,
+    generator: np.random.Generator,
+) -> np.ndarray:
+    weights = np.array([1.0]) if num_classes == 2 else generator.dirichlet(np.ones(num_classes - 1))
+    probs = np.empty(num_classes, dtype=float)
+    probs[chosen_index] = confidence
+    others = [idx for idx in range(num_classes) if idx != chosen_index]
+    probs[others] = (1.0 - confidence) * weights
+    return probs / probs.sum()
+
+
 def make_synthetic_predictions(
     n_per_class: int = 80,
     classes: tuple[str, ...] = ("cat", "dog", "bird"),
     accuracy: float = 0.82,
     seed: int = 42,
 ) -> PredictionSet:
-    """Create realistic-looking predictions without training a model.
-
-    Each row gets a true label and a predicted label. With probability
-    ``accuracy`` the prediction is correct; otherwise it is one of the other
-    classes. Probabilities are then built so the predicted class has the
-    largest value, with a spread of confidence values from low to high.
-
-    Args:
-        n_per_class: Rows per class. Must be positive.
-        classes: Class names. At least two are required.
-        accuracy: Target accuracy between 0 and 1.
-        seed: Generator seed.
-
-    Returns:
-        A deterministic :class:`PredictionSet` with synthetic file names and
-        plausible model metadata.
-
-    Raises:
-        ValueError: If there are fewer than two classes or a value is invalid.
-    """
+    """Create deterministic synthetic classifier predictions for offline labs."""
     if n_per_class < 1:
         raise ValueError("n_per_class must be positive")
     if len(classes) < 2:
@@ -254,31 +190,18 @@ def make_synthetic_predictions(
     rows: list[np.ndarray] = []
     files: list[str] = []
 
-    for class_index, class_name in enumerate(class_names):
-        for position in range(n_per_class):
-            correct = bool(generator.random() < accuracy)
-            if correct:
-                predicted_index = class_index
+    for class_idx, class_name in enumerate(class_names):
+        for pos in range(n_per_class):
+            if generator.random() < accuracy:
+                pred_idx = class_idx
             else:
-                choices = [index for index in range(len(class_names)) if index != class_index]
-                predicted_index = int(generator.choice(choices))
-            confidence = float(generator.uniform(0.55, 0.97))
-            remaining = 1.0 - confidence
-            if len(class_names) == 2:
-                weights = np.array([1.0])
-            else:
-                weights = generator.dirichlet(np.ones(len(class_names) - 1))
-            probabilities = np.empty(len(class_names), dtype=float)
-            others = [index for index in range(len(class_names)) if index != predicted_index]
-            probabilities[predicted_index] = confidence
-            for other, weight in zip(others, weights, strict=True):
-                probabilities[other] = remaining * float(weight)
-            probabilities /= probabilities.sum()
-
+                choices = [i for i in range(len(class_names)) if i != class_idx]
+                pred_idx = int(generator.choice(choices))
+            conf = float(generator.uniform(0.55, 0.97))
+            rows.append(_confidence_row(len(class_names), pred_idx, conf, generator))
             true_labels.append(class_name)
-            predicted_labels.append(class_names[predicted_index])
-            rows.append(probabilities)
-            files.append(f"test/{class_name}/{class_name}_{position:04d}.png")
+            predicted_labels.append(class_names[pred_idx])
+            files.append(f"test/{class_name}/{class_name}_{pos:04d}.png")
 
     return PredictionSet(
         y_true=np.asarray(true_labels),
@@ -303,43 +226,23 @@ def degrade_predictions(
     seed: int = 7,
     model_name: str = "Baseline (synthetic)",
 ) -> PredictionSet:
-    """Return a weaker copy of a prediction set for comparison practice.
-
-    A fraction of the rows is flipped to a different predicted class. The
-    probabilities are rebuilt so the new predicted class has the largest value.
-
-    Args:
-        predictions: Source predictions.
-        flip_fraction: Share of rows to flip, between 0 and 1.
-        seed: Generator seed.
-        model_name: Name stored in the copied metadata.
-
-    Returns:
-        A new :class:`PredictionSet` with the same true labels and files.
-
-    Raises:
-        ValueError: If ``flip_fraction`` is outside the open interval 0 to 1.
-    """
+    """Create a noisier baseline prediction set by flipping a subset of rows."""
     if not 0.0 < flip_fraction < 1.0:
         raise ValueError("flip_fraction must be between 0 and 1")
     generator = np.random.default_rng(seed)
     mapping = predictions.class_to_index
-    probabilities = predictions.probs.copy()
+    probs = predictions.probs.copy()
     predicted = predictions.y_pred.copy()
-    flips = generator.random(len(predictions)) < flip_fraction
-    for index in np.flatnonzero(flips):
+    num_classes = len(predictions.classes)
+
+    for index in np.flatnonzero(generator.random(len(predictions)) < flip_fraction):
         current = mapping[predicted[index]]
-        choices = [value for value in range(len(predictions.classes)) if value != current]
-        new_index = int(generator.choice(choices))
-        predicted[index] = predictions.classes[new_index]
-        confidence = float(generator.uniform(0.55, 0.9))
-        remaining = 1.0 - confidence
-        probabilities[index] = 0.0
-        probabilities[index, new_index] = confidence
-        others = [value for value in range(len(predictions.classes)) if value != new_index]
-        weights = generator.dirichlet(np.ones(len(others)))
-        probabilities[index, others] = remaining * weights
-        probabilities[index] /= probabilities[index].sum()
+        choices = [i for i in range(num_classes) if i != current]
+        new_idx = int(generator.choice(choices))
+        predicted[index] = predictions.classes[new_idx]
+        probs[index] = _confidence_row(
+            num_classes, new_idx, float(generator.uniform(0.55, 0.9)), generator
+        )
 
     meta = dict(predictions.meta)
     meta["model"] = model_name
@@ -349,7 +252,7 @@ def degrade_predictions(
     return PredictionSet(
         y_true=predictions.y_true.copy(),
         y_pred=predicted,
-        probs=probabilities,
+        probs=probs,
         classes=list(predictions.classes),
         files=list(predictions.files),
         meta=meta,

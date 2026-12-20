@@ -63,8 +63,8 @@ class ModelInfoResponse(BaseModel):
 class EchoRequest(BaseModel):
     """Tiny request model used by the FastAPI basics lab."""
 
-    message: str = Field(min_length=1, max_length=500)
-    repeat: int = Field(default=1, ge=1, le=10)
+    message: str = Field(min_length=1, max_length=200)
+    repeat: int = Field(default=1, ge=1, le=5)
 
 
 class EchoResponse(BaseModel):

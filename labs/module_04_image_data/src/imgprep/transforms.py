@@ -48,14 +48,14 @@ def train_transforms(image_size: int = 224, augmentation: bool = True) -> Any:
         steps.append(v2.Resize((image_size, image_size), antialias=True))
     steps.extend(
         [
-            v2.ToDtype(v2_float(), scale=True),
+            v2.ToDtype(_v2_float(), scale=True),
             v2.Normalize(IMAGENET_MEAN, IMAGENET_STD),
         ]
     )
     return v2.Compose(steps)
 
 
-def v2_float() -> Any:
+def _v2_float() -> Any:
     """Return ``torch.float32`` without importing torch at module import time."""
     import torch
 
@@ -75,7 +75,7 @@ def eval_transforms(image_size: int = 224) -> Any:
         [
             v2.ToImage(),
             v2.Resize((image_size, image_size), antialias=True),
-            v2.ToDtype(v2_float(), scale=True),
+            v2.ToDtype(_v2_float(), scale=True),
             v2.Normalize(IMAGENET_MEAN, IMAGENET_STD),
         ]
     )
@@ -225,17 +225,19 @@ def resize_strategies(image: Image.Image, size: int, path: str | Path) -> Path:
     base = v2.functional.to_image(image.convert("RGB"))
 
     squash = v2.functional.resize(base, [size, size], antialias=True)
-    resized = v2.functional.resize(base, [size, size], antialias=True)
+    resized = v2.functional.resize(base, [size], antialias=True)
     cropped = v2.functional.center_crop(resized, [size, size])
 
-    short_side = v2.functional.resize(base, size, antialias=True)
-    _, current_height, current_width = short_side.shape
-    pad_left = (size - current_width) // 2
-    pad_right = size - current_width - pad_left
-    pad_top = (size - current_height) // 2
-    pad_bottom = size - current_height - pad_top
+    _, orig_h, orig_w = base.shape
+    scale = size / max(orig_h, orig_w)
+    fit_h, fit_w = max(1, round(orig_h * scale)), max(1, round(orig_w * scale))
+    fitted = v2.functional.resize(base, [fit_h, fit_w], antialias=True)
+    pad_left = (size - fit_w) // 2
+    pad_right = size - fit_w - pad_left
+    pad_top = (size - fit_h) // 2
+    pad_bottom = size - fit_h - pad_top
     padded = v2.functional.pad(
-        short_side,
+        fitted,
         [pad_left, pad_top, pad_right, pad_bottom],
         fill=128,
     )

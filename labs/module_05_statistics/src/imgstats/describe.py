@@ -37,6 +37,44 @@ def _numeric_columns(frame: pd.DataFrame, columns: Sequence[str] | None) -> list
     return [column for column in FEATURE_COLUMNS if column in frame.columns]
 
 
+def _column_stats(values: pd.Series) -> dict[str, Any]:
+    """Compute centre, spread and skewness statistics for one numeric series."""
+    numeric = pd.to_numeric(values, errors="coerce")
+    clean = numeric.dropna()
+    if clean.empty:
+        return {
+            "count": 0,
+            "missing": int(numeric.isna().sum()),
+            "mean": float("nan"),
+            "std": 0.0,
+            "min": float("nan"),
+            "q1": float("nan"),
+            "median": float("nan"),
+            "q3": float("nan"),
+            "max": float("nan"),
+            "iqr": float("nan"),
+            "skew": 0.0,
+        }
+    q1 = float(clean.quantile(0.25))
+    q3 = float(clean.quantile(0.75))
+    skewness = float(clean.skew()) if len(clean) > 2 else 0.0
+    if not np.isfinite(skewness):
+        skewness = 0.0
+    return {
+        "count": int(clean.size),
+        "missing": int(numeric.isna().sum()),
+        "mean": float(clean.mean()),
+        "std": float(clean.std(ddof=1)) if clean.size > 1 else 0.0,
+        "min": float(clean.min()),
+        "q1": q1,
+        "median": float(clean.median()),
+        "q3": q3,
+        "max": float(clean.max()),
+        "iqr": q3 - q1,
+        "skew": skewness,
+    }
+
+
 def describe_frame(
     frame: pd.DataFrame,
     columns: Sequence[str] | None = None,
@@ -57,37 +95,7 @@ def describe_frame(
     chosen = _numeric_columns(frame, columns)
     if not chosen:
         raise ValueError("no numeric feature columns found")
-
-    rows: list[dict[str, Any]] = []
-    for column in chosen:
-        values = pd.to_numeric(frame[column], errors="coerce")
-        clean = values.dropna()
-        if clean.empty:
-            q1 = q3 = median = float("nan")
-        else:
-            q1 = float(clean.quantile(0.25))
-            q3 = float(clean.quantile(0.75))
-            median = float(clean.median())
-        skewness = float(clean.skew()) if len(clean) > 2 else 0.0
-        if not np.isfinite(skewness):
-            skewness = 0.0
-        rows.append(
-            {
-                "feature": column,
-                "count": int(clean.size),
-                "missing": int(values.isna().sum()),
-                "mean": float(clean.mean()) if not clean.empty else float("nan"),
-                "std": float(clean.std(ddof=1)) if clean.size > 1 else 0.0,
-                "min": float(clean.min()) if not clean.empty else float("nan"),
-                "q1": q1,
-                "median": median,
-                "q3": q3,
-                "max": float(clean.max()) if not clean.empty else float("nan"),
-                "iqr": (q3 - q1) if clean.size else float("nan"),
-                "skew": skewness,
-            }
-        )
-    return pd.DataFrame(rows)
+    return pd.DataFrame([{"feature": col, **_column_stats(frame[col])} for col in chosen])
 
 
 def class_summary(
@@ -118,24 +126,19 @@ def class_summary(
     rows: list[dict[str, Any]] = []
     for label, group in frame.groupby(group_column, sort=True, observed=True):
         for column in chosen:
-            values = pd.to_numeric(group[column], errors="coerce").dropna()
-            if values.empty:
+            stats = _column_stats(group[column])
+            if stats["count"] == 0:
                 continue
-            q1 = float(values.quantile(0.25))
-            q3 = float(values.quantile(0.75))
-            skewness = float(values.skew()) if len(values) > 2 else 0.0
-            if not np.isfinite(skewness):
-                skewness = 0.0
             rows.append(
                 {
                     "label": str(label),
                     "feature": column,
-                    "count": int(values.size),
-                    "mean": float(values.mean()),
-                    "median": float(values.median()),
-                    "std": float(values.std(ddof=1)) if values.size > 1 else 0.0,
-                    "iqr": q3 - q1,
-                    "skew": skewness,
+                    "count": stats["count"],
+                    "mean": stats["mean"],
+                    "median": stats["median"],
+                    "std": stats["std"],
+                    "iqr": stats["iqr"],
+                    "skew": stats["skew"],
                 }
             )
     return pd.DataFrame(rows)

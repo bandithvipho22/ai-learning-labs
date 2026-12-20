@@ -1,13 +1,7 @@
-"""Figures shared by the Module 6 labs.
-
-Every function uses ``labkit.plotting.set_style`` and saves through
-``save_figure`` so the whole repository keeps one visual language. Functions
-return the written path so a lab can print it for the learner.
-"""
+"""Shared visualization figures for Module 6 CNN labs."""
 
 from __future__ import annotations
 
-import logging
 from pathlib import Path
 from typing import Any
 
@@ -17,18 +11,20 @@ import torch
 import torch.nn as nn
 from labkit.plotting import PALETTE, save_figure, set_style
 
-logger = logging.getLogger(__name__)
+
+def _subplot_grid(count: int, max_cols: int, cell_size: float) -> tuple[plt.Figure, np.ndarray]:
+    columns = min(max_cols, count)
+    rows = (count + columns - 1) // columns
+    set_style()
+    fig, axes = plt.subplots(rows, columns, figsize=(cell_size * columns, cell_size * rows))
+    axes_array = np.atleast_1d(axes).ravel()
+    for axis in axes_array:
+        axis.axis("off")
+    return fig, axes_array
 
 
 def plot_activation_functions(path: str | Path) -> Path:
-    """Plot ReLU, LeakyReLU, tanh and sigmoid with their slopes.
-
-    Args:
-        path: Destination PNG.
-
-    Returns:
-        The written path.
-    """
+    """Plot ReLU, LeakyReLU, tanh, and sigmoid alongside their gradients."""
     set_style()
     z = torch.linspace(-5, 5, 400, requires_grad=True)
     activations = {
@@ -57,17 +53,7 @@ def plot_learning_curves(
     path: str | Path,
     title: str = "Training curves",
 ) -> Path:
-    """Plot train/validation loss and accuracy from a fit history.
-
-    Args:
-        history: Rows containing ``epoch``, ``train_loss``, ``val_loss``,
-            ``train_accuracy`` and ``val_accuracy``.
-        path: Destination PNG.
-        title: Figure title.
-
-    Returns:
-        The written path.
-    """
+    """Plot training and validation loss and accuracy per epoch."""
     if not history:
         raise ValueError("history is empty")
     set_style()
@@ -97,22 +83,12 @@ def plot_confusion_matrix(
     class_names: list[str],
     path: str | Path,
 ) -> Path:
-    """Draw a raw-count confusion matrix.
-
-    Args:
-        predictions: Predicted class indices.
-        targets: True class indices.
-        class_names: Names in index order.
-        path: Destination PNG.
-
-    Returns:
-        The written path.
-    """
+    """Plot a confusion matrix of predicted versus true class counts."""
     from sklearn.metrics import confusion_matrix
 
-    pred = np.asarray(predictions)
-    true = np.asarray(targets)
-    matrix = confusion_matrix(true, pred, labels=list(range(len(class_names))))
+    matrix = confusion_matrix(
+        np.asarray(targets), np.asarray(predictions), labels=list(range(len(class_names)))
+    )
     set_style()
     size = max(4.0, 0.55 * len(class_names) + 1.5)
     fig, axis = plt.subplots(figsize=(size, size))
@@ -124,14 +100,14 @@ def plot_confusion_matrix(
     axis.set_title("Confusion matrix")
     threshold = matrix.max() / 2 if matrix.size else 0
     for row in range(matrix.shape[0]):
-        for column in range(matrix.shape[1]):
+        for col in range(matrix.shape[1]):
             axis.text(
-                column,
+                col,
                 row,
-                str(matrix[row, column]),
+                str(matrix[row, col]),
                 ha="center",
                 va="center",
-                color="white" if matrix[row, column] > threshold else "black",
+                color="white" if matrix[row, col] > threshold else "black",
             )
     fig.colorbar(image, ax=axis, fraction=0.046, pad=0.04)
     return save_figure(fig, path)
@@ -143,42 +119,21 @@ def plot_filters(
     layer_name: str = "features.0",
     max_filters: int = 16,
 ) -> Path:
-    """Visualise the first convolution filters as small RGB patches.
-
-    Args:
-        model: Convolutional model.
-        path: Destination PNG.
-        layer_name: Name of a ``Conv2d`` module.
-        max_filters: Maximum number of filters to show.
-
-    Returns:
-        The written path.
-
-    Raises:
-        ValueError: If the named module is not a convolution.
-    """
+    """Visualize first layer convolution filters normalized to unit display range."""
     layers = dict(model.named_modules())
     if layer_name not in layers or not isinstance(layers[layer_name], nn.Conv2d):
         raise ValueError(f"{layer_name} is not a Conv2d layer")
-    weights = layers[layer_name].weight.detach().cpu()
-    count = min(max_filters, weights.shape[0])
-    weights = weights[:count]
-    # Normalise each filter to 0..1 for display.
+    weights = layers[layer_name].weight.detach().cpu()[:max_filters]
     flat = weights.flatten(1)
     low = flat.min(dim=1).values.view(-1, 1, 1, 1)
     high = flat.max(dim=1).values.view(-1, 1, 1, 1)
     shown = (weights - low) / (high - low).clamp_min(1e-6)
-    columns = min(8, count)
-    rows = (count + columns - 1) // columns
-    set_style()
-    fig, axes = plt.subplots(rows, columns, figsize=(1.6 * columns, 1.6 * rows))
-    axes_array = np.atleast_1d(axes).ravel()
-    for index in range(rows * columns):
-        axis = axes_array[index]
-        axis.axis("off")
-        if index < count:
-            axis.imshow(shown[index].permute(1, 2, 0).numpy())
-            axis.set_title(f"filter {index}", fontsize=8)
+
+    count = shown.shape[0]
+    fig, axes_array = _subplot_grid(count, max_cols=8, cell_size=1.6)
+    for index in range(count):
+        axes_array[index].imshow(shown[index].permute(1, 2, 0).numpy())
+        axes_array[index].set_title(f"filter {index}", fontsize=8)
     fig.suptitle(f"First-layer filters ({layer_name})")
     return save_figure(fig, path)
 
@@ -190,18 +145,7 @@ def plot_feature_maps(
     layer_name: str = "features.0",
     max_maps: int = 16,
 ) -> Path:
-    """Run one image through a layer and show the activation maps.
-
-    Args:
-        model: Model in evaluation mode.
-        image: One tensor of shape ``(3, H, W)`` or ``(1, 3, H, W)``.
-        path: Destination PNG.
-        layer_name: Layer to hook.
-        max_maps: Maximum channels to display.
-
-    Returns:
-        The written path.
-    """
+    """Capture and display output activation maps from one convolutional layer."""
     layers = dict(model.named_modules())
     if layer_name not in layers:
         raise ValueError(f"unknown layer {layer_name}")
@@ -218,19 +162,13 @@ def plot_feature_maps(
     handle.remove()
     if not captured:
         raise RuntimeError(f"no output captured from {layer_name}")
+
     maps = captured[0][0].cpu()
     count = min(max_maps, maps.shape[0])
-    columns = min(4, count)
-    rows = (count + columns - 1) // columns
-    set_style()
-    fig, axes = plt.subplots(rows, columns, figsize=(2.0 * columns, 2.0 * rows))
-    axes_array = np.atleast_1d(axes).ravel()
-    for index in range(rows * columns):
-        axis = axes_array[index]
-        axis.axis("off")
-        if index < count:
-            axis.imshow(maps[index].numpy(), cmap="viridis")
-            axis.set_title(f"channel {index}", fontsize=8)
+    fig, axes_array = _subplot_grid(count, max_cols=4, cell_size=2.0)
+    for index in range(count):
+        axes_array[index].imshow(maps[index].numpy(), cmap="viridis")
+        axes_array[index].set_title(f"channel {index}", fontsize=8)
     fig.suptitle(f"Feature maps from {layer_name}")
     return save_figure(fig, path)
 
@@ -241,7 +179,7 @@ def plot_lr_sweep(
     path: str | Path,
     title: str = "Learning-rate sweep",
 ) -> Path:
-    """Plot final validation loss against learning rate (log x-axis)."""
+    """Plot final validation loss across logarithmic learning rates."""
     set_style()
     fig, axis = plt.subplots(figsize=(7, 3.8))
     axis.plot(learning_rates, losses, marker="o", color=PALETTE[0])
@@ -261,16 +199,7 @@ def plot_lr_sweep(
 
 
 def plot_comparison(metrics: dict[str, dict[str, float]], path: str | Path) -> Path:
-    """Compare models on accuracy, trainable parameters and training time.
-
-    Args:
-        metrics: Mapping model name to values with ``accuracy``,
-            ``trainable_parameters`` and ``seconds``.
-        path: Destination PNG.
-
-    Returns:
-        The written path.
-    """
+    """Compare models across validation accuracy, trainable parameters, and runtime."""
     names = list(metrics)
     accuracy = [metrics[name].get("accuracy", 0.0) for name in names]
     parameters = [metrics[name].get("trainable_parameters", 0.0) for name in names]
@@ -288,12 +217,10 @@ def plot_comparison(metrics: dict[str, dict[str, float]], path: str | Path) -> P
         axis.tick_params(axis="x", rotation=20)
         if title == "Validation accuracy":
             axis.set_ylim(0, 1.05)
-        estimate = parameters if title == "Trainable parameters" else seconds
-        labels = (
-            [f"{value:,.0f}" for value in estimate]
-            if title != "Validation accuracy"
-            else [f"{value:.2f}" for value in estimate]
-        )
+        labels = [
+            f"{value:.2f}" if title == "Validation accuracy" else f"{value:,.0f}"
+            for value in values
+        ]
         axis.bar_label(bars, labels=labels, padding=2, fontsize=8)
         if unit:
             axis.set_ylabel(unit)
@@ -306,26 +233,12 @@ def plot_gradient_descent(
     target: float,
     path: str | Path,
 ) -> Path:
-    """Plot loss curves for several learning rates on a quadratic bowl.
-
-    Args:
-        histories: Mapping learning rate to loss values per step.
-        target: Weight value at the minimum.
-        path: Destination PNG.
-
-    Returns:
-        The written path.
-    """
+    """Plot log loss trajectories across step sizes toward target minimum."""
     set_style()
     fig, axis = plt.subplots(figsize=(7, 3.8))
-    for (learning_rate, losses), colour in zip(histories.items(), PALETTE, strict=False):
+    for (lr, losses), colour in zip(histories.items(), PALETTE, strict=False):
         axis.plot(
-            range(len(losses)),
-            losses,
-            marker="o",
-            markersize=3,
-            color=colour,
-            label=f"lr={learning_rate}",
+            range(len(losses)), losses, marker="o", markersize=3, color=colour, label=f"lr={lr}"
         )
     axis.set_yscale("log")
     axis.set_xlabel("step")
@@ -352,7 +265,7 @@ DEMO_CURVES: dict[str, dict[str, list[float]]] = {
 
 
 def plot_demo_curves(output_dir: str | Path) -> Path:
-    """Plot the three textbook curve shapes (underfit, overfit, healthy)."""
+    """Plot canonical underfit, overfit, and healthy learning curves."""
     set_style()
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.6), sharey=True)
     for axis, (label, curve), colour in zip(axes, DEMO_CURVES.items(), PALETTE, strict=False):
@@ -365,5 +278,5 @@ def plot_demo_curves(output_dir: str | Path) -> Path:
         axis.set_xlabel("epoch")
         axis.set_ylabel("loss")
         axis.legend()
-    fig.suptitle("Learning-curve diagnosis: underfit, overfit, healthy")
+    fig.suptitle("Learning curve diagnosis: underfit, overfit, healthy")
     return save_figure(fig, Path(output_dir) / "diagnosis_demo.png")

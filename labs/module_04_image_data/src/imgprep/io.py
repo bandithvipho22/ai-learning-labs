@@ -36,18 +36,6 @@ def iter_images(root: str | Path) -> Iterator[Path]:
             yield path
 
 
-def is_image(path: str | Path) -> bool:
-    """Return True when the path has an image suffix.
-
-    Args:
-        path: File path.
-
-    Returns:
-        True for supported extensions.
-    """
-    return Path(path).suffix.lower() in IMAGE_SUFFIXES
-
-
 def load_rgb(path: str | Path) -> Image.Image:
     """Open an image and convert it to RGB.
 
@@ -80,21 +68,6 @@ def load_array(path: str | Path) -> Any:
     import numpy as np
 
     return np.asarray(load_rgb(path), dtype=np.uint8)
-
-
-def load_grayscale(path: str | Path) -> Any:
-    """Load an image as a two-dimensional uint8 array.
-
-    Args:
-        path: Image file.
-
-    Returns:
-        Array with shape ``(height, width)``.
-    """
-    import numpy as np
-
-    with Image.open(path) as image:
-        return np.asarray(image.convert("L"), dtype=np.uint8)
 
 
 def sha256(path: str | Path) -> str:
@@ -141,30 +114,11 @@ def write_csv(
     return destination
 
 
-def save_image(image: Image.Image, path: str | Path) -> Path:
-    """Save a PIL image, creating parent folders.
-
-    Args:
-        image: Image to save.
-        path: Destination path.
-
-    Returns:
-        The written path.
-    """
-    destination = Path(path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    image.save(destination)
-    return destination
-
-
 __all__ = [
     "IMAGE_SUFFIXES",
-    "is_image",
     "iter_images",
     "load_array",
-    "load_grayscale",
     "load_rgb",
-    "save_image",
     "sha256",
     "write_csv",
 ]

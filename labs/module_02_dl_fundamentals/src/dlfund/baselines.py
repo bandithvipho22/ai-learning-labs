@@ -93,6 +93,36 @@ def per_class_accuracy(
     return scores
 
 
+def _image_hog_descriptor(image: np.ndarray, cells: int, bins: int) -> np.ndarray:
+    """Compute one L2-normalised HOG-like descriptor plus mean RGB for a single image."""
+    gray = image.astype(np.float64).mean(axis=2) / 255.0
+    gx = np.zeros_like(gray)
+    gy = np.zeros_like(gray)
+    gx[:, :-1] = np.diff(gray, axis=1)
+    gy[:-1, :] = np.diff(gray, axis=0)
+    magnitude = np.hypot(gx, gy)
+    angle = np.mod(np.arctan2(gy, gx), np.pi)
+
+    cell_h, cell_w = gray.shape[0] // cells, gray.shape[1] // cells
+    descriptor: list[float] = []
+    for row in range(cells):
+        r0, r1 = row * cell_h, (row + 1) * cell_h
+        for col in range(cells):
+            c0, c1 = col * cell_w, (col + 1) * cell_w
+            histogram, _ = np.histogram(
+                angle[r0:r1, c0:c1],
+                bins=bins,
+                range=(0, np.pi),
+                weights=magnitude[r0:r1, c0:c1],
+            )
+            descriptor.extend(histogram.tolist())
+
+    mean_rgb = (image.reshape(-1, 3).mean(axis=0) / 255.0).tolist()
+    vector = np.asarray(descriptor + mean_rgb, dtype=np.float64)
+    norm = float(np.linalg.norm(vector))
+    return vector / norm if norm > 0.0 else vector
+
+
 def hog_like(images: np.ndarray, cells: int = 4, bins: int = 8) -> np.ndarray:
     """Build a compact HOG-style descriptor: gradient orientation histograms + mean RGB.
 
@@ -108,36 +138,7 @@ def hog_like(images: np.ndarray, cells: int = 4, bins: int = 8) -> np.ndarray:
         raise ValueError(f"expected images with shape (N, H, W, 3), got {images.shape}")
     if cells < 1 or bins < 1:
         raise ValueError("cells and bins must be positive")
-
-    features = []
-    for image in images:
-        gray = image.astype(np.float64).mean(axis=2) / 255.0
-        gx = np.zeros_like(gray)
-        gy = np.zeros_like(gray)
-        gx[:, :-1] = np.diff(gray, axis=1)
-        gy[:-1, :] = np.diff(gray, axis=0)
-        magnitude = np.hypot(gx, gy)
-        angle = np.mod(np.arctan2(gy, gx), np.pi)
-        height, width = gray.shape
-        cell_h, cell_w = height // cells, width // cells
-        descriptor: list[float] = []
-        for row in range(cells):
-            for col in range(cells):
-                patch_angle = angle[
-                    row * cell_h : (row + 1) * cell_h, col * cell_w : (col + 1) * cell_w
-                ]
-                patch_magnitude = magnitude[
-                    row * cell_h : (row + 1) * cell_h, col * cell_w : (col + 1) * cell_w
-                ]
-                histogram, _ = np.histogram(
-                    patch_angle, bins=bins, range=(0, np.pi), weights=patch_magnitude
-                )
-                descriptor.extend(histogram.tolist())
-        mean_rgb = (image.reshape(-1, 3).mean(axis=0) / 255.0).tolist()
-        vector = np.asarray(descriptor + mean_rgb, dtype=np.float64)
-        norm = float(np.linalg.norm(vector))
-        features.append(vector / norm if norm > 0.0 else vector)
-    return np.stack(features)
+    return np.stack([_image_hog_descriptor(image, cells, bins) for image in images])
 
 
 def classical_predictions(

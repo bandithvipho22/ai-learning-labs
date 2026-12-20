@@ -1,9 +1,4 @@
-"""Hyperparameter search, seed variance and learning-curve diagnosis.
-
-Tuning is only allowed on the validation split. The test split stays untouched
-until final evaluation, which is the discipline the handbook teaches in Lesson
-6.7.
-"""
+"""Hyperparameter search, seed variance, and learning curve diagnostics."""
 
 from __future__ import annotations
 
@@ -11,6 +6,8 @@ import csv
 import dataclasses
 import logging
 import random
+import statistics
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -23,15 +20,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class Trial:
-    """One sampled hyperparameter combination.
-
-    Attributes:
-        index: One-based trial number.
-        lr: Learning rate.
-        batch_size: Effective batch size.
-        dropout: Classifier dropout.
-        weight_decay: Weight decay.
-    """
+    """Sampled hyperparameter configuration for one random search trial."""
 
     index: int
     lr: float
@@ -42,13 +31,7 @@ class Trial:
 
 @dataclass(frozen=True)
 class Diagnosis:
-    """Result of reading a pair of learning curves.
-
-    Attributes:
-        label: ``underfitting``, ``overfitting`` or ``healthy``.
-        advice: Short, actionable next step.
-        evidence: Human-readable numbers behind the decision.
-    """
+    """Learning curve diagnosis label, recommendation, and summary metrics."""
 
     label: str
     advice: str
@@ -56,48 +39,22 @@ class Diagnosis:
 
 
 def sample_trial(index: int, rng: random.Random, smoke: bool = False) -> Trial:
-    """Sample one random-search trial.
-
-    Learning rate and weight decay are sampled on a log scale because they span
-    orders of magnitude. Batch size and dropout come from small sensible sets.
-
-    Args:
-        index: One-based trial number.
-        rng: Seeded Python random generator.
-        smoke: Use tiny values that fit a synthetic CPU run.
-
-    Returns:
-        A :class:`Trial`.
-    """
+    """Sample one hyperparameter combination using log uniform rate scales."""
     if smoke:
-        lr = 10 ** rng.uniform(-4, -2)
-        batch_choices = (4, 8)
-        weight_decay = 10 ** rng.uniform(-6, -3)
-        dropout_choices = (0.0, 0.1, 0.2)
+        batch_choices, dropout_choices, wd_max = (4, 8), (0.0, 0.1, 0.2), -3
     else:
-        lr = 10 ** rng.uniform(-4, -2)
-        batch_choices = (16, 32)
-        weight_decay = 10 ** rng.uniform(-6, -2)
-        dropout_choices = (0.0, 0.2, 0.3, 0.5)
+        batch_choices, dropout_choices, wd_max = (16, 32), (0.0, 0.2, 0.3, 0.5), -2
     return Trial(
         index=index,
-        lr=round(lr, 7),
+        lr=round(10 ** rng.uniform(-4, -2), 7),
         batch_size=rng.choice(batch_choices),
         dropout=rng.choice(dropout_choices),
-        weight_decay=round(weight_decay, 8),
+        weight_decay=round(10 ** rng.uniform(-6, wd_max), 8),
     )
 
 
 def trial_config(base: RunConfig, trial: Trial) -> RunConfig:
-    """Apply one :class:`Trial` to a base configuration.
-
-    Args:
-        base: Base experiment.
-        trial: Sampled values.
-
-    Returns:
-        A new :class:`RunConfig`.
-    """
+    """Return a copy of base configured with the given trial hyperparameters."""
     train = dataclasses.replace(
         base.train,
         lr=trial.lr,
@@ -125,23 +82,7 @@ def random_search(
     output_dir: str | Path = "outputs/tuning",
     seed: int = 42,
 ) -> list[dict[str, Any]]:
-    """Run a seeded random search and write ``experiments.csv``.
-
-    Args:
-        base: Base configuration. Only hyperparameters are changed.
-        trials: Number of trials to run.
-        epochs: Optional shorter epoch count for each trial.
-        smoke: Shrink the base configuration to synthetic CPU settings.
-        device: Optional device override.
-        output_dir: Folder for trial runs and ``experiments.csv``.
-        seed: Sampling seed.
-
-    Returns:
-        One row per trial with the sampled values and validation metrics.
-
-    Raises:
-        ValueError: If ``trials`` is not positive.
-    """
+    """Run seeded random hyperparameter trials and write experiments.csv."""
     if trials < 1:
         raise ValueError("trials must be positive")
     rng = random.Random(seed)
@@ -150,61 +91,63 @@ def random_search(
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
-    for index in range(1, trials + 1):
-        trial = sample_trial(index, rng, smoke=smoke)
-        config = trial_config(base, trial)
-        if config.data.source == "synthetic":
+
+    with tempfile.TemporaryDirectory(prefix="cnnlab_tuning_") as tmp_data:
+        for index in range(1, trials + 1):
+            trial = sample_trial(index, rng, smoke=smoke)
+            config = trial_config(base, trial)
+            data = (
+                dataclasses.replace(
+                    config.data, root=str(Path(tmp_data) / f"trial_{index:02d}_data")
+                )
+                if config.data.source == "synthetic"
+                else config.data
+            )
+            train = (
+                dataclasses.replace(config.train, epochs=epochs)
+                if epochs is not None
+                else config.train
+            )
             config = RunConfig(
                 run_name=config.run_name,
                 description=config.description,
-                data=dataclasses.replace(config.data, root=str(root / f"trial_{index:02d}_data")),
+                data=data,
                 model=config.model,
-                train=config.train,
+                train=train,
             )
-        if epochs is not None:
-            config = RunConfig(
-                run_name=config.run_name,
-                description=config.description,
-                data=config.data,
-                model=config.model,
-                train=dataclasses.replace(config.train, epochs=epochs),
+            logger.info(
+                "trial %d/%d | lr %.2e | batch %d | dropout %.2f | wd %.1e",
+                index,
+                trials,
+                trial.lr,
+                trial.batch_size,
+                trial.dropout,
+                trial.weight_decay,
             )
-        logger.info(
-            "trial %d/%d | lr %.2e | batch %d | dropout %.2f | wd %.1e",
-            index,
-            trials,
-            trial.lr,
-            trial.batch_size,
-            trial.dropout,
-            trial.weight_decay,
-        )
-        row: dict[str, Any] = {
-            "trial": index,
-            "lr": trial.lr,
-            "batch_size": trial.batch_size,
-            "dropout": trial.dropout,
-            "weight_decay": trial.weight_decay,
-            "val_loss": "",
-            "val_accuracy": "",
-            "test_accuracy": "",
-            "seconds": "",
-            "error": "",
-        }
-        try:
-            result = train_module.run_training(
-                config,
-                device=device,
-                write_plots=False,
-                write_summary=False,
-            )
-            row["val_loss"] = round(float(result["metrics"]["best_val_loss"]), 6)
-            row["val_accuracy"] = round(float(result["metrics"]["best_val_accuracy"]), 6)
-            row["test_accuracy"] = round(float(result["metrics"]["test_accuracy"]), 6)
-            row["seconds"] = result["seconds"]
-        except Exception as exc:  # one bad trial must not destroy the log
-            logger.exception("trial %d failed", index)
-            row["error"] = f"{type(exc).__name__}: {exc}"
-        rows.append(row)
+            row: dict[str, Any] = {
+                "trial": index,
+                "lr": trial.lr,
+                "batch_size": trial.batch_size,
+                "dropout": trial.dropout,
+                "weight_decay": trial.weight_decay,
+                "val_loss": "",
+                "val_accuracy": "",
+                "test_accuracy": "",
+                "seconds": "",
+                "error": "",
+            }
+            try:
+                result = train_module.run_training(
+                    config, device=device, write_plots=False, write_summary=False
+                )
+                row["val_loss"] = round(float(result["metrics"]["best_val_loss"]), 6)
+                row["val_accuracy"] = round(float(result["metrics"]["best_val_accuracy"]), 6)
+                row["test_accuracy"] = round(float(result["metrics"]["test_accuracy"]), 6)
+                row["seconds"] = result["seconds"]
+            except Exception as exc:
+                logger.exception("trial %d failed", index)
+                row["error"] = f"{type(exc).__name__}: {exc}"
+            rows.append(row)
 
     csv_path = root / "experiments.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
@@ -223,60 +166,41 @@ def seed_variance(
     device: str | None = None,
     output_dir: str | Path = "outputs/seed_variance",
 ) -> dict[str, Any]:
-    """Train the same configuration with several seeds.
-
-    Args:
-        base: Base configuration.
-        seeds: Seeds to run. The handbook asks for three.
-        smoke: Shrink to synthetic CPU settings.
-        device: Optional device override.
-        output_dir: Folder for the runs and ``seed_variance.csv``.
-
-    Returns:
-        Dictionary with ``mean_accuracy``, ``std_accuracy`` and per-seed rows.
-    """
+    """Train identical settings across multiple seeds and compute accuracy spread."""
     if len(seeds) < 2:
         raise ValueError("use at least two seeds to estimate variance")
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
-    for seed in seeds:
-        config = smoke_override(base) if smoke else base
-        config = RunConfig(
-            run_name=f"seed_{seed}",
-            description=config.description,
-            data=dataclasses.replace(
-                config.data,
-                seed=seed,
-                root=(
-                    str(root / f"seed_{seed}_data")
-                    if config.data.source == "synthetic"
-                    else config.data.root
-                ),
-            ),
-            model=config.model,
-            train=dataclasses.replace(
-                config.train,
-                seed=seed,
-                output_dir=str(root),
+
+    with tempfile.TemporaryDirectory(prefix="cnnlab_seeds_") as tmp_data:
+        for seed in seeds:
+            cfg = smoke_override(base) if smoke else base
+            data_root = (
+                str(Path(tmp_data) / f"seed_{seed}_data")
+                if cfg.data.source == "synthetic"
+                else cfg.data.root
+            )
+            config = RunConfig(
                 run_name=f"seed_{seed}",
-            ),
-        )
-        result = train_module.run_training(
-            config,
-            device=device,
-            write_plots=False,
-            write_summary=True,
-        )
-        rows.append(
-            {
-                "seed": seed,
-                "val_accuracy": round(float(result["metrics"]["best_val_accuracy"]), 6),
-                "test_accuracy": round(float(result["metrics"]["test_accuracy"]), 6),
-                "seconds": result["seconds"],
-            }
-        )
-    import statistics
+                description=cfg.description,
+                data=dataclasses.replace(cfg.data, seed=seed, root=data_root),
+                model=cfg.model,
+                train=dataclasses.replace(
+                    cfg.train, seed=seed, output_dir=str(root), run_name=f"seed_{seed}"
+                ),
+            )
+            result = train_module.run_training(
+                config, device=device, write_plots=False, write_summary=True
+            )
+            rows.append(
+                {
+                    "seed": seed,
+                    "val_accuracy": round(float(result["metrics"]["best_val_accuracy"]), 6),
+                    "test_accuracy": round(float(result["metrics"]["test_accuracy"]), 6),
+                    "seconds": result["seconds"],
+                }
+            )
 
     accuracies = [float(row["val_accuracy"]) for row in rows]
     summary = {
@@ -290,31 +214,11 @@ def seed_variance(
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    logger.info(
-        "Validation accuracy %.3f +/- %.3f over %d seeds",
-        summary["mean_accuracy"],
-        summary["std_accuracy"],
-        len(seeds),
-    )
     return summary
 
 
 def diagnose_learning_curve(train_losses: list[float], val_losses: list[float]) -> Diagnosis:
-    """Classify a learning curve as underfitting, overfitting or healthy.
-
-    The rule uses the end of the curve, the gap between training and validation,
-    and whether validation loss is still rising.
-
-    Args:
-        train_losses: Training loss per epoch.
-        val_losses: Validation loss per epoch.
-
-    Returns:
-        A :class:`Diagnosis` with a label and advice.
-
-    Raises:
-        ValueError: If the lists differ in length or are empty.
-    """
+    """Classify loss curves as underfitting, overfitting, or healthy."""
     if len(train_losses) != len(val_losses):
         raise ValueError("train and validation curves must have the same length")
     if len(train_losses) < 2:
@@ -322,11 +226,11 @@ def diagnose_learning_curve(train_losses: list[float], val_losses: list[float]) 
 
     first_train, last_train = float(train_losses[0]), float(train_losses[-1])
     last_val = float(val_losses[-1])
-    best_val = min(float(value) for value in val_losses)
+    best_val = min(float(v) for v in val_losses)
     gap = last_val - last_train
     improvement = (first_train - last_train) / max(abs(first_train), 1e-9)
     window = max(1, len(val_losses) // 3)
-    recent_low = min(float(value) for value in val_losses[-window:])
+    recent_low = min(float(v) for v in val_losses[-window:])
     val_rising = last_val > recent_low * 1.05 or last_val > best_val * 1.1
     evidence = (
         f"train {first_train:.3f}->{last_train:.3f} ({improvement:+.0%}), "
@@ -359,14 +263,7 @@ def diagnose_learning_curve(train_losses: list[float], val_losses: list[float]) 
 
 
 def diagnose_history(history: list[dict[str, float]]) -> Diagnosis:
-    """Diagnose rows loaded from ``history.csv``.
-
-    Args:
-        history: Rows with ``train_loss`` and ``val_loss``.
-
-    Returns:
-        A :class:`Diagnosis`.
-    """
+    """Diagnose epoch rows loaded from history.csv."""
     return diagnose_learning_curve(
         [float(row["train_loss"]) for row in history],
         [float(row["val_loss"]) for row in history],
@@ -374,17 +271,7 @@ def diagnose_history(history: list[dict[str, float]]) -> Diagnosis:
 
 
 def load_history(path: str | Path) -> list[dict[str, float]]:
-    """Read ``history.csv`` into a list of float dictionaries.
-
-    Args:
-        path: CSV path, or a run folder containing ``history.csv``.
-
-    Returns:
-        One dictionary per epoch.
-
-    Raises:
-        FileNotFoundError: If the file is missing.
-    """
+    """Read history.csv from a file path or run directory."""
     source = Path(path)
     if source.is_dir():
         source = source / "history.csv"
@@ -404,17 +291,7 @@ def load_history(path: str | Path) -> list[dict[str, float]]:
 
 
 def describe_trial_space(smoke: bool = False) -> str:
-    """Return a short description of the random-search space.
-
-    Args:
-        smoke: Describe the smaller smoke-mode choices.
-    """
+    """Return a concise summary of the random search hyperparameter ranges."""
     if smoke:
-        return (
-            "smoke space: lr 1e-4..1e-2 (log); batch 4 or 8; dropout 0.0/0.1/0.2; "
-            "weight decay 1e-6..1e-3 (log)"
-        )
-    return (
-        "lr: log-uniform 1e-4..1e-2; batch: 16 or 32; dropout: 0.0/0.2/0.3/0.5; "
-        "weight decay: log-uniform 1e-6..1e-2"
-    )
+        return "smoke space: lr 1e-4..1e-2 (log); batch 4 or 8; dropout 0.0/0.1/0.2; wd 1e-6..1e-3"
+    return "lr: log 1e-4..1e-2; batch: 16 or 32; dropout: 0.0/0.2/0.3/0.5; wd: log 1e-6..1e-2"

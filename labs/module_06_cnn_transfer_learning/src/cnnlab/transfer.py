@@ -1,4 +1,4 @@
-"""Reusable transfer-learning comparison workflow for Lab 6.6."""
+"""Transfer learning benchmark workflow for Lab 6.6."""
 
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ def build_transfer_data_config(
     smoke: bool = False,
     synthetic_dir: Path | None = None,
 ) -> DataConfig:
-    """Return synthetic smoke data or full CIFAR-10 data configuration."""
+    """Return synthetic smoke or CIFAR10 DataConfig for transfer learning comparison."""
     if smoke:
-        root = synthetic_dir or (module_root / "outputs" / "lab_6_6" / "synthetic_data")
+        root = synthetic_dir or (module_root / "data" / "synthetic_lab_6_6")
         make_synthetic_imagefolder(root, classes=["cat", "dog", "bird"], per_class=15, size=48)
         return DataConfig(
             source="imagefolder",
@@ -60,7 +60,7 @@ def build_transfer_run_config(
     output_dir: Path,
     smoke: bool = False,
 ) -> RunConfig:
-    """Assemble a :class:`RunConfig` shared across transfer-learning variants."""
+    """Assemble a shared RunConfig across transfer learning strategies."""
     train = TrainConfig(
         epochs=epochs,
         batch_size=32,
@@ -93,7 +93,7 @@ def build_transfer_run_config(
 def comparison_row(
     name: str, result: dict[str, Any], notes: str, seconds: float | None = None
 ) -> dict[str, Any]:
-    """Flatten one training result into a CSV-friendly dictionary."""
+    """Flatten one training result into a comparison table row."""
     metrics = result["metrics"]
     return {
         "model": name,
@@ -115,85 +115,80 @@ def run_transfer_comparison(
     include_mobilenet: bool = False,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Compare SmallCNN from scratch, ResNet-18 frozen, ResNet-18 fine-tuned (+ MobileNetV3)."""
+    """Benchmark SmallCNN, frozen ResNet18, and fine tuned ResNet18 on one split."""
     set_seed(seed)
     output_dir.mkdir(parents=True, exist_ok=True)
     data = build_transfer_data_config(
-        module_root, smoke=smoke, synthetic_dir=output_dir / "synthetic_data"
+        module_root, smoke=smoke, synthetic_dir=module_root / "data" / "synthetic_lab_6_6"
     )
     pretrained = not smoke
     epochs = 1 if smoke else 3
-    rows: list[dict[str, Any]] = []
     if pretrained:
         get_weights("resnet18", True)
 
-    small_cfg = build_transfer_run_config(
-        data,
-        ModelConfig(name="small_cnn", pretrained=False, dropout=0.3, base_channels=16, hidden=128),
-        run_name="smallcnn_scratch",
-        epochs=1 if smoke else 4,
-        lr=1e-3,
-        backbone_lr=None,
-        output_dir=output_dir,
-        smoke=smoke,
-    )
-    small_res = run_training(small_cfg, device=device)
-    rows.append(comparison_row("SmallCNN (scratch)", small_res, "no pretrained weights"))
-
-    feat_cfg = build_transfer_run_config(
-        data,
-        ModelConfig(name="resnet18", pretrained=pretrained, freeze_backbone=True, dropout=0.0),
-        run_name="resnet18_feature_extraction",
-        epochs=epochs,
-        lr=1e-3,
-        backbone_lr=None,
-        output_dir=output_dir,
-        smoke=smoke,
-    )
-    feat_res = run_training(feat_cfg, device=device)
-    rows.append(
-        comparison_row("ResNet-18 feature extraction", feat_res, "backbone frozen, head trained")
-    )
-
-    fine_cfg = build_transfer_run_config(
-        data,
-        ModelConfig(name="resnet18", pretrained=pretrained, unfreeze_layer4=True, dropout=0.0),
-        run_name="resnet18_finetune",
-        epochs=epochs,
-        lr=1e-3,
-        backbone_lr=1e-4,
-        output_dir=output_dir,
-        smoke=smoke,
-    )
-    fine_res = run_training(
-        fine_cfg,
-        device=device,
-        init_checkpoint=Path(feat_res["run_dir"]) / "best.pt",
-    )
-    rows.append(
-        comparison_row(
-            "ResNet-18 fine-tuned",
-            fine_res,
-            "layer4 lr=1e-4, head lr=1e-3; time includes both stages",
-            seconds=float(feat_res["seconds"]) + float(fine_res["seconds"]),
-        )
-    )
-
-    if include_mobilenet:
-        mob_cfg = build_transfer_run_config(
+    def _run_variant(
+        label: str,
+        model_cfg: ModelConfig,
+        run_name: str,
+        variant_epochs: int,
+        notes: str,
+        *,
+        backbone_lr: float | None = None,
+        init_checkpoint: Path | None = None,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        cfg = build_transfer_run_config(
             data,
-            ModelConfig(
-                name="mobilenet_v3_small", pretrained=pretrained, freeze_backbone=True, dropout=0.0
-            ),
-            run_name="mobilenetv3_small",
-            epochs=epochs,
+            model_cfg,
+            run_name=run_name,
+            epochs=variant_epochs,
             lr=1e-3,
-            backbone_lr=None,
+            backbone_lr=backbone_lr,
             output_dir=output_dir,
             smoke=smoke,
         )
-        mob_res = run_training(mob_cfg, device=device)
-        rows.append(comparison_row("MobileNetV3-Small", mob_res, "smaller frozen backbone"))
+        res = run_training(cfg, device=device, init_checkpoint=init_checkpoint)
+        return res, comparison_row(label, res, notes)
+
+    _, small_row = _run_variant(
+        "SmallCNN (scratch)",
+        ModelConfig(name="small_cnn", pretrained=False, dropout=0.3, base_channels=16, hidden=128),
+        "smallcnn_scratch",
+        1 if smoke else 4,
+        "no pretrained weights",
+    )
+    feat_res, feat_row = _run_variant(
+        "ResNet-18 feature extraction",
+        ModelConfig(name="resnet18", pretrained=pretrained, freeze_backbone=True, dropout=0.0),
+        "resnet18_feature_extraction",
+        epochs,
+        "backbone frozen, head trained",
+    )
+    fine_res, fine_row = _run_variant(
+        "ResNet-18 fine-tuned",
+        ModelConfig(name="resnet18", pretrained=pretrained, unfreeze_layer4=True, dropout=0.0),
+        "resnet18_finetune",
+        epochs,
+        "layer4 lr=1e-4, head lr=1e-3; time includes both stages",
+        backbone_lr=1e-4,
+        init_checkpoint=Path(feat_res["run_dir"]) / "best.pt",
+    )
+    fine_row["seconds"] = round(float(feat_res["seconds"]) + float(fine_res["seconds"]), 2)
+    rows = [small_row, feat_row, fine_row]
+
+    if include_mobilenet:
+        _, mob_row = _run_variant(
+            "MobileNetV3-Small",
+            ModelConfig(
+                name="mobilenet_v3_small",
+                pretrained=pretrained,
+                freeze_backbone=True,
+                dropout=0.0,
+            ),
+            "mobilenetv3_small",
+            epochs,
+            "smaller frozen backbone",
+        )
+        rows.append(mob_row)
 
     csv_path = output_dir / "comparison.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
@@ -212,8 +207,8 @@ def run_transfer_comparison(
     chart = viz.plot_comparison(chart_values, output_dir / "comparison.png")
     summary_path = write_run_summary(
         output_dir / "comparison_summary",
-        device=small_res["device"],
-        peak_memory_gb=small_res["peak_memory_gb"],
+        device=feat_res["device"],
+        peak_memory_gb=feat_res["peak_memory_gb"],
         batch_size=32,
         image_size=data.image_size,
         epochs=epochs,

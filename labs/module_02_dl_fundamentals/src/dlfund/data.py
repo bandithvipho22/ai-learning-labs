@@ -21,9 +21,6 @@ logger = logging.getLogger(__name__)
 MODULE_ROOT: Path = Path(__file__).resolve().parents[2]
 """Root folder of ``module_02_dl_fundamentals``."""
 
-CONFIGS_DIR: Path = MODULE_ROOT / "configs"
-"""YAML configuration folder."""
-
 DATA_DIR: Path = MODULE_ROOT / "data"
 """Dataset cache folder (ignored by git)."""
 
@@ -33,12 +30,9 @@ OUTPUTS_DIR: Path = MODULE_ROOT / "outputs"
 
 def resolve_data_root(data_root: str | Path | None = None) -> Path:
     """Resolve ``data_root`` against :data:`MODULE_ROOT` when relative or omitted."""
-    if data_root is None:
+    if data_root is None or Path(data_root) == Path("data"):
         return DATA_DIR
-    candidate = Path(data_root)
-    if not candidate.is_absolute() and candidate == Path("data"):
-        return DATA_DIR
-    return candidate
+    return Path(data_root)
 
 
 SYNTHETIC_CLASSES: tuple[str, ...] = ("circle", "square", "triangle", "cross", "star")
@@ -136,7 +130,7 @@ def make_arrays(
             splits=(0.6, 0.2, 0.2),
             seed=seed,
         )
-        return _load_imagefolder(dataset_root, image_size, seed)
+        return _load_imagefolder(dataset_root, image_size)
 
     from labkit import prepare_cifar10
 
@@ -164,11 +158,10 @@ def make_arrays(
     return ArrayData(x_train, y_train, x_val, y_val, list(CIFAR_CLASSES), "cifar10")
 
 
-def _load_imagefolder(dataset_root: Path, image_size: int, seed: int) -> ArrayData:
-    """Load train, val and test splits from a synthetic ImageFolder."""
+def _load_imagefolder(dataset_root: Path, image_size: int) -> ArrayData:
+    """Load train and val splits from a synthetic ImageFolder."""
     from torchvision import datasets, transforms
 
-    del seed  # the generator already wrote a seeded, fixed split
     transform = transforms.Compose(
         [transforms.Resize((image_size, image_size)), transforms.ToTensor()]
     )

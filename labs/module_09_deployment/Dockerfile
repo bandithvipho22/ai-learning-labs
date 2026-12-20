@@ -1,7 +1,8 @@
 # CPU-only image of the prediction service.
 # Build from the repository root:
 #   docker build -f labs/module_09_deployment/Dockerfile -t image-classifier-api .
-# Train a model into labs/module_09_deployment/outputs/model first.
+# Train a model into labs/module_09_deployment/outputs/model first:
+#   uv run python -m serving.train --smoke --out outputs/model
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

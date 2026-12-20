@@ -109,3 +109,12 @@ def test_figure_helpers_write_files(tmp_path: Path) -> None:
         assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     assert resize_strategies(image, 48, tmp_path / "resize2.png").exists()
     assert load_rgb(gallery).size[0] > 0
+
+
+def test_resize_strategies_handles_rectangular_image(tmp_path: Path) -> None:
+    """Non-square images resize and pad cleanly without negative padding errors."""
+    from PIL import Image
+
+    rect = Image.new("RGB", (120, 60), (40, 120, 200))
+    out = resize_strategies(rect, 64, tmp_path / "rect_resize.png")
+    assert out.exists()

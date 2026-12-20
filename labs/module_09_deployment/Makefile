@@ -1,14 +1,15 @@
 PY ?= uv run python
-.PHONY: setup setup-ci check-env smoke test lint serve run-all clean
+.PHONY: setup check-env smoke test lint notebooks serve clean
 
 setup:
 	uv sync --all-packages
 
-setup-ci:
-	uv sync --all-packages
-
 check-env:
-	$(PY) -c "import torch; from labkit import describe_hardware; print(describe_hardware())"
+	$(PY) -c "from labkit import format_hardware; print(format_hardware())"
+
+smoke:
+	$(PY) -m serving.train --smoke
+	$(PY) -m serving.smoke --model-dir outputs/smoke_model
 
 test:
 	$(PY) -m pytest tests -q
@@ -17,19 +18,11 @@ lint:
 	$(PY) -m ruff check .
 	$(PY) -m ruff format --check .
 
-smoke:
-	$(PY) labs/lab_9_1_save_load/train_for_api.py --smoke
-	$(PY) -m serving.smoke --model-dir outputs/smoke_model
+notebooks:
+	$(PY) -m pytest tests/test_notebooks.py -q
 
 serve:
 	$(PY) -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
-run-all:
-	$(PY) labs/lab_9_1_save_load/train_for_api.py --smoke
-	$(PY) labs/lab_9_1_save_load/inspect_checkpoint.py --model-dir outputs/smoke_model
-	$(PY) labs/lab_9_2_fastapi_basics/client_examples.py
-	$(PY) labs/lab_9_3_image_prediction_api/client_predict.py --model-dir outputs/smoke_model
-	$(PY) -m pytest tests -q
-
 clean:
-	$(PY) -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('outputs', '.pytest_cache', '.ruff_cache', 'data/smoke_dataset')]"
+	$(PY) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('.pytest_cache', '.ruff_cache', 'data/smoke_dataset')]; [shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink() for p in pathlib.Path('outputs').glob('*') if p.name != '.gitkeep']"

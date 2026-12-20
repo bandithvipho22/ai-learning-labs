@@ -72,11 +72,7 @@ class TrainResult:
 
 def _resolve_device(device: str | torch.device | None) -> torch.device:
     """Return a concrete torch device, falling back cleanly if unavailable."""
-    if isinstance(device, torch.device):
-        return device
-    if isinstance(device, str):
-        return get_device(device)
-    return get_device()
+    return device if isinstance(device, torch.device) else get_device(device)
 
 
 def evaluate(
@@ -193,6 +189,49 @@ def probe_batch_size(
     return batch_size
 
 
+def _train_one_epoch(
+    model: nn.Module,
+    train_loader: DataLoader,
+    criterion: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    target_device: torch.device,
+    resolved_prec: Any,
+    scaler: Any,
+    grad_clip: float | None,
+    max_batches: int | None,
+) -> tuple[float, int]:
+    """Run one training epoch and return ``(mean_loss, samples_seen)``."""
+    non_blocking = target_device.type == "cuda"
+    model.train()
+    running_loss = torch.zeros((), device=target_device, dtype=torch.float64)
+    seen = 0
+    for index, (images, labels) in enumerate(train_loader):
+        if max_batches is not None and index >= max_batches:
+            break
+        images = images.to(target_device, non_blocking=non_blocking)
+        labels = labels.to(target_device, non_blocking=non_blocking)
+        optimizer.zero_grad(set_to_none=True)
+        with resolved_prec.autocast():
+            logits = model(images)
+            loss = criterion(logits, labels)
+        if scaler.is_enabled():
+            scaler.scale(loss).backward()
+            if grad_clip is not None:
+                scaler.unscale_(optimizer)
+                nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+            scaler.step(optimizer)
+            scaler.update()
+        else:
+            loss.backward()
+            if grad_clip is not None:
+                nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+            optimizer.step()
+        batch_n = labels.size(0)
+        running_loss += loss.detach().to(torch.float64) * batch_n
+        seen += batch_n
+    return float(running_loss.item()) / max(seen, 1), seen
+
+
 def train_model(
     model: nn.Module,
     train_loader: DataLoader,
@@ -239,7 +278,6 @@ def train_model(
         raise ValueError("epochs must be at least 1")
     set_seed(seed)
     target_device = _resolve_device(device)
-    non_blocking = target_device.type == "cuda"
     resolved_prec = resolve_precision("fp32" if not amp else (precision or "auto"), target_device)
     scaler = resolved_prec.grad_scaler()
 
@@ -257,36 +295,18 @@ def train_model(
     start = time.perf_counter()
 
     for epoch in range(1, epochs + 1):
-        model.train()
-        running_loss = torch.zeros((), device=target_device, dtype=torch.float64)
-        seen = 0
-        for index, (images, labels) in enumerate(train_loader):
-            if max_batches is not None and index >= max_batches:
-                break
-            images = images.to(target_device, non_blocking=non_blocking)
-            labels = labels.to(target_device, non_blocking=non_blocking)
-            optimizer.zero_grad(set_to_none=True)
-            with resolved_prec.autocast():
-                logits = model(images)
-                loss = criterion(logits, labels)
-            if scaler.is_enabled():
-                scaler.scale(loss).backward()
-                if grad_clip is not None:
-                    scaler.unscale_(optimizer)
-                    nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
-                scaler.step(optimizer)
-                scaler.update()
-            else:
-                loss.backward()
-                if grad_clip is not None:
-                    nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
-                optimizer.step()
-            batch_n = labels.size(0)
-            running_loss += loss.detach().to(torch.float64) * batch_n
-            seen += batch_n
-            total_seen += batch_n
-
-        train_loss = float(running_loss.item()) / max(seen, 1)
+        train_loss, seen = _train_one_epoch(
+            model,
+            train_loader,
+            criterion,
+            optimizer,
+            target_device,
+            resolved_prec,
+            scaler,
+            grad_clip,
+            max_batches,
+        )
+        total_seen += seen
         val_loss, val_accuracy = evaluate(
             model,
             val_loader,

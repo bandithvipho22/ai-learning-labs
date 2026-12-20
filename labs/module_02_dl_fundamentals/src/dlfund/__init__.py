@@ -1,4 +1,4 @@
-"""Deep-learning fundamentals: four tiny architectures, baselines and reusable labs."""
+"""Deep-learning fundamentals: four tiny architectures, baselines and reusable utilities."""
 
 from dlfund.architectures import (
     ArchitectureCompareConfig,
@@ -15,64 +15,48 @@ from dlfund.baselines import (
     nearest_centroid_predict,
     per_class_accuracy,
 )
-from dlfund.components import (
-    HANDBOOK_BIAS,
-    HANDBOOK_INPUTS,
-    HANDBOOK_WEIGHTS,
-    NetworkLabConfig,
-    NetworkLabResult,
-    ParityCheck,
-    compare_numpy_and_torch,
-    run_network_demo,
-    run_neuron_demo,
+from dlfund.count import (
+    count_parameters,
+    format_parameter_table,
+    parameter_table,
+    trace_shapes,
 )
-from dlfund.count import trace_shapes
-from dlfund.data import CONFIGS_DIR, DATA_DIR, MODULE_ROOT, OUTPUTS_DIR
+from dlfund.data import DATA_DIR, MODULE_ROOT, OUTPUTS_DIR, make_arrays, make_loaders
 from dlfund.models import MODEL_NAMES, build_model
-from dlfund.numpy_nn import NumpyMLP, forward_neuron
-from dlfund.three_ways import (
-    ThreeWaysConfig,
-    ThreeWaysResult,
-    load_three_ways_config,
-    run_three_ways,
-    write_findings,
-)
+from dlfund.numpy_nn import NumpyMLP, ParityCheck, compare_numpy_and_torch, forward_neuron
+from dlfund.train import TrainResult, evaluate, predict_labels, train_model
 
 __all__ = [
-    "CONFIGS_DIR",
     "DATA_DIR",
-    "HANDBOOK_BIAS",
-    "HANDBOOK_INPUTS",
-    "HANDBOOK_WEIGHTS",
     "MODEL_NAMES",
     "MODULE_ROOT",
     "OUTPUTS_DIR",
     "ArchitectureCompareConfig",
     "ArchitectureCompareResult",
-    "NetworkLabConfig",
-    "NetworkLabResult",
     "NumpyMLP",
     "ParityCheck",
-    "ThreeWaysConfig",
-    "ThreeWaysResult",
+    "TrainResult",
     "build_model",
     "classical_accuracies",
     "classical_predictions",
     "colour_histograms",
     "compare_numpy_and_torch",
     "compute_class_centroids",
+    "count_parameters",
+    "evaluate",
+    "format_parameter_table",
     "forward_neuron",
     "hog_like",
-    "load_three_ways_config",
+    "make_arrays",
+    "make_loaders",
     "nearest_centroid_accuracy",
     "nearest_centroid_predict",
+    "parameter_table",
     "per_class_accuracy",
+    "predict_labels",
     "run_architecture_comparison",
-    "run_network_demo",
-    "run_neuron_demo",
-    "run_three_ways",
     "trace_shapes",
-    "write_findings",
+    "train_model",
 ]
 
 __version__ = "1.1.0"

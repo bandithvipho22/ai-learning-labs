@@ -45,8 +45,6 @@ cd module_01_python
 uv run python labs\lab_1_1_environment_setup\check_env.py
 uv run python labs\lab_1_2_project_management\new_project.py --dest "$HOME\Documents\ai-practice\image-classifier"
 uv run python ..\scripts\run_notebooks.py --module module_01_python
-uv run python -m image_folder_inspector.cli sample --root data\sample --classes cat dog bird --per-class 8
-uv run python -m image_folder_inspector.cli scan --path data\sample --out outputs\summary.csv
 uv run python -m pytest tests -q
 ```
 
@@ -501,46 +499,34 @@ uv sync --all-packages
 ### Lab 9.1 — Save and load
 
 ```powershell
-uv run python labs\lab_9_1_save_load\train_for_api.py --smoke
-uv run python labs\lab_9_1_save_load\inspect_checkpoint.py --model-dir outputs\smoke_model
+uv run python -m serving.train --smoke
+uv run python -m serving.smoke --model-dir outputs\smoke_model
 ```
 
-Expected: `outputs\smoke_model\model.pt`, `model_meta.json`,
-`run_summary.json`, and identical predictions after reload.
+Or run `labs\lab_9_1_save_load.ipynb`. Expected: `outputs\smoke_model\model.pt`,
+`model_meta.json`, `run_summary.json`, and identical predictions after reload.
 
 ### Lab 9.2 — FastAPI basics
 
-Terminal 1:
+Run `labs\lab_9_2_fastapi_basics.ipynb`, or start the minimal app:
 
 ```powershell
-uv run python -m uvicorn minimal_app:app --app-dir labs\lab_9_2_fastapi_basics --port 8011 --reload
-```
-
-Terminal 2:
-
-```powershell
-uv run python labs\lab_9_2_fastapi_basics\client_examples.py --base-url http://127.0.0.1:8011
+uv run python -m uvicorn app.minimal:app --host 127.0.0.1 --port 8011 --reload
 ```
 
 Open <http://127.0.0.1:8011/docs>. Stop the server with `Ctrl+C`.
 
 ### Lab 9.3 — Image prediction API
 
-Terminal 1:
+Run `labs\lab_9_3_image_prediction_api.ipynb`, or start the full service:
 
 ```powershell
 $env:MODEL_DIR = "outputs/smoke_model"
 uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Terminal 2 (offline TestClient, no server needed):
-
-```powershell
-uv run python labs\lab_9_3_image_prediction_api\client_predict.py --model-dir outputs\smoke_model
-```
-
-With the server running, open <http://127.0.0.1:8000/> and
-<http://127.0.0.1:8000/docs>, upload an image, and try `/predict-batch`.
+Open <http://127.0.0.1:8000/> and <http://127.0.0.1:8000/docs>, upload an image,
+and try `/predict-batch`.
 
 ### Lab 9.4 — Testing and validation
 
@@ -548,13 +534,8 @@ With the server running, open <http://127.0.0.1:8000/> and
 uv run python -m pytest tests -q
 ```
 
-With the server running:
-
-```powershell
-uv run python labs\lab_9_4_testing_validation\load_test.py --requests 40 --concurrency 5 --out outputs\load_test.json
-```
-
-Expected: 43 tests pass; `load_test.json` has p50, p95, throughput and errors.
+Run `labs\lab_9_4_testing_validation.ipynb` for the validation matrix, direct-vs-API
+agreement, concurrent in-process load test, pilot template and checklist.
 
 ### Module 9 checks
 
@@ -564,20 +545,20 @@ uv run python -m pytest tests -q
 
 ---
 
-## Module 10 — Final Project (6 h)
+## Module 10: Final Project (6 h)
 
 ```powershell
 cd ..\module_10_capstone
 uv sync --all-packages
-python scripts\verify_submission.py reference_project
+uv run python scripts\verify_submission.py final_project
 ```
 
 Expected: verification table and **PASS (100%)**.
 
-### Reference project smoke run
+### Final project smoke run
 
 ```powershell
-cd reference_project
+cd final_project
 uv run python -m src.data --config configs\smoke.yaml --smoke --force
 uv run python -m src.train --config configs\smoke.yaml --smoke
 uv run python -m src.tune --config configs\smoke.yaml --smoke --trials 4
@@ -587,16 +568,17 @@ uv run python -m pytest tests -q
 ```
 
 Expected: synthetic dataset, a trained checkpoint, tuning rows, evaluation report,
-confusion matrix/calibration/error figures and 22 passing tests.
+confusion matrix/calibration/error figures and 23 passing tests.
 
-### Open the report and API
+### Open the report and demo API
 
 ```powershell
 uv run python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open <http://127.0.0.1:8000/docs>, or read
-`reference_project\reports\evaluation_report.md` and `model_card.md`.
+Open <http://127.0.0.1:8000/demo> to upload an image and see the prediction.
+Use <http://127.0.0.1:8000/docs> for the API reference. Read
+`final_project\reports\evaluation_report.md` and `model_card.md` for the results.
 
 Full project (real Oxford-IIIT Pet, optional):
 
@@ -608,20 +590,11 @@ make all
 or run the equivalent `uv run python -m src.*` commands with
 `configs\smallcnn.yaml`; this needs the 800 MB dataset and a longer run.
 
-### Student project
+### Checklist for a new task
 
-```powershell
-cd ..
-Copy-Item -Recurse student_template $HOME\Documents\ai-practice\my-capstone
-cd $HOME\Documents\ai-practice\my-capstone
-```
-
-Follow `PROJECT_CHECKLIST.md`, then score it from the module folder:
-
-```powershell
-cd D:\GDDE-DDI\Project-Workspaces\up-skill-projects\ai-model-learning\labs\module_10_capstone
-python scripts\verify_submission.py "$HOME\Documents\ai-practice\my-capstone" --run-tests
-```
+Use `docs\PROJECT_CHECKLIST.md` to audit a new dataset or project. Copy
+`final_project`, change the data config, and rerun the same commands and
+verifier.
 
 ---
 

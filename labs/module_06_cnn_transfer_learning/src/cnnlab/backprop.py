@@ -1,4 +1,4 @@
-"""Reusable forward/backprop calculator checks & gradient-descent tracers for Lab 6.3."""
+"""Forward pass verification and gradient descent utilities for Lab 6.3."""
 
 from __future__ import annotations
 
@@ -11,13 +11,12 @@ from labkit.plotting import PALETTE, save_figure, set_style
 
 
 def hand_forward_check() -> dict[str, float]:
-    """Verify the handbook 2-input network forward pass against pocket-calculator values."""
+    """Verify the two input network forward pass against manual values."""
     x = torch.tensor([1.0, 2.0])
     w1 = torch.tensor([[0.5, -0.25], [0.75, 0.5]])
     w2 = torch.tensor([1.0, -0.5])
     pre = w1 @ x
-    hidden = torch.relu(pre)
-    output = float((w2 @ hidden).item())
+    output = float((w2 @ torch.relu(pre)).item())
     assert np.allclose([output, float(pre[0]), float(pre[1])], [-0.875, 0.0, 1.75])
     return {"output": output, "pre_1": float(pre[0]), "pre_2": float(pre[1])}
 
@@ -28,19 +27,20 @@ def autograd_vs_finite_diff(
     y_val: float = 10.0,
     eps: float = 1e-4,
 ) -> dict[str, float]:
-    """Compare analytic ``2*(wx-y)*x``, PyTorch autograd and central finite differences."""
+    """Compare analytic derivative, PyTorch autograd, and central finite differences."""
     w = torch.tensor(w_val, requires_grad=True)
-    x = torch.tensor(x_val)
-    y = torch.tensor(y_val)
-    loss = (w * x - y) ** 2
+    loss = (w * x_val - y_val) ** 2
     loss.backward()
     assert w.grad is not None
-    autograd_grad = float(w.grad.item())
     analytic = 2.0 * (w_val * x_val - y_val) * x_val
-    num_grad = (((w_val + eps) * x_val - y_val) ** 2 - ((w_val - eps) * x_val - y_val) ** 2) / (
-        2.0 * eps
-    )
-    return {"analytic": analytic, "autograd": autograd_grad, "finite_diff": float(num_grad)}
+    loss_plus = ((w_val + eps) * x_val - y_val) ** 2
+    loss_minus = ((w_val - eps) * x_val - y_val) ** 2
+    finite_diff = (loss_plus - loss_minus) / (2.0 * eps)
+    return {
+        "analytic": analytic,
+        "autograd": float(w.grad.item()),
+        "finite_diff": float(finite_diff),
+    }
 
 
 def trace_gradient_descent(
@@ -50,21 +50,21 @@ def trace_gradient_descent(
     x_val: float = 3.0,
     y_val: float = 10.0,
 ) -> dict[float, list[float]]:
-    """Run scalar gradient descent for each learning rate and return per-step loss trajectories."""
-    x_s, y_s = torch.tensor(x_val), torch.tensor(y_val)
+    """Run scalar gradient descent per learning rate and return loss trajectories."""
+    x_t, y_t = torch.tensor(x_val), torch.tensor(y_val)
     histories: dict[float, list[float]] = {}
     for lr in learning_rates:
-        w_cur = torch.tensor(float(w_init), requires_grad=True)
+        w = torch.tensor(float(w_init), requires_grad=True)
         losses: list[float] = []
         for _ in range(steps):
-            loss_step = (w_cur * x_s - y_s) ** 2
-            losses.append(float(loss_step.detach().item()))
-            loss_step.backward()
-            assert w_cur.grad is not None
+            loss = (w * x_t - y_t) ** 2
+            losses.append(float(loss.detach().item()))
+            loss.backward()
+            assert w.grad is not None
             with torch.no_grad():
-                w_cur -= lr * w_cur.grad
-            w_cur.grad.zero_()
-        losses.append(float(((w_cur * x_s - y_s) ** 2).detach().item()))
+                w -= lr * w.grad
+            w.grad.zero_()
+        losses.append(float(((w * x_t - y_t) ** 2).detach().item()))
         histories[lr] = losses
     return histories
 
@@ -75,23 +75,23 @@ def zero_grad_comparison(
     x_val: float = 3.0,
     y_val: float = 10.0,
 ) -> tuple[list[float], list[float]]:
-    """Return ``(with_zero_grad, without_zero_grad)`` weight trajectories."""
-    x_s, y_s = torch.tensor(x_val), torch.tensor(y_val)
+    """Return weight trajectories with and without gradient clearing."""
+    x_t, y_t = torch.tensor(x_val), torch.tensor(y_val)
 
-    def run(clear_grads: bool) -> list[float]:
-        w_t = torch.tensor(0.0, requires_grad=True)
-        vals = [0.0]
+    def _run(clear_grads: bool) -> list[float]:
+        w = torch.tensor(0.0, requires_grad=True)
+        trace = [0.0]
         for _ in range(steps):
-            if clear_grads and w_t.grad is not None:
-                w_t.grad.zero_()
-            ((w_t * x_s - y_s) ** 2).backward()
-            assert w_t.grad is not None
+            if clear_grads and w.grad is not None:
+                w.grad.zero_()
+            ((w * x_t - y_t) ** 2).backward()
+            assert w.grad is not None
             with torch.no_grad():
-                w_t -= lr * w_t.grad
-            vals.append(float(w_t.item()))
-        return vals
+                w -= lr * w.grad
+            trace.append(float(w.item()))
+        return trace
 
-    return run(True), run(False)
+    return _run(True), _run(False)
 
 
 def plot_zero_grad_bug(
@@ -100,7 +100,7 @@ def plot_zero_grad_bug(
     target_w: float,
     path: str | Path,
 ) -> Path:
-    """Save a chart showing convergence vs oscillation when ``zero_grad()`` is forgotten."""
+    """Save a chart contrasting normal convergence against missing zero_grad oscillation."""
     set_style()
     fig, ax = plt.subplots(figsize=(7.2, 3.5))
     ax.plot(clean_trace, marker="o", color=PALETTE[0], label="With zero_grad() (converges)")

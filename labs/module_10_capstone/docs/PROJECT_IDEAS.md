@@ -11,7 +11,7 @@ you download anything.
 | # | Task | Classes | Images | Difficulty | Licence | Best for |
 |---|---|---|---|---|---|---|
 | 1 | Pet breeds | 37 | ~7,400 | Medium | CC BY-SA 4.0 | Fine-grained comparison, ethics of breed labels |
-| 2 | Satellite land use | 10 | ~27,000 | Easy–medium | MIT | Geography slices, small images, fast training |
+| 2 | Satellite land use | 10 | ~27,000 | Easy-medium | MIT | Geography slices, small images, fast training |
 | 3 | Recycling materials | 6 | ~2,500 | Easy | MIT | Clear user story, class imbalance, deployment |
 | 4 | Food dishes | 101 (or 10) | ~101,000 | Hard | Research terms; verify | Transfer learning at scale, long-tail labels |
 | 5 | Skin lesions | 7 | ~10,000 | Hard + high stakes | CC BY-NC 4.0 | Ethics discussion, imbalance, why not to deploy |
@@ -45,7 +45,7 @@ Official page: <https://www.robots.ox.ac.uk/~vgg/data/pets/>
 - **Licence:** MIT (EuroSAT repository). Sentinel-2 imagery has its own
   Copernicus terms; check both.
 - **Suggested classes:** all 10, or merge similar classes into 5.
-- **Difficulty:** easy–medium. Small images train fast; the hard part is
+- **Difficulty:** easy-medium. Small images train fast; the hard part is
   geography, not compute.
 - **Risks:** the patches are not a random sample of the planet; one region can
   dominate. Cloud cover, season and label noise create errors. A model can learn
@@ -93,7 +93,7 @@ Official page: <https://github.com/garythung/trashnet>
 
 Official page: <https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/>
 
-## 5. Skin lesions (high stakes — ethics first)
+## 5. Skin lesions (high stakes: ethics first)
 
 - **Question:** which of seven lesion types does this dermatoscopic image show?
 - **Dataset:** HAM10000, about 10,000 dermatoscopic images, 7 classes.

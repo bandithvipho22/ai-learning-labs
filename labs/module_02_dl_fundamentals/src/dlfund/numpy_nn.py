@@ -176,3 +176,55 @@ class NumpyMLP:
             "tanh": nn.Tanh,
         }
         return mapping[self.activation]()
+
+
+@dataclass(frozen=True)
+class ParityCheck:
+    """Comparison of a NumPy MLP forward pass against the equivalent PyTorch module."""
+
+    sizes: tuple[int, ...]
+    inputs: np.ndarray
+    numpy_output: np.ndarray
+    torch_output: np.ndarray
+    max_abs_diff: float
+
+    @property
+    def agrees(self) -> bool:
+        """Return true when the outputs match within float32 precision."""
+        return self.max_abs_diff < 1e-5
+
+
+def compare_numpy_and_torch(
+    sizes: tuple[int, ...] = (4, 6, 6, 3),
+    seed: int = 7,
+    activation: str = "relu",
+) -> ParityCheck:
+    """Run one batch through :class:`NumpyMLP` and its copied ``nn.Sequential`` twin."""
+    import torch
+
+    network = NumpyMLP(sizes=sizes, activation=activation, seed=seed)
+    rng = np.random.default_rng(seed + 1)
+    inputs = (
+        np.array(
+            [
+                [0.2, -0.4, 0.7, 1.0],
+                [-1.0, 0.5, 0.0, 0.3],
+            ],
+            dtype=np.float64,
+        )
+        if sizes[0] == 4
+        else rng.standard_normal((2, sizes[0]))
+    )
+    numpy_output = network.forward(inputs)
+    torch_model = network.to_torch()
+    torch_model.eval()
+    with torch.inference_mode():
+        torch_output = torch_model(torch.from_numpy(inputs).float()).numpy()
+    diff = float(np.max(np.abs(numpy_output - torch_output)))
+    return ParityCheck(
+        sizes=tuple(sizes),
+        inputs=inputs,
+        numpy_output=numpy_output,
+        torch_output=torch_output,
+        max_abs_diff=diff,
+    )

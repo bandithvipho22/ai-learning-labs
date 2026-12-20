@@ -29,8 +29,8 @@ Open a new terminal if `uv` is not found.
 
 ```powershell
 cd $HOME\Documents
-git clone https://github.com/your-org/ai-models-with-python-labs.git
-cd ai-models-with-python-labs\labs
+git clone https://github.com/bandithvipho22/ai-learning-labs.git
+cd ai-learning-labs\labs
 uv sync --all-packages
 ```
 

@@ -24,8 +24,8 @@ Rules followed by every module:
 - **Relative paths only.** Outputs resolve from the module folder, so the repo
   works on Windows, macOS and Linux.
 - **One folder per lab.** `outputs/<lab_slug>/` keeps runs separate.
-- **Capstone projects follow the same rule.** `reference_project/outputs/` and
-  `reference_project/reports/` are separate from the module-level folder.
+- **Capstone projects follow the same rule.** `final_project/outputs/` and
+  `final_project/reports/` are separate from the module-level folder.
 - **Figures are PNG at 150 dpi.** They are readable in a browser, a slide or a
   report, and never embedded huge notebook blobs.
 - **Data is machine-readable.** Tables are CSV; summaries and metrics are JSON;

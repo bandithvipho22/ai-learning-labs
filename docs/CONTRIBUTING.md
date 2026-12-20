@@ -16,7 +16,7 @@ clarity is a feature and cleverness is a bug.
 - It has a test that runs on CPU, in under 60 seconds, without the network.
 - It explains *why* in comments, not *what* the next line already says.
 - It works on Windows, macOS and Linux. Use `pathlib`, not shell-specific paths.
-- It adds no TODO, placeholder or unfinished section outside `student_template/`.
+- It adds no TODO, placeholder or unfinished section.
 
 ## Pull request checklist
 

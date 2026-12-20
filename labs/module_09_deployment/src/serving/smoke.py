@@ -1,13 +1,4 @@
-"""Fast smoke test for the service: build a tiny model and call it in-process.
-
-Run from the module root::
-
-    python -m serving.smoke --model-dir outputs/smoke_model
-
-The Makefile runs ``train_for_api.py --smoke`` first. If the folder is missing,
-this script writes a random tiny checkpoint so the plumbing can still be checked;
-it prints a warning so nobody mistakes that for a trained model.
-"""
+"""Run an in process smoke test against the prediction service."""
 
 from __future__ import annotations
 
@@ -23,7 +14,7 @@ if str(MODULE_ROOT) not in sys.path:
 
 
 def _image_bytes() -> bytes:
-    """Return a small deterministic PNG."""
+    """Return a small deterministic PNG image."""
     from PIL import Image, ImageDraw
 
     image = Image.new("RGB", (96, 96), (32, 78, 121))
@@ -34,12 +25,8 @@ def _image_bytes() -> bytes:
     return buffer.getvalue()
 
 
-def _ensure_model(model_dir: Path) -> bool:
-    """Create a random small model when the folder is missing.
-
-    Returns:
-        True when a new random checkpoint was written.
-    """
+def ensure_model(model_dir: Path) -> bool:
+    """Create a random model when the checkpoint folder is missing."""
     from serving.loading import SmallCNN, default_meta, save_model
 
     if (model_dir / "model.pt").exists() and (model_dir / "model_meta.json").exists():
@@ -56,19 +43,19 @@ def _ensure_model(model_dir: Path) -> bool:
     return True
 
 
-def main() -> int:
-    """Run health, docs and prediction checks with ``TestClient``."""
+def main(argv: list[str] | None = None) -> int:
+    """Run health, docs and prediction checks with TestClient."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", default=str(MODULE_ROOT / "outputs" / "smoke_model"))
     parser.add_argument("--threshold", type=float, default=0.6)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    from app.main import create_app
     from fastapi.testclient import TestClient
 
+    from app.main import create_app
+
     model_dir = Path(args.model_dir)
-    random_model = _ensure_model(model_dir)
-    if random_model:
+    if ensure_model(model_dir):
         print("WARNING: no checkpoint found; wrote a random model for plumbing checks.")
 
     started = time.perf_counter()

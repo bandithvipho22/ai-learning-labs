@@ -263,7 +263,7 @@ def prepare_pets_mini(
     dataset = OxfordIIITPet(
         root=str(download_root), split="trainval", target_types="category", download=download
     )
-    base = Path(dataset.root)
+    base = Path(getattr(dataset, "_base_folder", Path(dataset.root) / "oxford-iiit-pet"))
     annotation_file = base / "annotations" / "list.txt"
     if not annotation_file.exists():
         raise FileNotFoundError(
@@ -278,9 +278,9 @@ def prepare_pets_mini(
             if not line.strip() or line.startswith("#"):
                 continue
             parts = line.split()
-            if len(parts) < 2:
+            if len(parts) < 3:
                 continue
-            stem, species = parts[0], int(parts[1])
+            stem, species = parts[0], int(parts[2])
             species_by_stem[stem] = species
             breed_by_stem[stem] = stem.rsplit("_", 1)[0]
 

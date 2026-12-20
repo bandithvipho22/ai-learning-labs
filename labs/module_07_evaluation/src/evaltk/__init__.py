@@ -1,16 +1,4 @@
-"""Evaluation toolkit for image classifiers (Module 7).
-
-The package reads a ``predictions.npz`` file and produces metrics, figures and
-a complete evaluation report. It never trains a model unless you explicitly run
-``evaltk.train_baseline``.
-
-Typical use::
-
-    from evaltk import load_predictions, build_report
-
-    predictions = load_predictions("outputs/resnet18/predictions.npz")
-    result = build_report("outputs/resnet18/predictions.npz", "reports")
-"""
+"""Evaluation toolkit for image classifiers in Module 7."""
 
 from evaltk.calibration import (
     brier_score,

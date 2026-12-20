@@ -102,6 +102,16 @@ def laplacian_variance(gray: np.ndarray) -> float:
     return float(laplacian.var())
 
 
+def _relative_path(path: Path, root: str | Path | None) -> str:
+    """Return ``path`` relative to ``root`` in POSIX form when possible."""
+    if root is not None:
+        try:
+            return path.resolve().relative_to(Path(root).resolve()).as_posix()
+        except ValueError:
+            pass
+    return path.as_posix()
+
+
 def analyse_image(
     path: str | Path,
     thresholds: QualityThresholds | None = None,
@@ -148,15 +158,8 @@ def analyse_image(
     if aspect > limits.max_aspect_ratio or (aspect and 1 / aspect > limits.max_aspect_ratio):
         flags.append("extreme_aspect")
 
-    if root is not None:
-        try:
-            relative = source.resolve().relative_to(Path(root).resolve()).as_posix()
-        except ValueError:
-            relative = source.as_posix()
-    else:
-        relative = source.as_posix()
     return {
-        "file": relative,
+        "file": _relative_path(source, root),
         "label": label or source.parent.name,
         "width": width,
         "height": height,
@@ -192,16 +195,9 @@ def quality_table(
             rows.append(analyse_image(raw_path, limits, root=root))
         except Exception as exc:  # noqa: BLE001 - one bad file must not stop the scan
             logger.warning("Could not measure %s: %s", raw_path, exc)
-            if root is not None:
-                try:
-                    relative = raw_path.resolve().relative_to(Path(root).resolve()).as_posix()
-                except ValueError:
-                    relative = str(raw_path)
-            else:
-                relative = str(raw_path)
             rows.append(
                 {
-                    "file": relative,
+                    "file": _relative_path(raw_path, root),
                     "label": raw_path.parent.name,
                     "width": 0,
                     "height": 0,

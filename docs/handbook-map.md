@@ -12,8 +12,8 @@ stable; lab numbers never change.
 | 1.2 Project management | 1 | `labs/module_01_python/labs/lab_1_2_project_management/` |
 | 1.3 Coding techniques | 3.5 | `labs/module_01_python/labs/lab_1_3_coding_techniques/` |
 
-Project: **image-folder-inspector** — scan a folder of images, write a CSV and a
-summary of classes, formats, sizes and file problems.
+Project: **ImagePathDataset + image metadata audit** — index a folder of images,
+read their sizes and brightness into a pandas table, and report class balance.
 
 ## Module 2 — Deep Learning Fundamentals (2 h)
 
@@ -102,10 +102,10 @@ a generated model card.
 
 | Handbook lesson | Hours | Repository folder |
 |---|---|---|
-| 9.1 Saving and loading trained models | 1 | `labs/module_09_deployment/labs/lab_9_1_save_load/` |
-| 9.2 Introduction to API development using FastAPI | 1 | `labs/module_09_deployment/labs/lab_9_2_fastapi_basics/` |
-| 9.3 Integrating models into APIs for image prediction | 2 | `labs/module_09_deployment/labs/lab_9_3_image_prediction_api/` |
-| 9.4 Testing and validating model predictions | 2 | `labs/module_09_deployment/labs/lab_9_4_testing_validation/` |
+| 9.1 Saving and loading trained models | 1 | `labs/module_09_deployment/labs/lab_9_1_save_load.ipynb` |
+| 9.2 Introduction to API development using FastAPI | 1 | `labs/module_09_deployment/labs/lab_9_2_fastapi_basics.ipynb` |
+| 9.3 Integrating models into APIs for image prediction | 2 | `labs/module_09_deployment/labs/lab_9_3_image_prediction_api.ipynb` |
+| 9.4 Testing and validating model predictions | 2 | `labs/module_09_deployment/labs/lab_9_4_testing_validation.ipynb` |
 
 Project: **image-classifier-api** (`serving` + `app`) — production-style FastAPI
 service with validation, logging, tests and Docker.
@@ -114,13 +114,14 @@ service with validation, logging, tests and Docker.
 
 | Handbook lesson | Hours | Repository folder |
 |---|---|---|
-| 10.1 Practical project implementation | 3 | `labs/module_10_capstone/reference_project/` |
-| 10.2 Model testing and performance documentation | 2 | `labs/module_10_capstone/reference_project/reports/` |
-| 10.3 Project presentation and discussion | 1 | `labs/module_10_capstone/reference_project/slides/` |
+| 10.1 Practical project implementation | 3 | `labs/module_10_capstone/final_project/` |
+| 10.2 Model testing and performance documentation | 2 | `labs/module_10_capstone/final_project/reports/` |
+| 10.3 Project presentation and discussion | 1 | `labs/module_10_capstone/final_project/slides/` |
 
-Student workspace: `labs/module_10_capstone/student_template/` with
-`PROJECT_CHECKLIST.md`. Alternatives: `docs/PROJECT_IDEAS.md`. Presentation
-coaching: `docs/PRESENTATION_GUIDE.md`.
+Demo project: `labs/module_10_capstone/final_project/` with FastAPI demo at
+`/demo`. Checklist: `labs/module_10_capstone/docs/PROJECT_CHECKLIST.md`.
+Alternatives: `docs/PROJECT_IDEAS.md`. Presentation coaching:
+`docs/PRESENTATION_GUIDE.md`.
 
 ## Cross-cutting documents
 

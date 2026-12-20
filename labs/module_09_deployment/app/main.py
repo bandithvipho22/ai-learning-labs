@@ -16,12 +16,12 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
-from serving.predictor import Predictor
 
 from app.config import Settings
 from app.routers import health, predict
+from serving.predictor import Predictor
 
 logger = logging.getLogger("app")
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -67,7 +67,7 @@ def create_app(
             logger.exception("Could not load the model: %s", error)
             raise RuntimeError(
                 f"Could not load the model from {resolved.model_dir}. "
-                "Train it first: python labs/lab_9_1_save_load/train_for_api.py --smoke"
+                "Train it first: python -m serving.train --smoke"
             ) from error
         application.state.predictor = predictor
         logger.info(
@@ -76,9 +76,11 @@ def create_app(
             predictor.meta["version"],
             predictor.classes,
         )
-        yield
-        application.state.predictor = None
-        logger.info("Model released")
+        try:
+            yield
+        finally:
+            application.state.predictor = None
+            logger.info("Model released")
 
     application = FastAPI(
         title="Image classifier API",
@@ -115,7 +117,7 @@ def create_app(
         """Serve the tiny HTML upload page."""
         page = STATIC_DIR / "index.html"
         if not page.exists():
-            return FileResponse(STATIC_DIR / "index.html", status_code=404)
+            raise HTTPException(status_code=404, detail="Upload page not found")
         return FileResponse(page, media_type="text/html")
 
     return application

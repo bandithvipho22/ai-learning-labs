@@ -1,18 +1,4 @@
-"""Datasets and data loaders for the CNN labs.
-
-Three sources are supported:
-
-* ``synthetic`` - generated images written by ``labkit.make_synthetic_imagefolder``.
-  Tests and smoke runs use this and never touch the network.
-* ``cifar10`` - torchvision CIFAR-10, optionally resized. Downloading is off by
-  default and only happens when the YAML says ``download: true``.
-* ``imagefolder`` - an existing ``root/train``, ``root/val`` and ``root/test``
-  folder tree.
-
-All transforms use ``torchvision.transforms.v2``. Windows defaults to
-``num_workers=0`` because worker processes can freeze scripts that do not guard
-their entry point.
-"""
+"""Datasets and DataLoader utilities for Module 6 CNN labs."""
 
 from __future__ import annotations
 
@@ -36,16 +22,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class DatasetBundle:
-    """The three splits plus class names and provenance.
-
-    Attributes:
-        train: Training dataset.
-        val: Validation dataset.
-        test: Test dataset.
-        class_names: Class folder names in index order.
-        source: Data source name.
-        root: Dataset root used to build the splits.
-    """
+    """Container holding train, validation, and test datasets with class metadata."""
 
     train: Dataset[Any]
     val: Dataset[Any]
@@ -56,22 +33,12 @@ class DatasetBundle:
 
     @property
     def num_classes(self) -> int:
-        """Number of classes in the target task."""
+        """Number of target classes."""
         return len(self.class_names)
 
 
 class TransformSubset(Dataset[Any]):
-    """Apply one transform lazily to a subset of a base dataset.
-
-    ``torchvision`` datasets bake a transform into the dataset at construction
-    time. To reuse one CIFAR download with different train and evaluation
-    transforms we build it without a transform and wrap index lists here.
-
-    Args:
-        base: Source dataset returning PIL images and labels.
-        indices: Positions in ``base`` that belong to this split.
-        transform: Transform applied to every image.
-    """
+    """Subset wrapper that applies split transforms lazily per sample."""
 
     def __init__(self, base: Dataset[Any], indices: list[int], transform: Any) -> None:
         self.base = base
@@ -89,20 +56,27 @@ class TransformSubset(Dataset[Any]):
 
 
 def resolve_num_workers(config: DataConfig) -> int:
-    """Return the configured worker count with a safe Windows default.
-
-    Args:
-        config: Data configuration.
-
-    Returns:
-        ``0`` on Windows unless the YAML explicitly asks for more, otherwise
-        ``min(4, cpu_count)``.
-    """
+    """Return configured DataLoader worker count with a safe Windows default."""
     if config.num_workers is not None:
         return config.num_workers
-    if sys.platform.startswith("win"):
-        return 0
-    return min(4, os.cpu_count() or 1)
+    return 0 if sys.platform.startswith("win") else min(4, os.cpu_count() or 1)
+
+
+def _load_imagefolder_splits(root: Path, source: str, train_tf: Any, eval_tf: Any) -> DatasetBundle:
+    for split in ("train", "val", "test"):
+        if not (root / split).is_dir():
+            raise FileNotFoundError(f"ImageFolder split not found: {root / split}")
+    train = datasets.ImageFolder(root / "train", transform=train_tf)
+    val = datasets.ImageFolder(root / "val", transform=eval_tf)
+    test = datasets.ImageFolder(root / "test", transform=eval_tf)
+    return DatasetBundle(
+        train=train,
+        val=val,
+        test=test,
+        class_names=list(train.classes),
+        source=source,
+        root=str(root),
+    )
 
 
 def _synthetic_bundle(config: DataConfig, train_tf: Any, eval_tf: Any) -> DatasetBundle:
@@ -118,18 +92,7 @@ def _synthetic_bundle(config: DataConfig, train_tf: Any, eval_tf: Any) -> Datase
         splits=(0.7, 0.15, 0.15),
         seed=config.seed,
     )
-    root = Path(generated["root"])
-    train = datasets.ImageFolder(root / "train", transform=train_tf)
-    val = datasets.ImageFolder(root / "val", transform=eval_tf)
-    test = datasets.ImageFolder(root / "test", transform=eval_tf)
-    return DatasetBundle(
-        train=train,
-        val=val,
-        test=test,
-        class_names=list(train.classes),
-        source="synthetic",
-        root=str(root),
-    )
+    return _load_imagefolder_splits(Path(generated["root"]), "synthetic", train_tf, eval_tf)
 
 
 def _balanced_indices(
@@ -138,16 +101,15 @@ def _balanced_indices(
     per_class: int | None,
     rng: torch.Generator,
 ) -> list[int]:
-    """Choose a balanced subset of indices, optionally capped per class."""
-    by_class: dict[int, list[int]] = {class_id: [] for class_id in classes}
+    by_class: dict[int, list[int]] = {cid: [] for cid in classes}
     for index, target in enumerate(targets):
         if target in by_class:
             by_class[target].append(index)
     chosen: list[int] = []
-    for class_id in classes:
-        items = by_class[class_id]
+    for cid in classes:
+        items = by_class[cid]
         order = torch.randperm(len(items), generator=rng).tolist()
-        shuffled = [items[position] for position in order]
+        shuffled = [items[pos] for pos in order]
         chosen.extend(shuffled[:per_class] if per_class else shuffled)
     return chosen
 
@@ -163,8 +125,7 @@ def _cifar_bundle(config: DataConfig, train_tf: Any, eval_tf: Any) -> DatasetBun
         )
     except RuntimeError as exc:
         raise RuntimeError(
-            f"CIFAR-10 is not available under {root}. Run once with "
-            "`download: true` or use the synthetic smoke config."
+            f"CIFAR-10 unavailable under {root}; enable download or use smoke data"
         ) from exc
 
     rng = torch.Generator().manual_seed(config.seed)
@@ -174,21 +135,13 @@ def _cifar_bundle(config: DataConfig, train_tf: Any, eval_tf: Any) -> DatasetBun
     test_pool = _balanced_indices(list(test_base.targets), classes, test_cap, rng)
 
     order = torch.randperm(len(train_pool), generator=rng).tolist()
-    shuffled = [train_pool[position] for position in order]
+    shuffled = [train_pool[pos] for pos in order]
     n_val = max(1, int(len(shuffled) * config.val_fraction))
-    val_indices = shuffled[:n_val]
-    train_indices = shuffled[n_val:]
 
-    train = TransformSubset(train_base, train_indices, train_tf)
-    val = TransformSubset(train_base, val_indices, eval_tf)
+    train = TransformSubset(train_base, shuffled[n_val:], train_tf)
+    val = TransformSubset(train_base, shuffled[:n_val], eval_tf)
     test = TransformSubset(test_base, test_pool, eval_tf)
-    logger.info(
-        "CIFAR-10: %d train, %d val, %d test images across %d classes",
-        len(train),
-        len(val),
-        len(test),
-        len(classes),
-    )
+    logger.info("CIFAR-10: %d train, %d val, %d test", len(train), len(val), len(test))
     return DatasetBundle(
         train=train,
         val=val,
@@ -199,44 +152,8 @@ def _cifar_bundle(config: DataConfig, train_tf: Any, eval_tf: Any) -> DatasetBun
     )
 
 
-def _folder_dataset(root: Path, split: str, transform: Any) -> datasets.ImageFolder:
-    folder = root / split
-    if not folder.is_dir():
-        raise FileNotFoundError(
-            f"ImageFolder split not found: {folder}. Expected root/train, root/val and root/test."
-        )
-    return datasets.ImageFolder(folder, transform=transform)
-
-
-def _imagefolder_bundle(config: DataConfig, train_tf: Any, eval_tf: Any) -> DatasetBundle:
-    root = Path(config.root)
-    train = _folder_dataset(root, "train", train_tf)
-    val = _folder_dataset(root, "val", eval_tf)
-    test = _folder_dataset(root, "test", eval_tf)
-    return DatasetBundle(
-        train=train,
-        val=val,
-        test=test,
-        class_names=list(train.classes),
-        source="imagefolder",
-        root=str(root),
-    )
-
-
 def build_datasets(config: DataConfig, model_name: str, pretrained: bool) -> DatasetBundle:
-    """Build train, validation and test datasets for one config.
-
-    Args:
-        config: Data configuration.
-        model_name: Model family, used for normalisation statistics.
-        pretrained: Use pretrained preprocessing when true.
-
-    Returns:
-        A :class:`DatasetBundle`.
-
-    Raises:
-        ValueError: For an unknown data source.
-    """
+    """Build train, validation, and test splits for one DataConfig."""
     train_tf = build_transforms(model_name, config.image_size, train=True, pretrained=pretrained)
     eval_tf = build_transforms(model_name, config.image_size, train=False, pretrained=pretrained)
     if config.source == "synthetic":
@@ -244,7 +161,7 @@ def build_datasets(config: DataConfig, model_name: str, pretrained: bool) -> Dat
     if config.source == "cifar10":
         return _cifar_bundle(config, train_tf, eval_tf)
     if config.source == "imagefolder":
-        return _imagefolder_bundle(config, train_tf, eval_tf)
+        return _load_imagefolder_splits(Path(config.root), "imagefolder", train_tf, eval_tf)
     raise ValueError(f"unknown data source {config.source!r}")
 
 
@@ -255,29 +172,10 @@ def imagefolder_bundle(
     model_name: str = "small_cnn",
     pretrained: bool = False,
 ) -> DatasetBundle:
-    """Load an existing ``root/train|val|test`` folder tree.
-
-    This small helper is used by the lab scripts, which generate synthetic
-    folders directly instead of going through a YAML config.
-
-    Args:
-        root: Folder containing ``train``, ``val`` and ``test``.
-        image_size: Square resize target.
-        model_name: Model family for normalisation.
-        pretrained: Use pretrained preprocessing when true.
-
-    Returns:
-        A :class:`DatasetBundle`.
-    """
-    config = DataConfig(
-        source="imagefolder",
-        root=str(root),
-        image_size=image_size,
-        num_workers=0,
-    )
+    """Load an existing train, val, test folder tree."""
     train_tf = build_transforms(model_name, image_size, train=True, pretrained=pretrained)
     eval_tf = build_transforms(model_name, image_size, train=False, pretrained=pretrained)
-    return _imagefolder_bundle(config, train_tf, eval_tf)
+    return _load_imagefolder_splits(Path(root), "imagefolder", train_tf, eval_tf)
 
 
 def make_loader(
@@ -289,21 +187,8 @@ def make_loader(
     pin_memory: bool = False,
     seed: int = 42,
 ) -> DataLoader[Any]:
-    """Build one deterministic DataLoader.
-
-    Args:
-        dataset: Dataset to iterate.
-        batch_size: Images per batch.
-        shuffle: Shuffle each epoch (training only).
-        num_workers: Worker processes.
-        pin_memory: Pin host memory for faster CUDA copies.
-        seed: Shuffle seed.
-
-    Returns:
-        A ``DataLoader`` with a seeded generator.
-    """
-    generator = torch.Generator()
-    generator.manual_seed(seed)
+    """Build a seeded DataLoader for one dataset split."""
+    generator = torch.Generator().manual_seed(seed)
     return DataLoader(
         dataset,
         batch_size=batch_size,
@@ -324,47 +209,21 @@ def make_loaders(
     pin_memory: bool = False,
     seed: int = 42,
 ) -> dict[str, DataLoader[Any]]:
-    """Build train, validation and test loaders.
-
-    Args:
-        bundle: The three splits.
-        batch_size: Micro-batch size.
-        num_workers: Worker processes.
-        pin_memory: Only enable this on CUDA.
-        seed: Shuffle seed.
-
-    Returns:
-        Dictionary with ``train``, ``val`` and ``test`` loaders.
-    """
+    """Build train, validation, and test DataLoaders."""
     return {
-        "train": make_loader(
-            bundle.train,
+        split: make_loader(
+            getattr(bundle, split),
             batch_size,
-            shuffle=True,
+            shuffle=(split == "train"),
             num_workers=num_workers,
             pin_memory=pin_memory,
             seed=seed,
-        ),
-        "val": make_loader(
-            bundle.val,
-            batch_size,
-            shuffle=False,
-            num_workers=num_workers,
-            pin_memory=pin_memory,
-            seed=seed,
-        ),
-        "test": make_loader(
-            bundle.test,
-            batch_size,
-            shuffle=False,
-            num_workers=num_workers,
-            pin_memory=pin_memory,
-            seed=seed,
-        ),
+        )
+        for split in ("train", "val", "test")
     }
 
 
 def first_batch(loader: DataLoader[Any]) -> tuple[torch.Tensor, torch.Tensor]:
-    """Return the first ``(images, labels)`` batch of a loader."""
+    """Return the first batch of images and labels from a loader."""
     images, labels = next(iter(loader))
     return images, labels
