@@ -16,20 +16,24 @@ SOURCE_DATASET = project_path("data", "pets_mini")
 
 @pytest.fixture()
 def real_config(tmp_path: Path) -> dict:
-    """Copy a few real photos into a temporary ImageFolder split."""
-    if not (SOURCE_DATASET / "train").is_dir():
-        raise FileNotFoundError(
-            f"{SOURCE_DATASET} is missing. Run `python -m src.data --config configs/smallcnn.yaml` first."
-        )
+    """Copy a few real photos (or generate fallback images in CI) into a temp split."""
     root = tmp_path / "dataset"
+    has_real = (SOURCE_DATASET / "train").is_dir()
     for split, per_class in (("train", 2), ("val", 1), ("test", 1)):
-        for label in ("cat", "dog"):
+        for index, label in enumerate(("cat", "dog")):
             target = root / split / label
             target.mkdir(parents=True)
-            source = SOURCE_DATASET / split / label
-            for path in sorted(source.iterdir())[:per_class]:
-                if path.is_file():
-                    shutil.copy2(path, target / path.name)
+            if has_real:
+                source = SOURCE_DATASET / split / label
+                for path in sorted(source.iterdir())[:per_class]:
+                    if path.is_file():
+                        shutil.copy2(path, target / path.name)
+            else:
+                for sample in range(per_class):
+                    color = (180 - index * 80, 90 + sample * 20, 60 + index * 100)
+                    Image.new("RGB", (48, 48), color=color).save(
+                        target / f"{label}_{sample}.jpg", format="JPEG"
+                    )
     return {
         "seed": 42,
         "run_name": "test",

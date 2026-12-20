@@ -41,13 +41,16 @@ def client(tmp_path: Path) -> TestClient:
         yield test_client
 
 
-def _real_photo() -> Path:
-    """Return one real test photo from the prepared dataset."""
+def _real_photo(tmp_path: Path) -> Path:
+    """Return one real test photo, or a generated fallback JPEG when data/pets_mini is absent."""
     folder = project_path("data", "pets_mini", "test", "cat")
-    photos = sorted(path for path in folder.iterdir() if path.is_file())
-    if not photos:
-        raise FileNotFoundError(f"No test photos found in {folder}")
-    return photos[0]
+    if folder.is_dir():
+        photos = sorted(path for path in folder.iterdir() if path.is_file())
+        if photos:
+            return photos[0]
+    fallback = tmp_path / "cat_sample.jpg"
+    Image.new("RGB", (64, 64), color=(160, 120, 90)).save(fallback, format="JPEG")
+    return fallback
 
 
 def test_health_reports_loaded_model(client: TestClient) -> None:
@@ -65,8 +68,8 @@ def test_model_info(client: TestClient) -> None:
     assert response.json()["image_size"] == 32
 
 
-def test_predict_valid_image(client: TestClient) -> None:
-    photo = _real_photo()
+def test_predict_valid_image(client: TestClient, tmp_path: Path) -> None:
+    photo = _real_photo(tmp_path)
     response = client.post(
         "/predict",
         files={"file": (photo.name, photo.read_bytes(), "image/jpeg")},
@@ -91,8 +94,8 @@ def test_predict_valid_image(client: TestClient) -> None:
     assert body["model_version"] == "2026-01-01T00:00:00Z"
 
 
-def test_predict_applies_exif_orientation(client: TestClient) -> None:
-    photo = _real_photo()
+def test_predict_applies_exif_orientation(client: TestClient, tmp_path: Path) -> None:
+    photo = _real_photo(tmp_path)
     baseline = client.post(
         "/predict",
         files={"file": (photo.name, photo.read_bytes(), "image/jpeg")},

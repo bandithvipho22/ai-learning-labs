@@ -13,7 +13,7 @@ The project follows the full workflow from earlier modules:
 6. Present the result with a concise slide deck and speaker notes.
 
 ## Current state
- 
+
 | Item | Status |
 |---|---|
 | Dataset | Oxford-IIIT Pet in `final_project/data/oxford-iiit-pet` |

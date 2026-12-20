@@ -17,7 +17,7 @@ quality checks and transforms (`imgprep` package + five interactive notebooks).
 4. **Lab 4.4 — Transforms & Augmentation:** [`labs/lab_4_4_transforms_augmentation.ipynb`](labs/lab_4_4_transforms_augmentation.ipynb) — Train-only `(mean, std)`, resize strategies, augmentation gallery, and deterministic eval loader.
 5. **Lab 4.5 — Quality Checks:** [`labs/lab_4_5_quality_checks.ipynb`](labs/lab_4_5_quality_checks.ipynb) — Brightness, Laplacian sharpness, `quality.csv`, and 24-image review contact sheet.
 
-## Setup & Running 
+## Setup & Running
 
 Dependencies are declared in [`pyproject.toml`](pyproject.toml) and managed from `labs/` with `uv`:
 

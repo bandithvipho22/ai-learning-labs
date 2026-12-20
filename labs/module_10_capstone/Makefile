@@ -1,6 +1,6 @@
 PY ?= uv run python
 FULL_CONFIG ?= configs/smallcnn.yaml
-.PHONY: setup setup-ci check-env test lint verify verify-tests run-all all clean
+.PHONY: setup setup-ci check-env smoke test lint verify verify-tests run-all all clean
 
 setup:
 	uv sync --all-packages
@@ -17,6 +17,8 @@ test:
 lint:
 	$(PY) -m ruff check .
 	$(PY) -m ruff format --check .
+
+smoke: verify
 
 verify:
 	$(PY) scripts/verify_submission.py final_project

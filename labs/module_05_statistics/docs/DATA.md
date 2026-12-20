@@ -20,7 +20,7 @@ ImageFolder tree and splits it 70/15/15:
 
 ```text
 data/pets_mini/
-├── train/cat/*.jpg 
+├── train/cat/*.jpg
 ├── train/dog/*.jpg
 ├── val/cat/*.jpg
 ├── val/dog/*.jpg
