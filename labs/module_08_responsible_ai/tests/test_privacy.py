@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pytest
 from PIL import Image
-
 from rai.privacy import metadata_report, render_privacy_report, strip_directory, strip_exif
 
 

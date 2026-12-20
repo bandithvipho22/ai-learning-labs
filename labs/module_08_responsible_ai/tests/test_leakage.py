@@ -3,7 +3,6 @@ from pathlib import Path
 import pandas as pd
 import pytest
 from PIL import Image, ImageEnhance
-
 from rai.leakage import (
     create_leaky_demo,
     find_duplicate_hashes,

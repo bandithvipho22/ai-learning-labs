@@ -1,5 +1,4 @@
 import pytest
-
 from evaltk.predictions import (
     degrade_predictions,
     make_synthetic_predictions,

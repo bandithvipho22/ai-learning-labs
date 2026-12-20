@@ -2,7 +2,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from rai.regularisation import (
     ensure_synthetic_dataset,
     fit_polynomial,

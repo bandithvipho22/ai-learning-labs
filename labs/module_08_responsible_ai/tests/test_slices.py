@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-
 from rai.slices import (
     compute_slice_metrics,
     merge_predictions_with_metadata,

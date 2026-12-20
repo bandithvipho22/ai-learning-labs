@@ -50,9 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--threshold", type=float, default=0.6)
     args = parser.parse_args(argv)
 
-    from fastapi.testclient import TestClient
-
     from app.main import create_app
+    from fastapi.testclient import TestClient
 
     model_dir = Path(args.model_dir)
     if ensure_model(model_dir):

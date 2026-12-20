@@ -18,10 +18,10 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
+from serving.predictor import Predictor
 
 from app.config import Settings
 from app.routers import health, predict
-from serving.predictor import Predictor
 
 logger = logging.getLogger("app")
 STATIC_DIR = Path(__file__).resolve().parent / "static"
