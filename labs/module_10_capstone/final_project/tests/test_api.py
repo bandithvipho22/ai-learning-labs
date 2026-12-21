@@ -8,11 +8,12 @@ from pathlib import Path
 
 import pytest
 import torch
-from app.main import create_app
 from fastapi.testclient import TestClient
 from PIL import Image
 from src.models import SmallCNN
 from src.utils import project_path
+
+from app.main import create_app
 
 
 @pytest.fixture()

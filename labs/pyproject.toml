@@ -81,6 +81,15 @@ extend-exclude = ["course-materials", ".venv", "**/outputs/**", "**/data/**"]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 ignore = ["E501"]
 
+[tool.ruff.lint.isort]
+known-first-party = [
+    "imgstats",
+    "evaltk",
+    "rai",
+    "serving",
+    "app",
+]
+
 [tool.ruff.lint.per-file-ignores]
 "**/labs/**" = ["E402"]
 "**/notebooks/**" = ["E402"]
